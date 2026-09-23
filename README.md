@@ -16,9 +16,9 @@ Antes de construir esse sistema, é preciso saber se a premissa se sustenta. Est
 
 | | |
 |---|---|
-| Etapa | **A — ambiente de pé, spike validado** |
-| Feito | Ambiente reproduzível (`uv`), GPU funcionando, geração medida |
-| Próxima entrega | **A1** — interface `Backend` e `TransformersBackend` |
+| Etapa | **A — A1 concluído** |
+| Feito | Ambiente reproduzível (`uv`); interface `Backend` e `TransformersBackend` com testes |
+| Próxima entrega | **A2** — telemetria JSONL |
 | Decisão pendente | **Biblioteca-alvo do passo zero** — bloqueia o passo A3 |
 
 ## Preparação

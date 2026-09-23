@@ -87,7 +87,7 @@ Reproduzir um resultado é reexecutar com o mesmo arquivo. Se não for, o result
 
 ## Código
 
-- Português nos documentos; **inglês nos identificadores de código**, seguindo a convenção da linguagem
+- **Português em tudo**: documentos, identificadores de código e campos de dados. O esquema da telemetria e o do manifesto já são em português, e misturar os dois idiomas obrigaria a traduzir nome de campo entre a camada que mede e a que grava
 - Nomes de módulo terminados em `_` quando colidem com pacote instalado (`transformers_.py`, `vllm_.py`)
 - Sem classe onde uma função resolve
 - Sem dependência nova sem justificativa registrada em `05-decisoes-e-riscos.md`

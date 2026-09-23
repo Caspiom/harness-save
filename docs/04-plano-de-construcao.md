@@ -6,9 +6,10 @@ A ordem é deliberada: os cinco primeiros passos produzem um resultado defensáv
 
 ## Etapa A — o passo zero de versão
 
-### A1. Esqueleto, `Backend` e `TransformersBackend`
-**Tamanho:** ~120 linhas
+### A1. Esqueleto, `Backend` e `TransformersBackend` — CONCLUÍDO em 23/09/2026
 **Pronto quando:** um script envia "olá" a um modelo pequeno e imprime texto, tokens de entrada, tokens de saída e milissegundos.
+
+Entregue em `save/backends/`. A interface recebe uma **conversa**, não texto solto, porque o papel `sistema` é onde a fixação de versão é declarada. `Resposta` carrega ainda `modelo` e `truncada`. Aceitação em `spikes/02_via_backend.py`.
 
 Não generalize antes da hora. Uma operação, quatro campos de retorno.
 

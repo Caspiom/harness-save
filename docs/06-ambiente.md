@@ -1,11 +1,28 @@
-# 6. Ambiente
+# 6. Ambiente de desenvolvimento
 
-> **Este documento descreve máquinas individuais de desenvolvimento, não um ambiente único.**
-> A equipe tem mais de um desenvolvedor e não há exigência de hardware ou sistema
-> operacional idêntico. O que precisa ser igual está em *Requisitos do projeto*;
-> o resto é anotação de quem configurou o quê, para ninguém repetir depuração já feita.
+> **Este é o ambiente para construir o harness, não para treinar modelos nem para
+> rodar o experimento final.** A equipe tem mais de um desenvolvedor e não há exigência
+> de hardware ou sistema idêntico. O que precisa ser igual está em *Requisitos*; o resto
+> é anotação de quem configurou o quê, para ninguém repetir depuração já feita.
 
-## Requisitos do projeto
+## O que se faz aqui, e o que não se faz
+
+| | |
+|---|---|
+| **Aqui** | Escrever e testar o harness: `Backend`, tarefas, verificador, telemetria, braços, análise |
+| | Rodar a suíte de testes |
+| | Exercitar o caminho completo com um modelo mínimo, só para provar que a tubulação funciona |
+| **Não aqui** | Treinar adaptadores LoRA — acontece no DGX Spark, Etapa B |
+| | Rodar o experimento final — acontece onde os modelos avaliados estiverem |
+| | Experimento de residência com vários modelos carregados — Etapa C, no Spark |
+
+Consequência prática: **capacidade de GPU quase não importa nesta máquina.** O que importa
+é conseguir exercitar o código ponta a ponta. Por isso a interface `Backend` descrita em
+`02-arquitetura-do-harness.md` é a peça central — ela é o que permite desenvolver aqui com
+um modelo de brinquedo e executar de verdade em outro lugar, sem tocar em tarefa,
+verificador ou telemetria.
+
+## Requisitos
 
 Vale para todo mundo, em qualquer máquina.
 
@@ -13,60 +30,37 @@ Vale para todo mundo, em qualquer máquina.
 |---|---|
 | Python | 3.11 ou superior |
 | Gerenciador | `uv` — o `uv.lock` é versionado e fixa todas as versões |
-| Aceleração | GPU NVIDIA recomendada. **Não obrigatória** para a Etapa A |
-| VRAM | Ver a tabela de portes abaixo |
+| GPU | **Opcional.** Sem ela o modelo de fumaça roda em CPU, mais devagar |
 
-Reproduzir o ambiente é `uv sync --extra dev`. Se o resultado divergir entre duas
-máquinas, o `uv.lock` é a fonte da verdade e a divergência é bug.
+Reproduzir o ambiente é `uv sync --extra dev`. Se o resultado divergir entre duas máquinas,
+o `uv.lock` é a fonte da verdade e a divergência é bug.
 
-**Sem GPU também dá para contribuir.** A Etapa A roda em CPU — mais lento, cerca de
-8 tok/s contra 24 tok/s num modelo de 0,5B, mas funcional. Escrever tarefas (A3),
-verificador (A4) e telemetria (A2) não exige GPU nenhuma.
+**Dá para contribuir sem GPU.** Telemetria (A2), tarefas (A3), verificador (A4) e o
+notebook de análise (A8) não tocam em modelo nenhum. Só o `TransformersBackend` e os braços
+precisam gerar texto, e para desenvolvê-los um modelo de 0,5B em CPU basta.
 
-### O que cabe por VRAM
+### Modelo de fumaça
 
-| Porte | Precisão | VRAM aproximada |
-|---|---|---|
-| 0,5B | bf16 | ~1 GB |
-| 1,5B | bf16 | ~3 GB |
-| 3B | bf16 | ~6 GB |
-| 3B | 4 bits | ~2 GB |
-| 7B | 4 bits | ~4,5 GB |
+Para exercitar o código, não para avaliar nada. O padrão é `Qwen2.5-0.5B-Instruct`:
+pequeno, baixa rápido, cabe em qualquer lugar, roda até sem GPU.
 
-> Quantizar para **inferência local** é decisão de máquina, não do trabalho. A decisão
-> registrada em `05-decisoes-e-riscos.md` de usar LoRA em bf16 e não QLoRA vale para o
-> **treino**, que acontece no DGX Spark. Não há conflito: cada desenvolvedor usa a
-> precisão que couber na máquina dele para rodar a Etapa A.
-
-## Onde o passo zero roda
-
-**Em qualquer laptop com GPU modesta. Não precisa do DGX Spark.**
-
-A pergunta eliminatória é sobre *fixação de versão*, não sobre porte de modelo. Um modelo
-de 0,5B a 3B responde a ela. Consequência estratégica: **o risco de ARM e `sm_121a` sai do
-caminho crítico** e só volta na Etapa C, quando forem necessários vários modelos residentes
-e os primitivos `sleep()`/`wake_up()` do vLLM.
-
-O Spark continua necessário para treinar os adaptadores (Etapa B) e para o experimento de
-residência (Etapa C).
+**Não confunda com o modelo do experimento.** A escolha de porte, precisão e base dos
+especialistas é decisão da Etapa B e não tem relação com o que cabe na máquina de quem
+está escrevendo o harness.
 
 ## Máquinas da equipe
 
-Cada pessoa anota a sua ao configurar. Serve para saber quem consegue rodar o quê e para
-não repetir depuração de ambiente.
+Cada pessoa anota a sua ao configurar.
 
 ### Lucas — laptop, NixOS
 
 | | |
 |---|---|
 | Arquitetura | x86_64 |
-| GPU | RTX 3060 Laptop, **5,7 GB de VRAM utilizáveis**, capacidade 8.6 |
+| GPU | RTX 3060 Laptop, 5,7 GB de VRAM, capacidade 8.6 |
 | RAM | 14 GB |
-| Driver | NVIDIA 595.71.05 |
-| Sistema | NixOS — **exige os dois ajustes da seção seguinte** |
-| Medição | `Qwen2.5-0.5B-Instruct` bf16: 0,94 GB de VRAM, 2.327 ms de carga, 23,7 tok/s |
-
-Teto prático: 1,5B em bf16 ou 3B em 4 bits.
+| Sistema | NixOS — **exige os dois ajustes abaixo** |
+| Modelo de fumaça | `Qwen2.5-0.5B-Instruct` bf16: 0,94 GB, 2.327 ms de carga, 23,7 tok/s |
 
 ### *(demais desenvolvedores: preencham ao configurar)*
 
@@ -75,28 +69,21 @@ Teto prático: 1,5B em bf16 ou 3B em 4 bits.
 | Arquitetura | |
 | GPU / VRAM | |
 | Sistema | |
-| Medição do spike | |
-
-### DGX Spark — Etapas B e C
-
-GB10, ARM aarch64, `sm_121a`, 128 GB de memória unificada. Ainda não configurado.
-Os riscos conhecidos estão em `05-decisoes-e-riscos.md`.
+| Modelo de fumaça | |
 
 ## Ajustes por sistema operacional
 
 ### Ubuntu, Fedora, Debian, WSL
 
-Nada. `uv sync --extra dev` e pronto. Basta ter driver NVIDIA instalado.
+Nada. `uv sync --extra dev` e pronto.
 
 ### NixOS — dois ajustes obrigatórios
 
-Só se aplica a quem usa NixOS. O `torch` do PyPI não funciona sem eles. Ambos já estão
-no `.envrc` do repositório, que é inofensivo nos outros sistemas porque os caminhos
-simplesmente não existem lá.
+Só para quem usa NixOS. O `torch` do PyPI não funciona sem eles. Ambos já estão no `.envrc`
+do repositório, inofensivo nos outros sistemas porque os caminhos não existem lá.
 
 **1. O driver não é encontrado.** `torch.cuda.is_available()` devolve `False` e tudo roda
-na CPU, três vezes mais lento. O driver vive em `/run/opengl-driver/lib`, fora do caminho
-padrão do linker.
+na CPU. O driver vive em `/run/opengl-driver/lib`, fora do caminho padrão do linker.
 
 ```
 export LD_LIBRARY_PATH="/run/opengl-driver/lib:${LD_LIBRARY_PATH:-}"
@@ -115,33 +102,20 @@ export TRITON_LIBCUDA_PATH="/run/opengl-driver/lib"
 
 ### macOS
 
-Não testado. O `torch` usa Metal via MPS; a Etapa A provavelmente roda, com ajustes no
-`device` e no `dtype` do `Backend`. Quem testar, anote aqui.
+Não testado. O `torch` usa Metal via MPS; provavelmente roda com ajuste no `device` e no
+`dtype` do `Backend`. Quem testar, anote aqui.
 
 ## Preparação
 
 ```
 uv sync --extra dev
-direnv allow          # só quem usa direnv; aplica o .envrc automaticamente
+direnv allow          # só quem usa direnv
 python spikes/01_gera_texto.py
 ```
 
-O spike deve concluir a geração. Em máquina com GPU, `cuda disponível` deve sair `True`
-— se sair `False` e você estiver no NixOS, é o ajuste 1. Se falhar em `ldconfig`, é o 2.
-
-Sem GPU, o spike roda em CPU e imprime `cuda disponível: False`. Isso é esperado e não
-é erro.
-
-## Risco a observar
-
-Um modelo de 0,5B a 1,5B pode ser fraco demais para produzir código executável nas tarefas
-reais. Se **todos** os braços falharem em quase tudo, o experimento não distingue nada e o
-resultado é inconclusivo, não negativo.
-
-Mitigação: começar com as dez tarefas manuais do passo A3 e conferir se o braço local
-acerta ao menos algumas. Se não acertar nenhuma, subir o porte antes de investir no
-conjunto completo — e, se nenhuma máquina da equipe aguentar o porte necessário, a Etapa A
-migra para o Spark.
+O spike deve concluir a geração. Em máquina sem GPU ele imprime `cuda disponível: False`
+e roda em CPU — isso é esperado e não é erro. No NixOS, se imprimir `False` com GPU
+presente é o ajuste 1; se falhar em `ldconfig`, é o 2.
 
 ## Versões instaladas
 

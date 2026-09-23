@@ -33,8 +33,10 @@ O spike deve concluir a geração. Em Ubuntu, Fedora ou WSL não há nada a ajus
 No NixOS são necessárias duas variáveis de ambiente, já no `.envrc` e explicadas em
 [`docs/06-ambiente.md`](docs/06-ambiente.md).
 
-GPU não é obrigatória para a Etapa A: sem ela o spike roda em CPU, mais devagar.
-Cada desenvolvedor anota a própria máquina em `docs/06-ambiente.md`.
+Esta é a bancada de **desenvolvimento do harness**. Treino de adaptadores e execução do
+experimento acontecem em outro lugar, então capacidade de GPU quase não importa aqui —
+sem GPU o modelo de fumaça roda em CPU. Cada desenvolvedor anota a própria máquina em
+[`docs/06-ambiente.md`](docs/06-ambiente.md).
 
 ## Documentação
 
@@ -45,7 +47,7 @@ Ler nesta ordem:
 3. [`docs/03-convencoes.md`](docs/03-convencoes.md) — estrutura de pastas, esquema da telemetria e do manifesto
 4. [`docs/04-plano-de-construcao.md`](docs/04-plano-de-construcao.md) — o que construir, em que ordem, e quando cada passo está pronto
 5. [`docs/05-decisoes-e-riscos.md`](docs/05-decisoes-e-riscos.md) — a stack escolhida, por quê, e o que pode dar errado
-6. [`docs/06-ambiente.md`](docs/06-ambiente.md) — requisitos do projeto, máquinas da equipe e ajustes por sistema operacional
+6. [`docs/06-ambiente.md`](docs/06-ambiente.md) — o ambiente de desenvolvimento do harness: o que se faz nele, o que não se faz, e ajustes por sistema operacional
 
 ## Regras de convívio com o TCC
 

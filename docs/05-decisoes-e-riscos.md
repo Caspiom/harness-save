@@ -84,6 +84,21 @@ Orçamento declarado: 2.000 a 4.000 linhas de Python. Interface de terminal, pro
 
 **Mitigação:** a ordem da Etapa A, e o ponto de decisão ao fim dela.
 
+### 6. Resultado inconclusivo por porte insuficiente
+
+Se o modelo usado no braço local for fraco demais para produzir código executável, **todos**
+os braços falham em quase tudo e o experimento não distingue nada. O resultado não é
+negativo — é inconclusivo, e inconclusivo não sustenta decisão nenhuma.
+
+É um risco de validade do experimento, não de ambiente: a máquina de quem escreve o harness
+não tem relação com o porte do modelo avaliado, conforme `06-ambiente.md`.
+
+**Mitigação:** rodar primeiro as dez tarefas manuais do passo A3 e conferir que o braço
+local acerta ao menos algumas. Se acertar zero, subir o porte antes de investir no conjunto
+completo. A varredura de porte é barata comparada a descobrir isso depois da execução
+principal.
+
+
 ---
 
 ## Referências citadas aqui

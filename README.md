@@ -16,9 +16,22 @@ Antes de construir esse sistema, é preciso saber se a premissa se sustenta. Est
 
 | | |
 |---|---|
-| Etapa | **0 — nada construído ainda** |
-| Próxima entrega | Esqueleto, `Backend` e telemetria (ver plano de construção) |
-| Decisão pendente | Biblioteca-alvo do passo zero |
+| Etapa | **A — ambiente de pé, spike validado** |
+| Feito | Ambiente reproduzível (`uv`), GPU funcionando, geração medida |
+| Próxima entrega | **A1** — interface `Backend` e `TransformersBackend` |
+| Decisão pendente | **Biblioteca-alvo do passo zero** — bloqueia o passo A3 |
+
+## Preparação
+
+```
+uv sync --extra dev
+direnv allow
+python spikes/01_gera_texto.py
+```
+
+O último comando deve imprimir `cuda disponível: True`. Se não imprimir, leia
+[`docs/06-ambiente.md`](docs/06-ambiente.md) — o NixOS exige dois ajustes de
+variável de ambiente para que o `torch` do PyPI encontre o driver da NVIDIA.
 
 ## Documentação
 
@@ -29,6 +42,7 @@ Ler nesta ordem:
 3. [`docs/03-convencoes.md`](docs/03-convencoes.md) — estrutura de pastas, esquema da telemetria e do manifesto
 4. [`docs/04-plano-de-construcao.md`](docs/04-plano-de-construcao.md) — o que construir, em que ordem, e quando cada passo está pronto
 5. [`docs/05-decisoes-e-riscos.md`](docs/05-decisoes-e-riscos.md) — a stack escolhida, por quê, e o que pode dar errado
+6. [`docs/06-ambiente.md`](docs/06-ambiente.md) — hardware, o que cabe em 5,7 GB de VRAM e os ajustes exigidos pelo NixOS
 
 ## Regras de convívio com o TCC
 

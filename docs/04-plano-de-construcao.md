@@ -13,9 +13,10 @@ Entregue em `save/backends/`. A interface recebe uma **conversa**, não texto so
 
 Não generalize antes da hora. Uma operação, quatro campos de retorno.
 
-### A2. Telemetria JSONL
-**Tamanho:** ~60 linhas
+### A2. Telemetria JSONL — CONCLUÍDO em 23/09/2026
 **Pronto quando:** a chamada de A1 grava uma linha em `dados/saida/` com todos os campos do esquema de `03-convencoes.md`.
+
+Entregue em `save/telemetria/`. Não importa torch: escrever telemetria não exige GPU. Três invariantes garantidas por teste — reprovação sem `motivo_falha` é erro, arquivo de saída nunca é sobrescrito, e cada linha é descarregada em disco na hora. Aceitação em `spikes/03_gera_e_registra.py`.
 
 Escreva e feche a cada linha. Perder um arquivo de saída por buffer não descarregado depois de horas de execução é um erro caro e evitável.
 

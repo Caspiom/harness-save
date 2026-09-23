@@ -51,6 +51,7 @@ Um arquivo JSONL por execução, em `dados/saida/`, nomeado `AAAA-MM-DD_<experim
 | `tokens_saida` | int | |
 | `ms` | int | Tempo de parede da geração |
 | `ok` | bool | O verificador aprovou |
+| `truncada` | bool | A geração bateu no limite de tokens. Truncamento é artefato de avaliação conhecido: parte do que parece incapacidade do modelo é resposta cortada |
 | `motivo_falha` | string \| null | `erro_execucao`, `teste_falhou`, `timeout`, `sem_codigo`, `api_erro` |
 | `temperatura` | float | |
 | `semente` | int \| null | |

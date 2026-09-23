@@ -1,0 +1,30 @@
+# Dados de execução e insumos pesados — nunca versionados.
+# Ver docs/03-convencoes.md
+dados/
+*.jsonl
+
+# Pesos, adaptadores e caches de modelo
+*.safetensors
+*.gguf
+*.bin
+.cache/
+hf_cache/
+
+# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Notebooks: saída limpa antes de commitar
+.ipynb_checkpoints/
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store

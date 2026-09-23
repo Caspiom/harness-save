@@ -57,13 +57,11 @@ Usar o benchmark que o próprio texto fundamenta é muito mais defensável que u
 
 **Não usar** Spider, BIRD, HumanEval ou MBPP neste experimento. SQL e algoritmos clássicos não são sensíveis a versão de biblioteca — eles pertencem ao experimento de domínio, não ao de versão.
 
-### Biblioteca-alvo — decisão pendente
+### Biblioteca-alvo — fechada em 23/09/2026
 
-O passo zero precisa de **uma** biblioteca com quebra de interface documentada e verificável por execução.
+**Pydantic v1 → v2.** A quebra é ampla, bem documentada, fácil de testar e frequente no código real. Confirma a recomendação original deste documento; Pandas e as versões de PyTorch e Matplotlib que o próprio LibEvolutionEval analisa em profundidade seguem como alternativas de reserva caso o passo A3 revele problema de verificação específico do Pydantic.
 
-Recomendação: **Pydantic v1 → v2**. A quebra é ampla, bem documentada, fácil de testar e frequente no código real. Alternativas razoáveis são Pandas e as versões de PyTorch e Matplotlib que o próprio LibEvolutionEval analisa em profundidade.
-
-Registrar a escolha aqui quando fechada.
+Desbloqueia o passo A3.
 
 ## Critério de decisão
 

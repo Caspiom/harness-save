@@ -1,0 +1,119 @@
+<title>SAVE no terminal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0A0F0C; --term:#0E1411; --chrome:#141C17; --borda:#2E6B45;
+  --texto:#D8E4DC; --apagado:#6E8577; --verde:#43C065; --dourado:#F2C94C;
+  --g1:#C8F7C5; --g2:#9BE59A; --g3:#6FD37A; --g4:#43C065; --g5:#22A559; --g6:#148A4B;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--texto);font-family:var(--sans);font-size:15px;line-height:1.55;padding-inline:16px;padding-block:40px 64px}
+.wrap{max-width:880px;margin:0 auto;display:grid;gap:36px}
+header{display:grid;gap:8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--verde)}
+h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.2;text-wrap:balance;font-weight:600}
+h1 b{color:var(--dourado);font-weight:600}
+.lede{margin:0;color:var(--apagado);max-width:62ch}
+
+.janela{border-radius:10px;background:var(--term);border:1px solid #1E2A23;box-shadow:0 30px 80px -30px rgba(20,138,75,.35)}
+.barra{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--chrome);border-radius:10px 10px 0 0;border-bottom:1px solid #1E2A23}
+.barra i{width:11px;height:11px;border-radius:50%;background:#2A3530}
+.barra span{margin-left:8px;font-family:var(--mono);font-size:12px;color:var(--apagado)}
+.rolar{overflow-x:auto}
+pre{margin:0;padding:22px 22px 18px;font-family:var(--mono);font-size:13px;line-height:1.45;color:var(--texto);width:max-content}
+.b{color:var(--borda)} .m{color:var(--apagado)} .v{color:var(--verde)} .o{color:var(--dourado);font-weight:700} .w{font-weight:700}
+.l1{color:var(--g1)} .l2{color:var(--g2)} .l3{color:var(--g3)} .l4{color:var(--g4)} .l5{color:var(--g5)} .l6{color:var(--g6)}
+.logo{font-weight:800}
+.spin{color:var(--dourado)}
+.cursor{display:inline-block;width:.6em;background:var(--verde);animation:pisca 1.1s steps(1) infinite}
+@keyframes pisca{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}}
+
+h2{margin:0 0 12px;font-size:17px;font-weight:600}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+.paleta{display:grid;gap:8px}
+.cor{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;font-size:14px}
+.cor .sw{width:28px;height:28px;border-radius:6px;border:1px solid #ffffff14}
+.cor code{font-family:var(--mono);font-size:12px;color:var(--apagado)}
+.degrade{height:28px;border-radius:6px;background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g4),var(--g5),var(--g6))}
+ul{margin:0;padding-left:18px;display:grid;gap:8px}
+li::marker{color:var(--verde)}
+li code,p code{font-family:var(--mono);font-size:13px;color:var(--verde)}
+.nota{font-size:13px;color:var(--apagado);border-top:1px solid #1E2A23;padding-top:16px;margin:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TCC · proposta de interface</div>
+    <h1>SAVE: o agente certo, na versão certa, <b>pelo menor custo</b></h1>
+    <p class="lede">Uma interface de terminal inspirada no Claude Code. No lugar da marca, o nome SAVE em blocos com um degradê verde de cédula. O rodapé mostra o tempo todo quanto a sessão já economizou.</p>
+  </header>
+
+  <div class="janela" role="img" aria-label="Mockup da tela inicial do SAVE no terminal">
+    <div class="barra"><i></i><i></i><i></i><span>save — ~/projetos/api-pagamentos</span></div>
+    <div class="rolar"><pre>
+<span class="b">╭─</span> <span class="v w">$</span> Bem-vindo ao SAVE <span class="b">────────────────────────────────────────────────────╮</span>
+<span class="b">│</span>                                                                          <span class="b">│</span>
+<span class="b">│</span>   <span class="logo l1">███████╗ █████╗ ██╗   ██╗███████╗</span>                                      <span class="b">│</span>
+<span class="b">│</span>   <span class="logo l2">██╔════╝██╔══██╗██║   ██║██╔════╝</span>                                      <span class="b">│</span>
+<span class="b">│</span>   <span class="logo l3">███████╗███████║██║   ██║█████╗  </span>                                      <span class="b">│</span>
+<span class="b">│</span>   <span class="logo l4">╚════██║██╔══██║╚██╗ ██╔╝██╔══╝  </span>                                      <span class="b">│</span>
+<span class="b">│</span>   <span class="logo l5">███████║██║  ██║ ╚████╔╝ ███████╗</span>                                      <span class="b">│</span>
+<span class="b">│</span>   <span class="logo l6">╚══════╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝</span>                                      <span class="b">│</span>
+<span class="b">│</span>                                                                          <span class="b">│</span>
+<span class="b">│</span>   <span class="w">Sistema de Agentes Versionados Especialistas</span>  <span class="m">v0.1.0</span>                   <span class="b">│</span>
+<span class="b">│</span>   <span class="m">o agente certo, na versão certa, pelo menor custo</span>                      <span class="b">│</span>
+<span class="b">│</span>                                                                          <span class="b">│</span>
+<span class="b">│</span>   <span class="m">cwd: ~/projetos/api-pagamentos</span>                                         <span class="b">│</span>
+<span class="b">│</span>                                                                          <span class="b">│</span>
+<span class="b">╰──────────────────────────────────────────────────────────────────────────╯</span>
+
+<span class="m"> Dicas para começar:
+ 1. Descreva a tarefa; o SAVE escolhe o especialista fixado na sua versão
+ 2. </span><span class="v">/versoes</span><span class="m"> lista as bibliotecas travadas deste projeto
+ 3. </span><span class="v">/economia</span><span class="m"> mostra quanto você já deixou de gastar</span>
+
+ &gt; migre o model User para pydantic 2.9
+
+ <span class="v">●</span> Triagem → <span class="v w">pydantic@2.9.2</span>  <span class="m">local · Qwen3-8B + LoRA · manifesto a1b2c3d</span>
+ <span class="v">●</span> Editou <span class="w">app/models/user.py</span>  <span class="m">+14 −9</span>
+ <span class="v">●</span> Verificado por execução <span class="v">✓ passou na 1ª tentativa</span>
+<span class="m">   ⎿ 1.840 tokens · 2,1 s · </span><span class="o">R$ 0,00 de API</span>
+
+ <span class="spin">⣾</span> <span class="v">Guardando no cofrinho…</span>
+
+<span class="b">╭──────────────────────────────────────────────────────────────────────────╮</span>
+<span class="b">│</span> <span class="v w">&gt;</span> <span class="cursor">&nbsp;</span>                                                                      <span class="b">│</span>
+<span class="b">╰──────────────────────────────────────────────────────────────────────────╯</span>
+<span class="v"> ⏵ </span><span class="m">pydantic@2.9.2 · local</span>    <span class="o">R$ 12,40 economizados hoje</span><span class="m"> (−83% vs fronteira)</span>
+</pre></div>
+  </div>
+
+  <div class="grade">
+    <section>
+      <h2>Paleta</h2>
+      <div class="paleta">
+        <div class="degrade" aria-hidden="true"></div>
+        <div class="cor"><span class="sw" style="background:var(--verde)"></span>Verde cédula: marca e ações<code>#43C065</code></div>
+        <div class="cor"><span class="sw" style="background:var(--dourado)"></span>Dourado moeda: só para economia<code>#F2C94C</code></div>
+        <div class="cor"><span class="sw" style="background:var(--borda)"></span>Bordas das caixas<code>#2E6B45</code></div>
+        <div class="cor"><span class="sw" style="background:var(--term)"></span>Fundo do terminal<code>#0E1411</code></div>
+      </div>
+    </section>
+    <section>
+      <h2>O que muda em relação ao Claude Code</h2>
+      <ul>
+        <li>Logo trocado pelo nome <b>SAVE</b> em blocos, com degradê do verde-claro ao verde-escuro</li>
+        <li>Cada resposta mostra <b>qual especialista</b> atendeu e em qual versão da biblioteca</li>
+        <li>O <b>verificador</b> aparece na conversa (passou ou falhou, e em qual tentativa)</li>
+        <li>O rodapé mostra quanto a sessão <b>economizou</b> em comparação com o modelo de fronteira</li>
+        <li>Mensagens de espera com o trocadilho: <i>Economizando…</i>, <i>Guardando no cofrinho…</i></li>
+      </ul>
+    </section>
+  </div>
+
+  <p class="nota">Os números são ilustrativos. Para ver no terminal: <code>python mockups/tui_preview.py</code> (sem dependências, precisa de terminal com cor de 24 bits). A TUI de verdade será feita em Textual, na Etapa C.</p>
+</div>

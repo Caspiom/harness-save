@@ -29,9 +29,12 @@ direnv allow
 python spikes/01_gera_texto.py
 ```
 
-O último comando deve imprimir `cuda disponível: True`. Se não imprimir, leia
-[`docs/06-ambiente.md`](docs/06-ambiente.md) — o NixOS exige dois ajustes de
-variável de ambiente para que o `torch` do PyPI encontre o driver da NVIDIA.
+O spike deve concluir a geração. Em Ubuntu, Fedora ou WSL não há nada a ajustar.
+No NixOS são necessárias duas variáveis de ambiente, já no `.envrc` e explicadas em
+[`docs/06-ambiente.md`](docs/06-ambiente.md).
+
+GPU não é obrigatória para a Etapa A: sem ela o spike roda em CPU, mais devagar.
+Cada desenvolvedor anota a própria máquina em `docs/06-ambiente.md`.
 
 ## Documentação
 
@@ -42,7 +45,7 @@ Ler nesta ordem:
 3. [`docs/03-convencoes.md`](docs/03-convencoes.md) — estrutura de pastas, esquema da telemetria e do manifesto
 4. [`docs/04-plano-de-construcao.md`](docs/04-plano-de-construcao.md) — o que construir, em que ordem, e quando cada passo está pronto
 5. [`docs/05-decisoes-e-riscos.md`](docs/05-decisoes-e-riscos.md) — a stack escolhida, por quê, e o que pode dar errado
-6. [`docs/06-ambiente.md`](docs/06-ambiente.md) — hardware, o que cabe em 5,7 GB de VRAM e os ajustes exigidos pelo NixOS
+6. [`docs/06-ambiente.md`](docs/06-ambiente.md) — requisitos do projeto, máquinas da equipe e ajustes por sistema operacional
 
 ## Regras de convívio com o TCC
 

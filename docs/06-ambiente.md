@@ -68,7 +68,7 @@ Cada pessoa anota a sua ao configurar.
 |---|---|
 | Arquitetura | x86_64 |
 | GPU / VRAM | RTX 4050 Laptop, 6 GB de VRAM, capacidade 8.9, driver 610.88 (CUDA 13.3) — **não usada**: torch do PyPI no Windows é só CPU |
-| RAM | <preencher> |
+| RAM | 32 |
 | Sistema | Windows, sem WSL |
 | Modelo de fumaça | `Qwen2.5-0.5B-Instruct` fp32 em CPU: 988 MB, 21,7 tok/s |
 

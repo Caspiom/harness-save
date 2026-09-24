@@ -62,6 +62,26 @@ Cada pessoa anota a sua ao configurar.
 | Sistema | NixOS — **exige os dois ajustes abaixo** |
 | Modelo de fumaça | `Qwen2.5-0.5B-Instruct` bf16: 0,94 GB, 2.327 ms de carga, 23,7 tok/s |
 
+### Yuri — laptop ASUS, Windows nativo
+
+| | |
+|---|---|
+| Arquitetura | x86_64 |
+| GPU / VRAM | RTX 4050 Laptop, 6 GB de VRAM, capacidade 8.9, driver 610.88 (CUDA 13.3) — **não usada**: torch do PyPI no Windows é só CPU |
+| RAM | <preencher> |
+| Sistema | Windows, sem WSL |
+| Modelo de fumaça | `Qwen2.5-0.5B-Instruct` fp32 em CPU: 988 MB, 21,7 tok/s |
+
+### Windows nativo — três observações
+
+- `uv sync` instala `torch 2.14.0+cpu`. Para usar a GPU seria preciso apontar o
+  `pyproject.toml` para o índice cu130 do PyTorch, o que altera o `uv.lock`. Não é
+  necessário na Etapa A.
+- Definir `PYTHONUTF8=1` e sempre abrir arquivos com `encoding="utf-8"`. Sem isso o
+  Python grava em cp1252 e quebra acentos na telemetria.
+- O aviso de symlinks do Hugging Face é inofensivo; some ativando o Modo de
+  Desenvolvedor do Windows.
+
 ### *(demais desenvolvedores: preencham ao configurar)*
 
 | | |

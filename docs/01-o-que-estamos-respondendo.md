@@ -57,9 +57,13 @@ Usar o benchmark que o próprio texto fundamenta é muito mais defensável que u
 
 **Não usar** Spider, BIRD, HumanEval ou MBPP neste experimento. SQL e algoritmos clássicos não são sensíveis a versão de biblioteca — eles pertencem ao experimento de domínio, não ao de versão.
 
-### Biblioteca-alvo — fechada em 23/09/2026
+### Biblioteca-alvo — revisada em 23/09/2026
 
-**Pydantic v1 → v2.** A quebra é ampla, bem documentada, fácil de testar e frequente no código real. Confirma a recomendação original deste documento; Pandas e as versões de PyTorch e Matplotlib que o próprio LibEvolutionEval analisa em profundidade seguem como alternativas de reserva caso o passo A3 revele problema de verificação específico do Pydantic.
+**pandas 1.x → 2.x.** Substitui a escolha anterior (Pydantic v1 → v2), fechada mais cedo no mesmo dia.
+
+O Pydantic continua satisfazendo os critérios originais — quebra ampla, bem documentada, fácil de testar, frequente no código real —, mas **não é coberto por nenhum benchmark de geração de código condicionada à versão** verificado nesta revisão (LibEvolutionEval, GitChameleon 2.0, VersiCode, PyMigBench). Isso inviabilizava o passo A7 como planejado: não há como substituir as dez tarefas manuais por um benchmark externo que não existe para essa biblioteca.
+
+pandas satisfaz os mesmos quatro critérios — a transição 1.x → 2.x removeu métodos depreciados (`DataFrame.append()`, `Series.append()`, `iteritems()`, `mad()`), eliminou `Int64Index`/`UInt64Index`/`Float64Index` e mudou o comportamento padrão de cópia (copy-on-write), com guia oficial de migração — e **é uma das oito bibliotecas nativamente cobertas pelo LibEvolutionEval**, o que mantém o passo A7 viável sem gambiarra. É também, disparado, a mais usada das bibliotecas do benchmark: ~502,6 milhões de downloads/30 dias no PyPI, contra ~158,8 milhões do Matplotlib e ~62,1 milhões do PyTorch (pepy.tech, 23/09/2026).
 
 Desbloqueia o passo A3.
 

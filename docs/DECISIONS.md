@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 23/09/2026 22:19 — Reverte biblioteca-alvo do passo zero de versão: de Pydantic v1 -> v2 para pandas 1.x -> 2.x
+**Por quê:** Pydantic satisfazia os critérios originais (quebra ampla, bem documentada, fácil de testar, frequente no código real), mas checagem em 4 benchmarks de geração de código condicionada à versão (LibEvolutionEval, GitChameleon 2.0, VersiCode, PyMigBench) confirmou que nenhum cobre Pydantic, o que inviabilizava o passo A7 (substituir as 10 tarefas manuais por benchmark externo). pandas satisfaz os mesmos 4 critérios via a transição 1.x->2.x (remoção de métodos depreciados, mudança de copy-on-write, guia oficial de migração) e é uma das 8 bibliotecas nativamente cobertas pelo LibEvolutionEval, mantendo A7 viável. pandas também é a mais usada das bibliotecas do benchmark: ~502,6M downloads/30 dias no PyPI (pepy.tech, 23/09/2026), contra ~158,8M do Matplotlib e ~62,1M do PyTorch.
+**Refs:** docs/01-o-que-estamos-respondendo.md; README.md; docs/03-convencoes.md
+
 ## 23/09/2026 20:18 — Desenvolvimento do harness passa a ocorrer na branch homolog, espelho de main, até a decisão de abrir PR
 **Por quê:** Isola trabalho em andamento de main e cria ponto de revisão explícito antes de integrar; pedido direto do usuário para não desenvolver direto sobre main.
 **Refs:** branch homolog, publicada em 23/09/2026

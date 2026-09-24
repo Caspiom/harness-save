@@ -18,8 +18,8 @@ Antes de construir esse sistema, é preciso saber se a premissa se sustenta. Est
 |---|---|
 | Etapa | **A — A1 e A2 concluídos** |
 | Feito | Ambiente reproduzível (`uv`); interface `Backend`; telemetria JSONL. 18 testes |
-| Biblioteca-alvo | **Pydantic v1 → v2** — fechada em 23/09/2026 |
-| Próxima entrega | **A3** — dez tarefas de versão, à mão, em Pydantic v1 → v2 |
+| Biblioteca-alvo | **pandas 1.x → 2.x** — revisada em 23/09/2026 (substitui Pydantic v1 → v2) |
+| Próxima entrega | **A3** — dez tarefas de versão, à mão, em pandas 1.x → 2.x |
 
 ## Preparação
 

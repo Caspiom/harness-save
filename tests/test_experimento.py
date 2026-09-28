@@ -99,17 +99,17 @@ def test_extrair_codigo_de_bloco_e_de_texto_livre():
 def test_executar_grava_21_linhas_com_b1_b2_acertando(tmp_path):
     """Critério de pronto: 7 tarefas x 3 braços = 21 linhas no JSONL.
 
-    B1 e B2 usam BackendFalso devolvendo o código correto de cada tarefa
-    (simula um modelo que acerta); E usa um BackendFalso qualquer — a prova
-    de que o braço E funciona de verdade com um backend real está no teste
-    de integração abaixo.
+    B1, B2 e E usam BackendFalso devolvendo o código correto de cada tarefa
+    (simula um modelo que acerta na 1ª tentativa) — assim cada (tarefa, braço)
+    gera exatamente uma linha (tentativa=1). A prova de que o braço E funciona
+    de verdade com um backend real está no teste de integração abaixo.
     """
     tarefas = _tarefas()
     por_id = {t.id_tarefa: t for t in tarefas}
     backends = {
         "b1": BackendFalso(funcao=lambda msgs: _responder_correto(por_id, msgs)),
         "b2": BackendFalso(funcao=lambda msgs: _responder_correto(por_id, msgs)),
-        "e": BackendFalso(resposta="resultado = 1"),
+        "e": BackendFalso(funcao=lambda msgs: _responder_correto(por_id, msgs)),
     }
     caminho = executar(tarefas, backends, diretorio=tmp_path, execucao="teste")
     linhas = _linhas(caminho)
@@ -141,14 +141,21 @@ def test_executar_grava_21_linhas_com_b1_b2_acertando(tmp_path):
 
 
 def test_executar_com_b1_b2_errando_grava_falhas(tmp_path):
-    """BackendFalso devolvendo código incorreto: B1, B2 e E erram todos."""
+    """BackendFalso devolvendo código incorreto: B1, B2 e E erram todos.
+
+    ``teto_tentativas=1`` isola a reprovação do laço de retrabalho (que é
+    coberto pelos testes de A6 abaixo): cada (tarefa, braço) sai com uma
+    linha reprovada e ``motivo_falha`` preenchido.
+    """
     tarefas = _tarefas()
     backends = {
         "b1": BackendFalso(resposta=f"```python\n{CODIGO_INCORRETO}\n```"),
         "b2": BackendFalso(resposta=f"```python\n{CODIGO_INCORRETO}\n```"),
         "e": BackendFalso(resposta=f"```python\n{CODIGO_INCORRETO}\n```"),
     }
-    caminho = executar(tarefas, backends, diretorio=tmp_path, execucao="teste")
+    caminho = executar(
+        tarefas, backends, diretorio=tmp_path, execucao="teste", teto_tentativas=1
+    )
     linhas = _linhas(caminho)
 
     assert len(linhas) == 21
@@ -160,7 +167,11 @@ def test_executar_somente_os_bracos_fornecidos(tmp_path):
     """Sem backend para um braço, ele não roda: só sai linha dos braços dados."""
     tarefas = _tarefas()
     caminho = executar(
-        tarefas[:1], {"b1": BackendFalso()}, diretorio=tmp_path, execucao="teste"
+        tarefas[:1],
+        {"b1": BackendFalso()},
+        diretorio=tmp_path,
+        execucao="teste",
+        teto_tentativas=1,
     )
     linhas = _linhas(caminho)
     assert len(linhas) == 1
@@ -194,6 +205,82 @@ def test_acertos_por_braco_contaveis_no_jsonl(tmp_path):
         if linha["ok"]:
             acertos[linha["braco"]] = acertos.get(linha["braco"], 0) + 1
     assert acertos == {"b1": 7, "b2": 7}
+
+
+def test_retrabalho_reapresenta_erro_e_grava_linha_por_tentativa(tmp_path):
+    """A6: a tarefa que erra na 1ª tentativa é reapresentada com o erro.
+
+    BackendFalso configurado com uma FUNÇÃO (não resposta fixa): devolve
+    código ERRADO na 1ª chamada e código CORRETO na 2ª. Prova que
+    (a) saem duas linhas de telemetria para essa tarefa/braço
+    (tentativa=1 reprovada, tentativa=2 aprovada) e (b) a 2ª chamada
+    recebeu, no prompt, o motivo da falha da 1ª (via ``chamadas``).
+    """
+    tarefas = _tarefas()
+    tarefa = tarefas[0]
+
+    def responder(msgs):
+        # Se a conversa já tem um turno do assistente, é a 2ª tentativa:
+        # o erro da 1ª chegou no prompt. Devolve o código correto.
+        if any(m.papel == "assistente" for m in msgs):
+            return f"```python\n{tarefa.codigo_correto}\n```"
+        return f"```python\n{CODIGO_INCORRETO}\n```"
+
+    backends = {"b1": BackendFalso(funcao=responder)}
+    caminho = executar(tarefas[:1], backends, diretorio=tmp_path, execucao="teste")
+    linhas = _linhas(caminho)
+
+    # (a) Duas linhas para a mesma tarefa/braço, com tentativa 1 e 2.
+    assert len(linhas) == 2
+    assert [linha["tentativa"] for linha in linhas] == [1, 2]
+    assert linhas[0]["ok"] is False
+    assert linhas[0]["motivo_falha"] is not None
+    assert linhas[1]["ok"] is True
+    assert linhas[1]["motivo_falha"] is None
+
+    # (b) A 2ª chamada recebeu, no prompt, o motivo da falha da 1ª e o
+    # código gerado nela (o histórico de retrabalho de verdade).
+    segunda = backends["b1"].chamadas[1]
+    conteudo_segunda = " ".join(m.conteudo for m in segunda)
+    assert linhas[0]["motivo_falha"] in conteudo_segunda
+    assert CODIGO_INCORRETO in conteudo_segunda
+
+
+def test_retrabalho_para_no_teto_sem_tentar_para_sempre(tmp_path):
+    """A6: a tarefa que nunca acerta para exatamente no teto configurado.
+
+    BackendFalso devolvendo sempre código errado: com ``teto_tentativas=2``,
+    saem exatamente 2 linhas (tentativas 1 e 2), todas reprovadas, e o
+    backend é chamado exatamente 2 vezes — não tenta pra sempre.
+    """
+    tarefas = _tarefas()
+    backends = {"b1": BackendFalso(resposta=f"```python\n{CODIGO_INCORRETO}\n```")}
+    caminho = executar(
+        tarefas[:1],
+        backends,
+        diretorio=tmp_path,
+        execucao="teste",
+        teto_tentativas=2,
+    )
+    linhas = _linhas(caminho)
+
+    assert len(linhas) == 2
+    assert [linha["tentativa"] for linha in linhas] == [1, 2]
+    assert not any(linha["ok"] for linha in linhas)
+    assert all(linha["motivo_falha"] for linha in linhas)
+    assert len(backends["b1"].chamadas) == 2
+
+
+def test_retrabalho_teto_padrao_e_3(tmp_path):
+    """A6: o teto padrão é 3 tentativas (uma linha por tentativa)."""
+    tarefas = _tarefas()
+    backends = {"b1": BackendFalso(resposta=f"```python\n{CODIGO_INCORRETO}\n```")}
+    caminho = executar(tarefas[:1], backends, diretorio=tmp_path, execucao="teste")
+    linhas = _linhas(caminho)
+
+    assert len(linhas) == 3
+    assert [linha["tentativa"] for linha in linhas] == [1, 2, 3]
+    assert len(backends["b1"].chamadas) == 3
 
 
 @pytest.mark.integracao

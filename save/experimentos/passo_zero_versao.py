@@ -5,6 +5,11 @@ backend injetado; o experimento extrai o código da resposta, verifica com o
 verificador por execução e grava uma linha de telemetria — sempre, inclusive
 em falha. Uma linha por tentativa (docs/02, docs/03).
 
+Laço de retrabalho (docs/04, A6): uma tarefa reprovada é reapresentada ao
+mesmo braço com o histórico de falhas (código gerado + motivo), até um teto
+configurável (``teto_tentativas``). Cada tentativa gera sua própria linha —
+é daí que sai a medida de retrabalho (docs/01).
+
 As tarefas vêm de ``docs/07-tarefas-a3-rascunho.md`` (as 7 válidas; 05, 08 e
 10 ficam de fora, marcadas [VERIFICAR]). O gabarito de cada uma — o código
 correto e o resultado que ele produz — é a base contra o que o verificador
@@ -186,6 +191,7 @@ def executar(
     max_tokens: int = 512,
     temperatura: float = 0.0,
     semente: int | None = None,
+    teto_tentativas: int = 3,
 ) -> Path:
     """Roda os braços fornecidos em todas as tarefas e grava a telemetria.
 
@@ -193,12 +199,20 @@ def executar(
     que o atende; só os braços com backend são executados (a execução real
     fornece os três; um teste pode fornecer só ``e``). Nomes fora de
     ``BRAÇOS`` são erro. Devolve o caminho do JSONL escrito.
+
+    Laço de retrabalho (docs/04, A6): se uma tentativa é reprovada e ainda
+    não atingiu ``teto_tentativas``, a tarefa é reapresentada ao mesmo braço
+    com o histórico de falhas (código gerado + motivo) e uma nova linha de
+    telemetria é gravada para a nova tentativa. Cada tentativa gera sua
+    própria linha — nunca se sobrescreve nem agrega.
     """
     desconhecidos = set(backends) - set(BRAÇOS)
     if desconhecidos:
         raise ValueError(f"braços desconhecidos: {sorted(desconhecidos)}.")
     if not backends:
         raise ValueError("informe ao menos um backend.")
+    if teto_tentativas < 1:
+        raise ValueError("teto_tentativas deve ser ao menos 1.")
 
     with Telemetria(EXPERIMENTO, diretorio=diretorio, execucao=execucao) as telemetria:
         for tarefa in tarefas:
@@ -206,29 +220,43 @@ def executar(
                 if braco_nome not in backends:
                     continue
                 backend = backends[braco_nome]
-                resposta = funcao_braco(tarefa, backend, max_tokens=max_tokens)
-                codigo = extrair_codigo(resposta.texto)
-                resultado = verificar(codigo, tarefa.resultado_esperado, tarefa.versao_alvo)
-                telemetria.registrar(
-                    Registro(
-                        experimento=EXPERIMENTO,
-                        id_tarefa=tarefa.id_tarefa,
-                        braco=braco_nome,
-                        modelo=backend.nome,
-                        adaptador=None,
-                        biblioteca=tarefa.biblioteca,
-                        versao_alvo=tarefa.versao_alvo,
-                        tentativa=1,
-                        tokens_entrada=resposta.tokens_entrada,
-                        tokens_saida=resposta.tokens_saida,
-                        ms=resposta.ms,
-                        ok=resultado.aprovado,
-                        temperatura=temperatura,
-                        truncada=resposta.truncada,
-                        motivo_falha=None if resultado.aprovado else resultado.motivo,
-                        semente=semente,
+                historico: list[tuple[str, str]] = []
+                for tentativa in range(1, teto_tentativas + 1):
+                    resposta = funcao_braco(
+                        tarefa,
+                        backend,
+                        max_tokens=max_tokens,
+                        historico=historico,
                     )
-                )
+                    codigo = extrair_codigo(resposta.texto)
+                    resultado = verificar(
+                        codigo, tarefa.resultado_esperado, tarefa.versao_alvo
+                    )
+                    telemetria.registrar(
+                        Registro(
+                            experimento=EXPERIMENTO,
+                            id_tarefa=tarefa.id_tarefa,
+                            braco=braco_nome,
+                            modelo=backend.nome,
+                            adaptador=None,
+                            biblioteca=tarefa.biblioteca,
+                            versao_alvo=tarefa.versao_alvo,
+                            tentativa=tentativa,
+                            tokens_entrada=resposta.tokens_entrada,
+                            tokens_saida=resposta.tokens_saida,
+                            ms=resposta.ms,
+                            ok=resultado.aprovado,
+                            temperatura=temperatura,
+                            truncada=resposta.truncada,
+                            motivo_falha=None
+                            if resultado.aprovado
+                            else resultado.motivo,
+                            semente=semente,
+                        )
+                    )
+                    if resultado.aprovado:
+                        break
+                    historico.append((codigo, resultado.motivo or ""))
     return telemetria.caminho
 
 

@@ -90,3 +90,43 @@ def test_b2_e_b1_montam_prompts_diferentes():
     b1(TAREFA, b1_backend)
     b2(TAREFA, b2_backend)
     assert _conteudo(b1_backend) != _conteudo(b2_backend)
+
+
+def test_b1_b2_e_incluem_o_historico_de_falhas_no_prompt():
+    """A6: com ``historico`` não vazio, cada par (código, motivo) vira um
+    turno ``assistente`` + um turno ``usuario`` reapresentando o erro, antes
+    da mensagem final. Com ``historico`` vazio (default), o prompt é
+    idêntico ao de A5."""
+    historico = (
+        ("resultado = 999", "teste_falhou"),
+        ("resultado = 1000", "erro_execucao"),
+    )
+    for funcao in (b1, b2, e):
+        backend = BackendFalso(resposta="codigo")
+        funcao(TAREFA, backend, historico=historico)
+        mensagens = backend.chamadas[-1]
+        # Dois pares assistente/usuario, na ordem, antes da mensagem final.
+        papeis = [m.papel for m in mensagens]
+        assert papeis.count("assistente") == 2
+        assert papeis.count("usuario") == 3
+        assert papeis[-1] == "usuario"
+        conteudo = " ".join(m.conteudo for m in mensagens)
+        assert "resultado = 999" in conteudo
+        assert "teste_falhou" in conteudo
+        assert "resultado = 1000" in conteudo
+        assert "erro_execucao" in conteudo
+        # O enunciado continua lá, e o erro da 1ª vem antes do da 2ª.
+        assert TAREFA.enunciado in conteudo
+        assert conteudo.index("resultado = 999") < conteudo.index("resultado = 1000")
+
+
+def test_b1_b2_e_sem_historico_montam_o_prompt_original():
+    """A6 (compatibilidade): ``historico`` vazio (default) não muda o prompt."""
+    for funcao in (b1, b2, e):
+        com = BackendFalso(resposta="codigo")
+        sem = BackendFalso(resposta="codigo")
+        funcao(TAREFA, com, historico=())
+        funcao(TAREFA, sem)
+        assert [m.conteudo for m in com.chamadas[-1]] == [
+            m.conteudo for m in sem.chamadas[-1]
+        ]

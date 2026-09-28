@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 28/09/2026 07:07 — A4 (verificador por execução) concluído — 7/7 gabarito correto, 0/7 incorreto, ambos confirmados de forma independente
+**Por quê:** Entregue via ossagent (dois falsos positivos no relatório de revisão automática, verificados e descartados pelo supervisor: (1) o revisor alegou que Series.items() devolve numpy.int64 cru e quebraria a serialização JSON — testei direto no ambiente real, pandas 2.2.3 já converte para int nativo do Python, a alegação não se sustenta; (2) o gate de verificação objetiva rodou com o Python do sistema em vez do ambiente uv do projeto, reportando falha por falta de torch que não existe quando rodado corretamente — uv run pytest dá 25 passed. A única correção real aplicada foi a sugestão menor do revisor: encoding=utf-8 explícito nas duas chamadas de subprocess.run, por robustez de locale.
+**Refs:** save/verificadores/, tests/test_verificadores.py
+
 ## 24/09/2026 21:16 — Rascunho das 10 tarefas de A3 produzido pelo assistente, pendente de verificação pelo time
 **Por quê:** Destrava o gargalo real de A3 (ninguém tinha escrito as tarefas ainda). 7 de 10 com confiança factual alta; 3 (05, 08, 10) marcadas para verificação contra o changelog oficial do pandas antes de aceitar, conforme checklist da Seção 4.4 do manual de dados.
 **Refs:** docs/07-tarefas-a3-rascunho.md

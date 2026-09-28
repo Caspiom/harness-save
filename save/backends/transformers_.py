@@ -22,6 +22,10 @@ PAPEL_PARA_CHAT = {
     "assistente": "assistant",
 }
 
+# Modelo de fumaça (docs/06-ambiente.md): pequeno, baixa rápido, roda em CPU.
+# Para exercitar o código, não para avaliar nada.
+MODELO_FUMACA = "Qwen/Qwen2.5-0.5B-Instruct"
+
 
 class TransformersBackend:
     """Carrega um modelo do Hugging Face e gera localmente.

@@ -11,6 +11,8 @@ from collections.abc import Sequence
 import pytest
 
 from save.backends import Backend, Mensagem, Resposta, sistema, usuario
+from save.backends.api import ApiBackend
+from save.backends.falso import BackendFalso as BackendFalsoModulo
 from save.backends.transformers_ import PAPEL_PARA_CHAT, TransformersBackend
 
 MODELO_FUMACA = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -99,3 +101,72 @@ def test_gera_texto_de_verdade():
         assert r.modelo == MODELO_FUMACA
     finally:
         b.descarregar()
+
+
+# --- BackendFalso (save/backends/falso.py) ---------------------------------
+
+
+def test_backend_falso_modulo_cumpre_o_contrato():
+    assert isinstance(BackendFalsoModulo(), Backend)
+
+
+def test_backend_falso_devolve_texto_fixo_e_conta_tokens():
+    b = BackendFalsoModulo(resposta="olá mundo", ms=3)
+    r = b.gerar([usuario("oi")])
+    assert r.texto == "olá mundo"
+    assert r.tokens_entrada == 1  # "oi"
+    assert r.tokens_saida == 2  # "olá mundo"
+    assert r.ms == 3
+    assert r.modelo == "falso"
+    assert r.truncada is False
+
+
+def test_backend_falso_com_funcao_mapeia_a_conversa():
+    b = BackendFalsoModulo(funcao=lambda msgs: f"vi {len(msgs)} mensagens")
+    r = b.gerar([sistema("s"), usuario("u")])
+    assert r.texto == "vi 2 mensagens"
+
+
+def test_backend_falso_guarda_as_chamadas():
+    b = BackendFalsoModulo(resposta="x")
+    b.gerar([usuario("a")])
+    b.gerar([usuario("b")])
+    assert len(b.chamadas) == 2
+    assert b.chamadas[0][0].conteudo == "a"
+    assert b.chamadas[1][0].conteudo == "b"
+
+
+def test_backend_falso_descarregar_e_idempotente():
+    b = BackendFalsoModulo()
+    b.descarregar()
+    b.descarregar()  # não levanta
+
+
+# --- ApiBackend (save/backends/api.py) --------------------------------------
+
+
+def test_api_backend_sem_chave_levanta_runtime_error(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
+        ApiBackend()
+
+
+def test_api_backend_com_chave_explicita_construi(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    b = ApiBackend(chave="sk-ant-teste")
+    assert b.nome == "claude-sonnet-5"
+    b.descarregar()
+
+
+def test_api_backend_modelo_configuravel(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    b = ApiBackend(modelo="claude-haiku-1", chave="sk-ant-teste")
+    assert b.nome == "claude-haiku-1"
+    b.descarregar()
+
+
+def test_api_backend_aceita_chave_do_ambiente(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-ambiente")
+    b = ApiBackend()
+    assert b.nome == "claude-sonnet-5"
+    b.descarregar()

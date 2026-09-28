@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 28/09/2026 19:46 — A6 (laço de retrabalho) concluído — reapresentação de erro até teto configurável, uma linha de telemetria por tentativa
+**Por quê:** Entregue via ossagent, escalou só por revisor inconclusivo (limite de passos, sem achado real) — mesmo padrão de A4 e A5. Verificação independente: uv run pytest -q = 52 passed, 2 deselected (integracao); ruff limpo; testes novos inspecionados linha a linha provam de verdade que (a) o motivo da falha da tentativa 1 chega no prompt da tentativa 2 via BackendFalso.chamadas, (b) o teto configurável para exatamente no número certo sem tentar pra sempre, (c) o teto padrão é 3. Braços b1/b2/e ganharam parâmetro historico opcional, compatível com A5 quando vazio.
+**Refs:** save/bracos/, save/experimentos/passo_zero_versao.py, tests/test_experimento.py
+
 ## 28/09/2026 11:34 — A5 (os três braços) concluído — JSONL real de 21 linhas gerado, schema conferido, ApiBackend falha rápido sem chave
 **Por quê:** Entregue via ossagent em duas tentativas (a primeira escalou por limite de passos, tarefa grande: 15 arquivos). A segunda completou. Relatório trazia 2 falsos positivos, verificados e descartados pelo supervisor: (1) revisor não concluiu 2 rodadas seguidas (limite de passos), sem apontar bug real; (2) gate de verify rodou com Python do sistema em vez do ambiente uv do projeto. Verificação independente: uv run pytest -q = 47 passed; uv run pytest -m integracao = 2 passed (braço E com TransformersBackend real + modelo de fumaça); ruff limpo; JSONL de demonstração com 21 linhas (7 tarefas x 3 braços) confirmado por jq — B1 e B2 com BackendFalso deram 7/7 (configurado para simular acerto), braço E com o modelo de fumaça real deu 0/7 por erro_execucao, resultado honesto e esperado de um modelo generalista pequeno não especializado em pandas. ApiBackend testado sem ANTHROPIC_API_KEY: levanta RuntimeError na construção, como especificado — ainda não foi chamado de verdade (sem chave configurada).
 **Refs:** save/backends/api.py, save/backends/falso.py, save/bracos/, save/experimentos/, tests/test_bracos.py, tests/test_experimento.py

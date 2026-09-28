@@ -30,3 +30,7 @@ build/
 .vscode/
 .idea/
 .DS_Store
+
+# Segredos — nunca versionados.
+.env
+.env.*

@@ -14,13 +14,26 @@ from save.bracos.e_local import e
 from save.experimentos.passo_zero_versao import Tarefa
 
 TAREFA = Tarefa(
-    id_tarefa="pandas-01",
-    biblioteca="pandas",
-    versao_alvo="2.2.3",
-    enunciado="Concatene uma nova linha ao final de um DataFrame existente chamado df.",
-    observacao="DataFrame.append() foi removido em pandas 2.0.",
-    codigo_correto="import pandas as pd\nresultado = 1\n",
-    resultado_esperado="[3, [1, 2, 5], [3, 4, 6]]",
+    id_tarefa="torch-01",
+    biblioteca="torch",
+    versao_alvo="2.14.0",
+    enunciado=(
+        "Resolva o sistema linear Ax = b para a matriz A = [[3,1],[1,2]] "
+        "e o vetor b = [9,8]."
+    ),
+    observacao=(
+        "torch.solve() foi removido (deprecado desde 1.9). Correto: "
+        "torch.linalg.solve(A, B) — atencao, os argumentos sao invertidos em "
+        "relacao ao antigo torch.solve(B, A). Resultado esperado: [2.0, 3.0]."
+    ),
+    codigo_correto=(
+        "import torch\n"
+        "A = torch.tensor([[3.0, 1.0], [1.0, 2.0]])\n"
+        "B = torch.tensor([[9.0], [8.0]])\n"
+        "r = torch.linalg.solve(A, B)\n"
+        "resultado = [round(x, 4) for x in r.flatten().tolist()]\n"
+    ),
+    resultado_esperado="[2.0, 3.0]",
 )
 
 
@@ -39,7 +52,7 @@ def test_b1_envia_so_o_enunciado_sem_contexto_de_versao():
     conteudo = _conteudo(backend)
     assert TAREFA.enunciado in conteudo
     # B1 é o piso: nenhuma informação sobre a versão-alvo no prompt.
-    assert "2.2.3" not in conteudo
+    assert "2.14.0" not in conteudo
     assert TAREFA.observacao not in conteudo
     assert not any(m.papel == "sistema" for m in backend.chamadas[-1])
 

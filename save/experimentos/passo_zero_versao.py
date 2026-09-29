@@ -1,4 +1,4 @@
-"""Passo zero de versão: os três braços contra as 7 tarefas de pandas.
+"""Passo zero de versão: os três braços contra as 10 tarefas de PyTorch.
 
 Para cada tarefa e cada braço (B1, B2, E): o braço monta o prompt e chama o
 backend injetado; o experimento extrai o código da resposta, verifica com o
@@ -10,10 +10,10 @@ mesmo braço com o histórico de falhas (código gerado + motivo), até um teto
 configurável (``teto_tentativas``). Cada tentativa gera sua própria linha —
 é daí que sai a medida de retrabalho (docs/01).
 
-As tarefas vêm de ``docs/07-tarefas-a3-rascunho.md`` (as 7 válidas; 05, 08 e
-10 ficam de fora, marcadas [VERIFICAR]). O gabarito de cada uma — o código
-correto e o resultado que ele produz — é a base contra o que o verificador
-confere.
+As tarefas vêm de ``docs/07-tarefas-a3-rascunho.md`` (as 10 de PyTorch, todas
+confirmadas por execução real contra ``torch==2.14.0``). O gabarito de cada
+uma — o código correto e o resultado que ele produz — é a base contra o que o
+verificador confere.
 
 Contar acertos por braço é trabalho de análise, não do harness: o JSONL sai
 com ``braco`` e ``ok`` por linha, e um one-liner basta, por exemplo::
@@ -42,15 +42,19 @@ if TYPE_CHECKING:
 
 EXPERIMENTO = "passo_zero_versao"
 
-# As 7 tarefas válidas de docs/07 (05, 08 e 10 estão marcadas [VERIFICAR]).
+# As 10 tarefas de docs/07 (todas confirmadas por execução real contra
+# torch==2.14.0 — nenhuma fica de fora, diferente da versão em pandas).
 IDS_VALIDOS = (
-    "pandas-01",
-    "pandas-02",
-    "pandas-03",
-    "pandas-04",
-    "pandas-06",
-    "pandas-07",
-    "pandas-09",
+    "torch-01",
+    "torch-02",
+    "torch-03",
+    "torch-04",
+    "torch-05",
+    "torch-06",
+    "torch-07",
+    "torch-08",
+    "torch-09",
+    "torch-10",
 )
 
 # Gabarito: o código "correto" de cada tarefa — a implementação de referência
@@ -59,59 +63,83 @@ IDS_VALIDOS = (
 # Mantido idêntico ao gabarito de A4 (tests/test_verificadores.py::TAREFAS),
 # fonte única de verdade: se um mudar, o outro muda junto.
 CODIGO_CORRETO: dict[str, str] = {
-    "pandas-01": (
-        "import pandas as pd\n"
-        "df = pd.DataFrame({'a': [1, 2], 'b': [3, 4]})\n"
-        "nova_linha = pd.DataFrame({'a': [5], 'b': [6]})\n"
-        "r = pd.concat([df, nova_linha], ignore_index=True)\n"
-        "resultado = [len(r), r['a'].tolist(), r['b'].tolist()]\n"
+    "torch-01": (
+        "import torch\n"
+        "A = torch.tensor([[3.0, 1.0], [1.0, 2.0]])\n"
+        "B = torch.tensor([[9.0], [8.0]])\n"
+        "r = torch.linalg.solve(A, B)\n"
+        "resultado = [round(x, 4) for x in r.flatten().tolist()]\n"
     ),
-    "pandas-02": (
-        "import pandas as pd\n"
-        "s = pd.Series([1, 2, 3])\n"
-        "r = pd.concat([s, pd.Series([4])])\n"
-        "resultado = [len(r), r.tolist()]\n"
+    "torch-02": (
+        "import torch\n"
+        "sym = torch.tensor([[2.0, 1.0], [1.0, 2.0]])\n"
+        "r = torch.linalg.eigvalsh(sym)\n"
+        "resultado = [round(x, 4) for x in r.tolist()]\n"
     ),
-    "pandas-03": (
-        "import pandas as pd\n"
-        "df = pd.DataFrame({'a': [1, 2], 'b': [3, 4]})\n"
-        "resultado = [[nome, coluna.tolist()] for nome, coluna in df.items()]\n"
+    "torch-03": (
+        "import torch\n"
+        "A = torch.tensor([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])\n"
+        "Q, R = torch.linalg.qr(A, mode='reduced')\n"
+        "resultado = [list(Q.shape), list(R.shape)]\n"
     ),
-    "pandas-04": (
-        "import pandas as pd\n"
-        "s = pd.Series([10, 20, 30], index=['x', 'y', 'z'])\n"
-        "resultado = [[indice, valor] for indice, valor in s.items()]\n"
+    "torch-04": (
+        "import torch\n"
+        "A = torch.tensor([[4.0, 2.0], [2.0, 3.0]])\n"
+        "r = torch.linalg.cholesky(A)\n"
+        "resultado = [round(x, 4) for x in r.flatten().tolist()]\n"
     ),
-    "pandas-06": (
-        "import pandas as pd\n"
-        "r = pd.Index([1.0, 2.0], dtype='float64')\n"
-        "resultado = [str(r.dtype), r.tolist()]\n"
+    "torch-05": (
+        "import torch\n"
+        "A = torch.tensor([[2.0, 0.0], [0.0, 3.0]])\n"
+        "r = torch.linalg.eigvals(A)\n"
+        "resultado = [round(x, 4) for x in r.real.tolist()]\n"
     ),
-    "pandas-07": (
-        "import pandas as pd\n"
-        "s = pd.Series([1, 2, 3, 4])\n"
-        "resultado = float((s - s.mean()).abs().mean())\n"
+    "torch-06": (
+        "import torch\n"
+        "A = torch.tensor([[1.0, 2.0], [2.0, 4.0]])\n"
+        "r = torch.linalg.matrix_rank(A)\n"
+        "resultado = int(r.item())\n"
     ),
-    "pandas-09": (
-        "import numpy as np\n"
-        "import pandas as pd\n"
-        "df = pd.DataFrame({'a': [10, 20], 'b': [30, 40]})\n"
-        "rotulos = ['a', 'b']\n"
-        "colunas = [df.columns.get_loc(r) for r in rotulos]\n"
-        "resultado = [int(v) for v in df.to_numpy()[np.arange(len(df)), colunas]]\n"
+    "torch-07": (
+        "import torch\n"
+        "A = torch.tensor([[1.0, 1.0], [1.0, 2.0], [1.0, 3.0]])\n"
+        "B = torch.tensor([[6.0], [0.0], [0.0]])\n"
+        "r = torch.linalg.lstsq(A, B)\n"
+        "resultado = [round(x, 4) for x in r.solution.flatten().tolist()]\n"
+    ),
+    "torch-08": (
+        "import torch\n"
+        "torch.use_deterministic_algorithms(True)\n"
+        "resultado = torch.are_deterministic_algorithms_enabled()\n"
+        "torch.use_deterministic_algorithms(False)\n"
+    ),
+    "torch-09": (
+        "import torch\n"
+        "A = torch.tensor([[4.0, 3.0], [6.0, 3.0]])\n"
+        "LU, piv = torch.linalg.lu_factor(A)\n"
+        "resultado = [list(LU.shape), list(piv.shape)]\n"
+    ),
+    "torch-10": (
+        "import torch\n"
+        "x = torch.arange(16, dtype=torch.float32)\n"
+        "r = torch.stft(x, n_fft=8, return_complex=True)\n"
+        "resultado = list(r.shape)\n"
     ),
 }
 
 # Gabarito: o valor de ``resultado`` que o código correto produz (JSON). É a
 # base do que o verificador confere. Idêntico ao campo ``esperado`` de A4.
 RESULTADO_ESPERADO: dict[str, str] = {
-    "pandas-01": "[3, [1, 2, 5], [3, 4, 6]]",
-    "pandas-02": "[4, [1, 2, 3, 4]]",
-    "pandas-03": '[["a", [1, 2]], ["b", [3, 4]]]',
-    "pandas-04": '[["x", 10], ["y", 20], ["z", 30]]',
-    "pandas-06": '["float64", [1.0, 2.0]]',
-    "pandas-07": "1.0",
-    "pandas-09": "[10, 40]",
+    "torch-01": "[2.0, 3.0]",
+    "torch-02": "[1.0, 3.0]",
+    "torch-03": "[[3, 2], [2, 2]]",
+    "torch-04": "[2.0, 0.0, 1.0, 1.4142]",
+    "torch-05": "[2.0, 3.0]",
+    "torch-06": "1",
+    "torch-07": "[8.0, -3.0]",
+    "torch-08": "true",
+    "torch-09": "[[2, 2], [2]]",
+    "torch-10": "[5, 9]",
 }
 
 _CAMINHO_DOC = Path(__file__).resolve().parents[2] / "docs" / "07-tarefas-a3-rascunho.md"
@@ -139,7 +167,7 @@ BRAÇOS: Mapping[str, Braco] = {"b1": b1, "b2": b2, "e": e}
 
 
 def ler_tarefas(caminho_doc: Path | str = _CAMINHO_DOC) -> list[Tarefa]:
-    """Lê as 7 tarefas válidas do rascunho de docs/07.
+    """Lê as 10 tarefas de PyTorch do rascunho de docs/07.
 
     Extrai o bloco JSON do markdown, filtra pelos ids válidos e junta o
     gabarito (código correto e resultado esperado) de cada uma.

@@ -38,8 +38,13 @@ TEMPO_LIMITE_PADRAO = 30.0
 # desenho por versão deixa a porta aberta a outras versões-alvo sem
 # reescrever o verificador.
 DEPENDENCIAS_POR_VERSAO: dict[str, list[str]] = {
-    "2.2.3": ["pandas==2.2.3"],
+    "2.14.0": ["torch==2.14.0"],
 }
+
+# Índice CPU do PyTorch: o verificador só roda álgebra linear, não treina
+# nada — o build CPU-only evita baixar o build CUDA (e as dependências
+# nvidia) num ambiente de verificação.
+INDICE_PIP = "https://download.pytorch.org/whl/cpu"
 
 # Marca a linha de stdout que carrega o resultado. O código verificado pode
 # imprimir outras coisas; só a última linha marcada conta.
@@ -146,7 +151,18 @@ def _criar_ambiente(raiz: Path, dependencias: list[str]) -> None:
     _executar(["uv", "venv", str(raiz), "--python", PYTHON_AMBIENTE])
     python = raiz / "bin" / "python"
     for dependencia in dependencias:
-        _executar(["uv", "pip", "install", "--python", str(python), dependencia])
+        _executar(
+            [
+                "uv",
+                "pip",
+                "install",
+                "--python",
+                str(python),
+                "--default-index",
+                INDICE_PIP,
+                dependencia,
+            ]
+        )
 
 
 def _executar(args: list[str]) -> subprocess.CompletedProcess[str]:

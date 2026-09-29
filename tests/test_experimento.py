@@ -2,7 +2,7 @@
 
 Prova, sem rede e sem chave de API, o critério de pronto de docs/04:
 
-- 7 tarefas x 3 braços = 21 linhas de telemetria no JSONL;
+- 10 tarefas x 3 braços = 30 linhas de telemetria no JSONL;
 - B1/B2 com BackendFalso configurado para devolver o código "correto" da
   própria tarefa → todos os acertos;
 - B1/B2 com BackendFalso configurado para devolver código "incorreto" →
@@ -79,11 +79,11 @@ def _responder_correto(tarefas_por_id: dict[str, Tarefa], mensagens) -> str:
     raise AssertionError(f"nenhuma tarefa corresponde à conversa: {conteudo[:80]!r}")
 
 
-def test_ler_tarefas_retorna_as_sete_validas():
+def test_ler_tarefas_retorna_as_dez_validas():
     tarefas = _tarefas()
     assert [t.id_tarefa for t in tarefas] == list(IDS_VALIDOS)
-    assert all(t.biblioteca == "pandas" for t in tarefas)
-    assert all(t.versao_alvo == "2.2.3" for t in tarefas)
+    assert all(t.biblioteca == "torch" for t in tarefas)
+    assert all(t.versao_alvo == "2.14.0" for t in tarefas)
     assert all(t.enunciado for t in tarefas)
     assert all(t.observacao for t in tarefas)
     assert all(t.codigo_correto for t in tarefas)
@@ -96,8 +96,8 @@ def test_extrair_codigo_de_bloco_e_de_texto_livre():
     assert extrair_codigo("```py\nx = 1\n```\nexplicação") == "x = 1"
 
 
-def test_executar_grava_21_linhas_com_b1_b2_acertando(tmp_path):
-    """Critério de pronto: 7 tarefas x 3 braços = 21 linhas no JSONL.
+def test_executar_grava_30_linhas_com_b1_b2_acertando(tmp_path):
+    """Critério de pronto: 10 tarefas x 3 braços = 30 linhas no JSONL.
 
     B1, B2 e E usam BackendFalso devolvendo o código correto de cada tarefa
     (simula um modelo que acerta na 1ª tentativa) — assim cada (tarefa, braço)
@@ -114,10 +114,10 @@ def test_executar_grava_21_linhas_com_b1_b2_acertando(tmp_path):
     caminho = executar(tarefas, backends, diretorio=tmp_path, execucao="teste")
     linhas = _linhas(caminho)
 
-    assert len(linhas) == 21
+    assert len(linhas) == 30
     # Cada (tarefa, braço) aparece exatamente uma vez.
     combinacoes = {(linha["id_tarefa"], linha["braco"]) for linha in linhas}
-    assert len(combinacoes) == 21
+    assert len(combinacoes) == 30
     assert {linha["braco"] for linha in linhas} == set(BRAÇOS)
     assert {linha["id_tarefa"] for linha in linhas} == set(IDS_VALIDOS)
 
@@ -126,7 +126,7 @@ def test_executar_grava_21_linhas_com_b1_b2_acertando(tmp_path):
     assert all(linha["ok"] for linha in b1_b2)
     assert all(linha["motivo_falha"] is None for linha in b1_b2)
     e_linhas = [linha for linha in linhas if linha["braco"] == "e"]
-    assert len(e_linhas) == 7
+    assert len(e_linhas) == 10
 
     # Schema oficial de docs/03 em todas as linhas.
     for linha in linhas:
@@ -134,7 +134,8 @@ def test_executar_grava_21_linhas_com_b1_b2_acertando(tmp_path):
         assert linha["experimento"] == "passo_zero_versao"
         assert linha["execucao"] == "teste"
         assert linha["adaptador"] is None
-        assert linha["biblioteca"] == "pandas"
+        assert linha["biblioteca"] == "torch"
+        assert linha["versao_alvo"] == "2.14.0"
         assert linha["tentativa"] == 1
         assert linha["temperatura"] == 0.0
         assert linha["semente"] is None
@@ -158,7 +159,7 @@ def test_executar_com_b1_b2_errando_grava_falhas(tmp_path):
     )
     linhas = _linhas(caminho)
 
-    assert len(linhas) == 21
+    assert len(linhas) == 30
     assert not any(linha["ok"] for linha in linhas)
     assert all(linha["motivo_falha"] for linha in linhas)
 
@@ -204,7 +205,7 @@ def test_acertos_por_braco_contaveis_no_jsonl(tmp_path):
     for linha in linhas:
         if linha["ok"]:
             acertos[linha["braco"]] = acertos.get(linha["braco"], 0) + 1
-    assert acertos == {"b1": 7, "b2": 7}
+    assert acertos == {"b1": 10, "b2": 10}
 
 
 def test_retrabalho_reapresenta_erro_e_grava_linha_por_tentativa(tmp_path):
@@ -301,6 +302,7 @@ def test_braco_e_com_backend_real_de_fumaca(tmp_path):
             {"e": backend},
             diretorio=tmp_path,
             execucao="teste-integracao",
+            teto_tentativas=1,  # prova a integração básica, não o retrabalho (isso é A6)
         )
         linhas = _linhas(caminho)
         assert len(linhas) == 1

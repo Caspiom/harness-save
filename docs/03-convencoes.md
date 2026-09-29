@@ -52,9 +52,10 @@ Um arquivo JSONL por execução, em `dados/saida/`, nomeado `AAAA-MM-DD_<experim
 | `ms` | int | Tempo de parede da geração |
 | `ok` | bool | O verificador aprovou |
 | `truncada` | bool | A geração bateu no limite de tokens. Truncamento é artefato de avaliação conhecido: parte do que parece incapacidade do modelo é resposta cortada |
-| `motivo_falha` | string \| null | `erro_execucao`, `teste_falhou`, `timeout`, `sem_codigo`, `api_erro` |
+| `motivo_falha` | string \| null | `erro_execucao`, `teste_falhou`, `timeout`, `sem_codigo`, `api_erro`, `correspondencia_falhou` |
 | `temperatura` | float | |
 | `semente` | int \| null | |
+| `f1_api` | float \| null | Pontuação de correspondência de API (F1), só para tarefas de completação verificadas por correspondência (A7 em diante). `null` para tarefas de execução (A3-A6). Não decide `ok` — é métrica de apoio, registrada para comparação com os números do próprio paper do LibEvolutionEval |
 
 ### Regras
 
@@ -62,6 +63,25 @@ Um arquivo JSONL por execução, em `dados/saida/`, nomeado `AAAA-MM-DD_<experim
 - **Nunca sobrescrever** um arquivo de saída. Execução nova, arquivo novo.
 - Nenhum campo agregado. Média, taxa de acerto e retrabalho são calculados no notebook.
 - `tentativa` é o que permite medir retrabalho. Não é opcional.
+
+### Dois métodos de verificação — execução e correspondência
+
+"Verificáveis automaticamente, por execução de testes ou por correspondência exata" já estava
+previsto desde o início deste documento. As tarefas manuais de A3-A6 usam **execução**
+(`save/verificadores/python_exec.py`): o código roda isolado e o resultado é conferido. As
+tarefas reais do LibEvolutionEval (A7 em diante, ver `docs/07`) não são executáveis isoladamente
+— vêm de código real de projetos como torchvision, com dependências e fixtures que não cabem
+num ambiente isolado simples. Para essas, a verificação é por **correspondência estrutural**
+(`save/verificadores/correspondencia.py`, decisão de 29/09/2026, ver `docs/DECISIONS.md`):
+
+- **`ok` é decidido por correspondência estrutural via AST** — compara a árvore sintática do
+  código gerado com a do `target` de referência, ignorando diferenças cosméticas (espaço,
+  aspas), mas exigindo a mesma chamada (mesmo nome de API, mesmos argumentos, mesma ordem).
+  É o método "correspondência exata" já previsto acima, só que resistente a formatação.
+- **`f1_api` é métrica de apoio, não decide `ok`** — pontuação F1 por sobreposição da chamada
+  de API extraída (nome + argumentos), do mesmo jeito que o paper do LibEvolutionEval avalia.
+  Serve para comparar os resultados deste trabalho com os números publicados no paper, mas
+  não substitui o critério binário de aprovação.
 
 ## Esquema do manifesto
 

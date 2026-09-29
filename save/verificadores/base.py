@@ -15,7 +15,13 @@ from typing import Literal
 # Códigos de reprovação. São os mesmos que a telemetria grava em
 # ``motivo_falha`` (docs/03-convencoes.md), para o resultado do verificador
 # passar direto para a linha de telemetria sem tradução.
-MotivoReprovacao = Literal["erro_execucao", "teste_falhou", "timeout", "sem_codigo"]
+MotivoReprovacao = Literal[
+    "erro_execucao",
+    "teste_falhou",
+    "timeout",
+    "sem_codigo",
+    "correspondencia_falhou",
+]
 
 
 @dataclass(frozen=True, slots=True)

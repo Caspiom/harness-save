@@ -147,15 +147,48 @@ _CAMINHO_DOC = Path(__file__).resolve().parents[2] / "docs" / "07-tarefas-a3-ras
 
 @dataclass(frozen=True, slots=True)
 class Tarefa:
-    """Uma tarefa de versão: enunciado, versão-alvo e gabarito de conferência."""
+    """Uma tarefa de versão: enunciado, versão-alvo e gabarito de conferência.
+
+    Duas modalidades, conforme o método de verificação (docs/03 — "Dois métodos
+    de verificação"). Uma tarefa preenche um par de campos e deixa o outro vazio:
+
+    - **execução** (A3-A6, tarefas manuais): ``codigo_correto`` + ``resultado_esperado``.
+      O braço pede um programa completo; o verificador roda o código e confere o
+      resultado (``save/verificadores/python_exec.py``).
+    - **correspondência** (A7 em diante, LibEvolutionEval real): ``left_context`` +
+      ``right_context`` + ``target``. O braço pede uma completação de código; o
+      verificador compara a estrutura (AST) do que foi gerado contra ``target``
+      (``save/verificadores/correspondencia.py``).
+
+    ``modo`` deriva de qual par está preenchido — nunca se define os dois nem
+    nenhum dos dois.
+    """
 
     id_tarefa: str
     biblioteca: str
     versao_alvo: str
     enunciado: str
     observacao: str
-    codigo_correto: str
-    resultado_esperado: str
+    codigo_correto: str = ""
+    resultado_esperado: str = ""
+    left_context: str = ""
+    right_context: str = ""
+    target: str = ""
+
+    def __post_init__(self) -> None:
+        modo_execucao = bool(self.codigo_correto or self.resultado_esperado)
+        modo_correspondencia = bool(self.target)
+        if modo_execucao == modo_correspondencia:
+            raise ValueError(
+                f"{self.id_tarefa}: preencha codigo_correto+resultado_esperado (execução) "
+                "OU left_context/right_context+target (correspondência) — não os dois, "
+                "não nenhum dos dois."
+            )
+
+    @property
+    def modo(self) -> str:
+        """``\"execucao\"`` ou ``\"correspondencia\"`` — deriva dos campos preenchidos."""
+        return "execucao" if self.codigo_correto else "correspondencia"
 
 
 # Um braço recebe (tarefa, backend) e devolve a resposta do backend. O backend

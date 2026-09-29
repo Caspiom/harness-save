@@ -30,6 +30,7 @@ MotivoFalha = Literal[
     "timeout",
     "sem_codigo",
     "api_erro",
+    "correspondencia_falhou",
 ]
 
 DIRETORIO_PADRAO = Path("dados/saida")
@@ -59,6 +60,11 @@ class Registro:
     motivo_falha: MotivoFalha | None = None
     adaptador: str | None = None
     semente: int | None = None
+    f1_api: float | None = None
+    """Pontuação de correspondência de API (F1), só para tarefas verificadas por
+    correspondência (A7 em diante, docs/03). Não decide ``ok`` — métrica de apoio,
+    comparável aos números publicados do LibEvolutionEval. ``None`` para tarefas
+    verificadas por execução (A3-A6)."""
 
     def __post_init__(self) -> None:
         if self.tentativa < 1:

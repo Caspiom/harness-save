@@ -54,6 +54,7 @@ CAMPOS_LINHA = {
     "motivo_falha",
     "temperatura",
     "semente",
+    "f1_api",
 }
 
 
@@ -88,6 +89,49 @@ def test_ler_tarefas_retorna_as_dez_validas():
     assert all(t.observacao for t in tarefas)
     assert all(t.codigo_correto for t in tarefas)
     assert all(t.resultado_esperado for t in tarefas)
+    assert all(t.modo == "execucao" for t in tarefas)
+    assert all(not t.target for t in tarefas)
+
+
+def test_tarefa_modo_correspondencia_quando_so_target_preenchido():
+    tarefa = Tarefa(
+        id_tarefa="torch-libevo-01",
+        biblioteca="torch",
+        versao_alvo="2.0.0",
+        enunciado="Complete a chamada de API.",
+        observacao="Exemplo real do LibEvolutionEval (A7).",
+        left_context="import torch\nx = torch",
+        right_context="\nreturn x",
+        target=".linalg.solve(A, B)",
+    )
+    assert tarefa.modo == "correspondencia"
+    assert not tarefa.codigo_correto
+    assert not tarefa.resultado_esperado
+
+
+def test_tarefa_rejeita_os_dois_modos_preenchidos():
+    with pytest.raises(ValueError, match="não os dois"):
+        Tarefa(
+            id_tarefa="x",
+            biblioteca="torch",
+            versao_alvo="2.0.0",
+            enunciado="e",
+            observacao="o",
+            codigo_correto="resultado = 1\n",
+            resultado_esperado="1",
+            target=".algo()",
+        )
+
+
+def test_tarefa_rejeita_nenhum_modo_preenchido():
+    with pytest.raises(ValueError, match="não nenhum"):
+        Tarefa(
+            id_tarefa="x",
+            biblioteca="torch",
+            versao_alvo="2.0.0",
+            enunciado="e",
+            observacao="o",
+        )
 
 
 def test_extrair_codigo_de_bloco_e_de_texto_livre():

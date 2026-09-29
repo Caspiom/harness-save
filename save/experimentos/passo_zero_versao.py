@@ -35,6 +35,7 @@ from save.bracos.b1_fronteira import b1
 from save.bracos.b2_fronteira_rag import b2
 from save.bracos.e_local import e
 from save.telemetria.jsonl import DIRETORIO_PADRAO, Registro, Telemetria
+from save.verificadores.correspondencia import pontuar_f1_api, verificar_correspondencia
 from save.verificadores.python_exec import verificar
 
 if TYPE_CHECKING:
@@ -290,9 +291,18 @@ def executar(
                         historico=historico,
                     )
                     codigo = extrair_codigo(resposta.texto)
-                    resultado = verificar(
-                        codigo, tarefa.resultado_esperado, tarefa.versao_alvo
-                    )
+                    # Roteia pro verificador certo conforme o modo da tarefa
+                    # (docs/03, "Dois métodos de verificação"): execução para
+                    # as tarefas manuais de A3-A6, correspondência estrutural
+                    # para as tarefas reais do LibEvolutionEval (A7 em diante).
+                    f1_api: float | None = None
+                    if tarefa.modo == "execucao":
+                        resultado = verificar(
+                            codigo, tarefa.resultado_esperado, tarefa.versao_alvo
+                        )
+                    else:
+                        resultado = verificar_correspondencia(codigo, tarefa.target)
+                        f1_api = pontuar_f1_api(codigo, tarefa.target)
                     telemetria.registrar(
                         Registro(
                             experimento=EXPERIMENTO,
@@ -313,6 +323,7 @@ def executar(
                             if resultado.aprovado
                             else resultado.motivo,
                             semente=semente,
+                            f1_api=f1_api,
                         )
                     )
                     if resultado.aprovado:

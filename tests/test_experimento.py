@@ -328,6 +328,40 @@ def test_retrabalho_teto_padrao_e_3(tmp_path):
     assert len(backends["b1"].chamadas) == 3
 
 
+def test_executar_roteia_tarefa_de_correspondencia_pro_verificador_certo(tmp_path):
+    """A7: uma tarefa de correspondência usa verificar_correspondencia + f1_api,
+    não o verificador de execução — e grava f1_api na telemetria."""
+    tarefa = Tarefa(
+        id_tarefa="torch-libevo-teste",
+        biblioteca="torch",
+        versao_alvo="2.0.0",
+        enunciado="Complete a chamada de API.",
+        observacao="Exemplo de correspondência (A7).",
+        left_context="import torch\nx = torch",
+        right_context="\nreturn x",
+        target="torch.linalg.eig(psd_s)",
+    )
+    backend_certo = BackendFalso(resposta="```python\ntorch.linalg.eig(psd_s)\n```")
+    caminho = executar(
+        [tarefa], {"e": backend_certo}, diretorio=tmp_path, execucao="teste-corresp"
+    )
+    linhas = _linhas(caminho)
+    assert len(linhas) == 1
+    assert linhas[0]["ok"] is True
+    assert linhas[0]["f1_api"] == 1.0
+    assert linhas[0]["motivo_falha"] is None
+
+    backend_errado = BackendFalso(resposta="```python\ntorch.eig(psd_s)\n```")
+    caminho2 = executar(
+        [tarefa], {"e": backend_errado}, diretorio=tmp_path, execucao="teste-corresp-2",
+        teto_tentativas=1,
+    )
+    linha2 = _linhas(caminho2)[0]
+    assert linha2["ok"] is False
+    assert linha2["motivo_falha"] == "correspondencia_falhou"
+    assert 0.0 < linha2["f1_api"] < 1.0
+
+
 @pytest.mark.integracao
 def test_braco_e_com_backend_real_de_fumaca(tmp_path):
     """O braço E funciona de verdade com um backend real (TransformersBackend).

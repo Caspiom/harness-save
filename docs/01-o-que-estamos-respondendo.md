@@ -57,15 +57,17 @@ Usar o benchmark que o próprio texto fundamenta é muito mais defensável que u
 
 **Não usar** Spider, BIRD, HumanEval ou MBPP neste experimento. SQL e algoritmos clássicos não são sensíveis a versão de biblioteca — eles pertencem ao experimento de domínio, não ao de versão.
 
-### Biblioteca-alvo — revisada em 23/09/2026
+### Biblioteca-alvo — revisada em 28/09/2026
 
-**pandas 1.x → 2.x.** Substitui a escolha anterior (Pydantic v1 → v2), fechada mais cedo no mesmo dia.
+**PyTorch (versões 1.x → 2.14.0).** Substitui a escolha anterior (pandas 1.x → 2.x, fechada em 23/09/2026).
 
-O Pydantic continua satisfazendo os critérios originais — quebra ampla, bem documentada, fácil de testar, frequente no código real —, mas **não é coberto por nenhum benchmark de geração de código condicionada à versão** verificado nesta revisão (LibEvolutionEval, GitChameleon 2.0, VersiCode, PyMigBench). Isso inviabilizava o passo A7 como planejado: não há como substituir as dez tarefas manuais por um benchmark externo que não existe para essa biblioteca.
+pandas satisfazia os critérios de quebra (ampla, documentada, testável) e era a biblioteca mais usada entre as candidatas, mas a checagem de disponibilidade real de dados do LibEvolutionEval — feita baixando e inspecionando o conteúdo de `data/` no repositório, não só o texto do paper — revelou que **o dataset baixável só existe para PyTorch e Matplotlib** (`pytorch_eval_examples.tar.gz`, `matplotlib_eval_examples.tar.gz`, e a documentação de API bruta em `package_apis.tar.gz`, que também só tem essas duas pastas). O paper cita "oito bibliotecas" avaliadas no cenário realista, mas essa avaliação mais ampla nunca foi liberada publicamente para as outras seis, incluindo pandas — a mesma categoria de erro do episódio anterior com o Pydantic (verificar menção no paper não é o mesmo que verificar dado baixável), só que descoberta uma camada mais adiante.
 
-pandas satisfaz os mesmos quatro critérios — a transição 1.x → 2.x removeu métodos depreciados (`DataFrame.append()`, `Series.append()`, `iteritems()`, `mad()`), eliminou `Int64Index`/`UInt64Index`/`Float64Index` e mudou o comportamento padrão de cópia (copy-on-write), com guia oficial de migração — e **é uma das oito bibliotecas nativamente cobertas pelo LibEvolutionEval**, o que mantém o passo A7 viável sem gambiarra. É também, disparado, a mais usada das bibliotecas do benchmark: ~502,6 milhões de downloads/30 dias no PyPI, contra ~158,8 milhões do Matplotlib e ~62,1 milhões do PyTorch (pepy.tech, 23/09/2026).
+Diante disso, a escolha caiu sobre PyTorch: nove das dez tarefas de versão vêm da migração de funções de álgebra linear do topo do módulo (`torch.solve`, `torch.symeig`, `torch.qr`, `torch.cholesky`, `torch.eig`, `torch.matrix_rank`, `torch.lstsq`) para o submódulo `torch.linalg`, deprecada desde a versão 1.9 e removida nas versões atuais — a décima é a mudança do parâmetro `return_complex` em `torch.stft`. Todas as dez foram confirmadas por execução real contra `torch==2.14.0` (o mesmo já instalado no projeto) antes de fechar a decisão — ver `docs/07-tarefas-a3-rascunho.md`. `torch.solve` → `torch.linalg.solve` é, inclusive, o exemplo usado na própria Figura 1 do paper do LibEvolutionEval.
 
-Desbloqueia o passo A3.
+Isso mantém o passo A7 plenamente viável (dataset real, baixável, documentado, citável), ao custo de perder a vantagem de "biblioteca mais usada" (PyTorch: ~62,1 milhões de downloads/30 dias no PyPI, contra ~502,6 milhões do pandas) — considerado aceitável porque o objetivo do passo zero é testar a hipótese de fixação por versão com rigor estatístico real, não maximizar a popularidade da biblioteca escolhida.
+
+Reabre o passo A3 (as dez tarefas já foram reescritas para PyTorch) e exige atualizar o código de A4, A5 e A6, que foi escrito de forma genérica o bastante (interface `Backend`, braços por injeção, `Tarefa` como dataclass agnóstica de biblioteca) para que a troca seja principalmente de dados, não de lógica.
 
 ## Critério de decisão
 

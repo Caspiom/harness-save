@@ -44,7 +44,7 @@ Um arquivo JSONL por execução, em `dados/saida/`, nomeado `AAAA-MM-DD_<experim
 | `braco` | string | `b1`, `b2`, `e` |
 | `modelo` | string | Nome e revisão. Ex.: `Qwen3-8B@a1b2c3d` |
 | `adaptador` | string \| null | Identificador do manifesto, quando houver |
-| `biblioteca` | string | Ex.: `pandas` |
+| `biblioteca` | string | Ex.: `torch` |
 | `versao_alvo` | string | Versão exata. Ex.: `2.2.3` |
 | `tentativa` | int | Começa em 1 |
 | `tokens_entrada` | int | |

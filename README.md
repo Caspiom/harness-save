@@ -16,11 +16,10 @@ Antes de construir esse sistema, é preciso saber se a premissa se sustenta. Est
 
 | | |
 |---|---|
-| Etapa | **A — A1 a A6 concluídos na branch `homolog`** (ainda não mesclados em `main`) |
-| Feito | Ambiente reproduzível (`uv`); interface `Backend`; telemetria JSONL; verificador por execução; os três braços (B1/B2/E); laço de retrabalho. 52+ testes |
+| Etapa | **A — A1 a A8 concluídos na branch `homolog`** (ainda não mesclados em `main`) |
+| Feito | Ambiente reproduzível (`uv`); interface `Backend`; telemetria JSONL; verificador por execução (execução e correspondência estrutural); os três braços (B1/B2/E); laço de retrabalho; carregador real do LibEvolutionEval (31 tarefas); módulo de análise (compatibilidade por braço, custo por tarefa concluída, distribuição de tentativas). 85+ testes |
 | Biblioteca-alvo | **PyTorch 1.x → 2.14.0** — revisada em 28/09/2026 (substitui pandas 1.x → 2.x, que substituiu Pydantic v1 → v2) |
-| Em andamento | Reescrita de A3-A6 para PyTorch (dado real do LibEvolutionEval só existe para PyTorch/Matplotlib, não pandas) |
-| Próxima entrega | **A7** — integração real do LibEvolutionEval (PyTorch), substituindo as dez tarefas manuais |
+| Próximo passo | **Ponto de decisão** (`docs/04`) — avaliar E vs. B2 contra o critério eliminatório de `docs/01` antes de qualquer linha da Etapa B |
 
 ## Preparação
 

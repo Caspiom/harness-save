@@ -333,17 +333,23 @@ def executar(
 
 
 if __name__ == "__main__":
-    # Execução real: B1 e B2 no Qwen3.8-27B local (docs/01, revisado em
-    # 29/09/2026 — deixou de ser a API da Anthropic), E no modelo de fumaça
-    # local. Exige o servidor SGLang de pé (``qwen38-up``); sem a chave em
-    # ~/.config/qwen38/api-key o QwenLocalBackend falha rápido na construção.
-    from save.backends.qwen_local import QwenLocalBackend
+    # Execução real: B1 e B2 na API da Anthropic (docs/01, revisado em
+    # 30/09/2026 — a equipe decidiu bancar um modelo de fronteira maior em
+    # vez do Qwen3.8-27B local), E no modelo de fumaça local. Exige
+    # ANTHROPIC_API_KEY; sem ela o ApiBackend falha rápido na construção.
+    #
+    # As tarefas são as 31 reais do LibEvolutionEval (A7, docs/04: "o
+    # conjunto real substitui as 10 tarefas manuais") — as 10 manuais de
+    # ``ler_tarefas()`` só destravaram o verificador antes de A7 e não
+    # entram no resultado reportado no TCC.
+    from save.backends.api import ApiBackend
     from save.backends.transformers_ import MODELO_FUMACA, TransformersBackend
+    from save.tarefas.libevolution import carregar_tarefas_libevolution
 
-    tarefas = ler_tarefas()
+    tarefas = carregar_tarefas_libevolution(versao="2_0_0")
     backends = {
-        "b1": QwenLocalBackend(),
-        "b2": QwenLocalBackend(),
+        "b1": ApiBackend(),
+        "b2": ApiBackend(),
         "e": TransformersBackend(MODELO_FUMACA, semente=0),
     }
     caminho = executar(tarefas, backends)

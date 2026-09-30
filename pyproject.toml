@@ -15,6 +15,7 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.7",
+    "tiktoken>=0.8",
 ]
 
 [build-system]

@@ -333,15 +333,17 @@ def executar(
 
 
 if __name__ == "__main__":
-    # Execução real: B1 e B2 na API da Anthropic, E no modelo de fumaça local.
-    # Exige ANTHROPIC_API_KEY; sem ela o ApiBackend falha rápido na construção.
-    from save.backends.api import ApiBackend
+    # Execução real: B1 e B2 no Qwen3.8-27B local (docs/01, revisado em
+    # 29/09/2026 — deixou de ser a API da Anthropic), E no modelo de fumaça
+    # local. Exige o servidor SGLang de pé (``qwen38-up``); sem a chave em
+    # ~/.config/qwen38/api-key o QwenLocalBackend falha rápido na construção.
+    from save.backends.qwen_local import QwenLocalBackend
     from save.backends.transformers_ import MODELO_FUMACA, TransformersBackend
 
     tarefas = ler_tarefas()
     backends = {
-        "b1": ApiBackend(),
-        "b2": ApiBackend(),
+        "b1": QwenLocalBackend(),
+        "b2": QwenLocalBackend(),
         "e": TransformersBackend(MODELO_FUMACA, semente=0),
     }
     caminho = executar(tarefas, backends)

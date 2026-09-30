@@ -6,6 +6,8 @@ qualquer coisa. O teste que realmente gera texto está marcado como
 ``integracao`` e não roda por padrão.
 """
 
+import json
+import urllib.error
 from collections.abc import Sequence
 
 import pytest
@@ -13,6 +15,7 @@ import pytest
 from save.backends import Backend, Mensagem, Resposta, sistema, usuario
 from save.backends.api import ApiBackend
 from save.backends.falso import BackendFalso as BackendFalsoModulo
+from save.backends.qwen_local import QwenLocalBackend
 from save.backends.transformers_ import PAPEL_PARA_CHAT, TransformersBackend
 
 MODELO_FUMACA = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -170,3 +173,127 @@ def test_api_backend_aceita_chave_do_ambiente(monkeypatch):
     b = ApiBackend()
     assert b.nome == "claude-sonnet-5"
     b.descarregar()
+
+
+# --- QwenLocalBackend (save/backends/qwen_local.py) --------------------------
+
+
+def test_qwen_local_sem_chave_levanta_runtime_error(tmp_path):
+    with pytest.raises(RuntimeError, match="qwen38"):
+        QwenLocalBackend(arquivo_chave=tmp_path / "inexistente")
+
+
+def test_qwen_local_com_chave_explicita_construi(tmp_path):
+    b = QwenLocalBackend(chave="chave-teste", arquivo_chave=tmp_path / "inexistente")
+    assert b.nome == "qwen3.8-27b"
+    b.descarregar()
+
+
+def test_qwen_local_le_chave_do_arquivo(tmp_path):
+    arquivo = tmp_path / "api-key"
+    arquivo.write_text("chave-do-arquivo\n")
+    b = QwenLocalBackend(arquivo_chave=arquivo)
+    assert b._chave == "chave-do-arquivo"  # lida do arquivo e stripada
+    b.descarregar()
+
+
+def test_qwen_local_nome_devolve_o_modelo_configurado(tmp_path):
+    b = QwenLocalBackend(
+        modelo="outro-modelo", chave="x", arquivo_chave=tmp_path / "inexistente"
+    )
+    assert b.nome == "outro-modelo"
+    b.descarregar()
+
+
+def test_qwen_local_conversa_vazia_e_erro(tmp_path):
+    b = QwenLocalBackend(chave="x", arquivo_chave=tmp_path / "inexistente")
+    with pytest.raises(ValueError):
+        b.gerar([])
+
+
+def test_qwen_local_gerar_monta_requisicao_e_le_resposta(tmp_path, monkeypatch):
+    b = QwenLocalBackend(chave="x", arquivo_chave=tmp_path / "inexistente")
+
+    class _RespostaMock:
+        def read(self):
+            return json.dumps(
+                {
+                    "choices": [
+                        {"message": {"content": "oi"}, "finish_reason": "stop"}
+                    ],
+                    "usage": {"prompt_tokens": 3, "completion_tokens": 1},
+                }
+            ).encode("utf-8")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    capturados: dict = {}
+
+    def _urlopen_mock(requisicao, timeout=None):
+        capturados["corpo"] = json.loads(requisicao.data.decode("utf-8"))
+        capturados["auth"] = requisicao.headers.get("Authorization")
+        capturados["timeout"] = timeout
+        return _RespostaMock()
+
+    monkeypatch.setattr("urllib.request.urlopen", _urlopen_mock)
+    r = b.gerar([sistema("s"), usuario("oi")], max_tokens=8)
+    assert r.texto == "oi"
+    assert r.tokens_entrada == 3
+    assert r.tokens_saida == 1
+    assert r.truncada is False
+    assert r.modelo == "qwen3.8-27b"
+    assert capturados["auth"] == "Bearer x"
+    assert capturados["timeout"] == 300.0
+    assert capturados["corpo"]["model"] == "qwen3.8-27b"
+    assert capturados["corpo"]["max_tokens"] == 8
+    assert capturados["corpo"]["messages"][0] == {"role": "system", "content": "s"}
+    assert capturados["corpo"]["messages"][1] == {"role": "user", "content": "oi"}
+
+
+def test_qwen_local_erro_http_vira_runtime_error(tmp_path, monkeypatch):
+    b = QwenLocalBackend(chave="x", arquivo_chave=tmp_path / "inexistente")
+
+    def _urlopen_mock(requisicao, timeout=None):
+        raise urllib.error.HTTPError("url", 500, "erro", None, None)
+
+    monkeypatch.setattr("urllib.request.urlopen", _urlopen_mock)
+    with pytest.raises(RuntimeError, match="SGLang"):
+        b.gerar([usuario("oi")])
+
+
+def test_qwen_local_queda_de_conexao_vira_runtime_error(tmp_path, monkeypatch):
+    # Queda de conexão no meio do corpo é OSError (ex.: RemoteDisconnected),
+    # não URLError — precisa vir embrulhada, não crua.
+    b = QwenLocalBackend(chave="x", arquivo_chave=tmp_path / "inexistente")
+
+    def _urlopen_mock(requisicao, timeout=None):
+        raise ConnectionResetError("conexão derrubada pelo servidor")
+
+    monkeypatch.setattr("urllib.request.urlopen", _urlopen_mock)
+    with pytest.raises(RuntimeError, match="SGLang"):
+        b.gerar([usuario("oi")])
+
+
+def test_qwen_local_corpo_nao_json_vira_runtime_error(tmp_path, monkeypatch):
+    # Servidor/proxy devolve HTML em vez de JSON — JSONDecodeError embrulhado.
+    b = QwenLocalBackend(chave="x", arquivo_chave=tmp_path / "inexistente")
+
+    class _RespostaMock:
+        def read(self):
+            return b"<html>502 Bad Gateway</html>"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(
+        "urllib.request.urlopen", lambda requisicao, timeout=None: _RespostaMock()
+    )
+    with pytest.raises(RuntimeError, match="SGLang"):
+        b.gerar([usuario("oi")])

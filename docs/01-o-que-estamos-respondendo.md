@@ -27,11 +27,19 @@ Três, no mínimo. O segundo é obrigatório e não negociável.
 
 | Braço | O que é | Papel |
 |---|---|---|
-| **B1** | Modelo de fronteira, sem contexto adicional | Piso. Mostra o problema existindo |
-| **B2** | Modelo de fronteira **com a documentação da versão-alvo no contexto** | **Baseline obrigatório.** É contra ele que a proposta precisa ganhar |
-| **E** | Modelo local pequeno, fixado na versão-alvo | A proposta |
+| **B1** | Modelo de referência, sem contexto adicional | Piso. Mostra o problema existindo |
+| **B2** | Modelo de referência **com a documentação da versão-alvo no contexto** | **Baseline obrigatório.** É contra ele que a proposta precisa ganhar |
+| **E** | Modelo local pequeno, fixado na versão-alvo (ajuste LoRA) | A proposta |
 
 Comparar apenas contra B1 seria desonesto: qualquer pessoa da banca perguntará "e se vocês simplesmente colocassem a documentação no prompt?". B2 é essa pergunta, respondida antes de ser feita.
+
+### B1/B2 rodam local, não na API de fronteira — revisado em 29/09/2026
+
+O desenho original usava um modelo de fronteira pago (Anthropic) como B1/B2, e a pergunta eliminatória comparava **custo de nuvem contra especialização local**. Decisão: B1/B2 passam a rodar contra o **Qwen3.8-27B local** (o mesmo servidor SGLang já usado pelo `ossagent`, sem custo marginal, já de pé na máquina), sem fixação de versão nem ajuste — só prompt puro (B1) ou prompt com a documentação da versão-alvo (B2).
+
+Isso muda o que a pergunta eliminatória testa: não é mais "*local fixado em versão bate modelo de fronteira pago com documentação?*", e sim "*ajuste fino (LoRA) sobre um modelo pequeno bate engenharia de prompt sobre um modelo maior/genérico, ambos locais?*". Continua uma pergunta legítima e com o mesmo tipo de resposta binária/tabela de decisão (ver abaixo) — só que o argumento não é mais sobre economia de chamada de API, e sim sobre se especializar por ajuste fino compensa frente a só colocar a documentação certa no prompt de um modelo maior. Esse reposicionamento precisa aparecer no texto do TCC, não só aqui.
+
+Implementação: `save/backends/qwen_local.py` (`QwenLocalBackend`), que fala com o mesmo endpoint OpenAI-compatível que o `ossagent-qwen` usa (`http://127.0.0.1:30000/v1/chat/completions`). Substitui `ApiBackend` (Anthropic) nos braços B1/B2 de `save/experimentos/passo_zero_versao.py`. `ApiBackend` continua no repositório (não é removido), disponível caso o grupo decida comparar contra um modelo de fronteira de verdade no futuro.
 
 Conforme o trabalho avança, `E` se desdobra em degraus — instrução por prompt, recuperação de contexto, adaptador LoRA — mas o passo zero pode começar com um único degrau.
 

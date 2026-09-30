@@ -74,10 +74,17 @@ tarefas reais do LibEvolutionEval (A7 em diante, ver `docs/07`) não são execut
 num ambiente isolado simples. Para essas, a verificação é por **correspondência estrutural**
 (`save/verificadores/correspondencia.py`, decisão de 29/09/2026, ver `docs/DECISIONS.md`):
 
-- **`ok` é decidido por correspondência estrutural via AST** — compara a árvore sintática do
-  código gerado com a do `target` de referência, ignorando diferenças cosméticas (espaço,
-  aspas), mas exigindo a mesma chamada (mesmo nome de API, mesmos argumentos, mesma ordem).
-  É o método "correspondência exata" já previsto acima, só que resistente a formatação.
+- **`ok` é decidido por correspondência estrutural via AST** — procura, em qualquer
+  posição do código gerado (expressão nua, lado direito de atribuição, subexpressão
+  aninhada, cercada por prosa/contexto), uma subexpressão com a mesma estrutura do
+  `target` de referência: mesmo nome de API, mesmos argumentos, mesma ordem,
+  ignorando diferenças cosméticas (espaço, aspas). É verificação de **uso de API** —
+  "o modelo usou a chamada certa da versão-alvo?" —, não igualdade textual do trecho
+  inteiro. A folga é só de posição no texto, não de estrutura: ordem de argumentos
+  trocada, API antiga ou argumento errado continuam reprovando. Essa busca por
+  subexpressão substituiu, em 30/09/2026, a exigência anterior de o `target` ser a
+  expressão nua e a primeira do texto, que gerava falso-negativo nas saídas de modelos
+  de chat (ver `docs/DECISIONS.md`).
 - **`f1_api` é métrica de apoio, não decide `ok`** — pontuação F1 por sobreposição da chamada
   de API extraída (nome + argumentos), do mesmo jeito que o paper do LibEvolutionEval avalia.
   Serve para comparar os resultados deste trabalho com os números publicados no paper, mas

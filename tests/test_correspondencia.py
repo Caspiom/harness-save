@@ -133,3 +133,78 @@ def test_entrada_adversarial_nao_crasha():
     aninhado = "(" * 5000 + ")" * 5000
     assert verificar_correspondencia(aninhado, ALVO_1).motivo == "sem_codigo"
     assert pontuar_f1_api(aninhado, ALVO_1) == 0.0
+
+
+# --- A chamada-alvo embrulhada em saída realista de modelo de chat ---------
+# Regressão para o defeito corrigido em 30/09/2026 (docs/DECISIONS.md): o
+# verificador exigia que a chamada-alvo fosse a expressão nua e a PRIMEIRA
+# parseável do texto, reprovando ``x = <alvo>``, blocos com atribuição e
+# respostas com prosa — formatos que modelos de chat (B1/B2) produzem o tempo
+# todo. Agora a chamada-alvo é procurada EM QUALQUER POSIÇÃO. Cada caso abaixo
+# usa exatamente a API certa e DEVE aprovar.
+
+
+def test_alvo_do_lado_direito_de_atribuicao_aprova():
+    assert verificar_correspondencia(f"x = {ALVO_1}", ALVO_1).aprovado
+    assert pontuar_f1_api(f"x = {ALVO_1}", ALVO_1) == 1.0
+
+
+def test_alvo_com_codigo_extra_depois_aprova():
+    assert verificar_correspondencia(f"{ALVO_1}\nprint(x)", ALVO_1).aprovado
+
+
+def test_alvo_precedido_de_prosa_aprova():
+    # O modelo respondeu com uma frase antes do código (sem cercas).
+    assert verificar_correspondencia(f"Claro! Use:\n{ALVO_1}", ALVO_1).aprovado
+
+
+def test_alvo_em_atribuicao_dentro_de_bloco_markdown_aprova():
+    gerado = f"```python\nx = {ALVO_1}  # comentário\n```"
+    assert verificar_correspondencia(gerado, ALVO_1).aprovado
+
+
+def test_alvo_precedido_de_identificador_solto_aprova():
+    # "resultado" sozinho é uma expressão parseável que vinha antes do alvo;
+    # o verificador antigo travava nela. Agora varre todas as expressões.
+    assert verificar_correspondencia(f"resultado\n{ALVO_1}", ALVO_1).aprovado
+
+
+def test_alvo_como_subexpressao_aninhada_aprova():
+    # A chamada-alvo exata aparece como argumento de outra chamada.
+    assert verificar_correspondencia(f"y = outer({ALVO_1})", ALVO_1).aprovado
+
+
+def test_alvo_com_kwarg_embrulhado_aprova():
+    gerado = f"resultado = {ALVO_2}"
+    assert verificar_correspondencia(gerado, ALVO_2).aprovado
+    assert pontuar_f1_api(gerado, ALVO_2) == 1.0
+
+
+def test_ordem_de_argumentos_ainda_reprova_mesmo_embrulhado():
+    # A folga é só de POSIÇÃO no texto — não de estrutura. Ordem trocada de
+    # argumentos continua sendo chamada diferente, mesmo dentro de atribuição.
+    assert not verificar_correspondencia(
+        "x = torch.linalg.lstsq(b_matrix, a_matrix, driver='gels')", ALVO_2
+    ).aprovado
+
+
+def test_api_antiga_embrulhada_ainda_reprova():
+    # Embrulhar a API ERRADA em atribuição não deve fazê-la passar.
+    assert not verificar_correspondencia("x = torch.eig(psd_s)", ALVO_1).aprovado
+
+
+def test_referencia_a_funcao_sem_chamar_reprova():
+    # ``torch.linalg.eig`` (sem parênteses) não é a chamada ``eig(psd_s)``.
+    assert not verificar_correspondencia("f = torch.linalg.eig", ALVO_1).aprovado
+
+
+def test_alvo_ausente_do_codigo_reprova():
+    # Código parseável e real, mas sem a chamada-alvo em lugar nenhum.
+    assert not verificar_correspondencia("self.dequant = DeQuantStub()", "QuantStub()").aprovado
+
+
+def test_f1_pega_a_melhor_chamada_entre_varias():
+    # Com várias chamadas no texto, o F1 reflete a mais parecida com o alvo,
+    # não a primeira nem a última.
+    gerado = "a = foo(1)\nb = torch.linalg.eig(psd_s)\nc = bar()"
+    assert pontuar_f1_api(gerado, ALVO_1) == 1.0

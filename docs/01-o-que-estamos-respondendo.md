@@ -33,13 +33,17 @@ Três, no mínimo. O segundo é obrigatório e não negociável.
 
 Comparar apenas contra B1 seria desonesto: qualquer pessoa da banca perguntará "e se vocês simplesmente colocassem a documentação no prompt?". B2 é essa pergunta, respondida antes de ser feita.
 
-### B1/B2 rodam local, não na API de fronteira — revisado em 29/09/2026
+### B1/B2 rodam contra a API paga da Anthropic (claude-sonnet-5) — revisado em 30/09/2026
 
-O desenho original usava um modelo de fronteira pago (Anthropic) como B1/B2, e a pergunta eliminatória comparava **custo de nuvem contra especialização local**. Decisão: B1/B2 passam a rodar contra o **Qwen3.8-27B local** (o mesmo servidor SGLang já usado pelo `ossagent`, sem custo marginal, já de pé na máquina), sem fixação de versão nem ajuste — só prompt puro (B1) ou prompt com a documentação da versão-alvo (B2).
+> **Nota de histórico.** Este desenho já passou por duas viradas. (1) O original usava um modelo de fronteira pago (Anthropic) como B1/B2. (2) Em 29/09/2026 trocou-se por Qwen3.8-27B local, de custo marginal zero. (3) Em 30/09/2026 a equipe decidiu voltar à API paga da Anthropic — **claude-sonnet-5**, modelo de maior porte/parâmetros — aceitando o custo (estimado em ~R$7 no pior caso, muito abaixo do teto de R$50 da equipe). O texto abaixo reflete o desenho atual (3). A justificativa completa das três viradas, incluindo a rejeição do atalho por OAuth de assinatura, está em `docs/DECISIONS.md`.
 
-Isso muda o que a pergunta eliminatória testa: não é mais "*local fixado em versão bate modelo de fronteira pago com documentação?*", e sim "*ajuste fino (LoRA) sobre um modelo pequeno bate engenharia de prompt sobre um modelo maior/genérico, ambos locais?*". Continua uma pergunta legítima e com o mesmo tipo de resposta binária/tabela de decisão (ver abaixo) — só que o argumento não é mais sobre economia de chamada de API, e sim sobre se especializar por ajuste fino compensa frente a só colocar a documentação certa no prompt de um modelo maior. Esse reposicionamento precisa aparecer no texto do TCC, não só aqui.
+Com B1/B2 num modelo de fronteira pago, a pergunta eliminatória volta a ser a original: "*um modelo local pequeno fixado em versão (ajuste LoRA) gera código compatível com mais frequência do que um modelo de fronteira maior que recebe a documentação correta no contexto?*". O braço E (local, especializado) disputa contra um adversário de porte muito maior — o cenário mais duro e mais defensável para a proposta.
 
-Implementação: `save/backends/qwen_local.py` (`QwenLocalBackend`), que fala com o mesmo endpoint OpenAI-compatível que o `ossagent-qwen` usa (`http://127.0.0.1:30000/v1/chat/completions`). Substitui `ApiBackend` (Anthropic) nos braços B1/B2 de `save/experimentos/passo_zero_versao.py`. `ApiBackend` continua no repositório (não é removido), disponível caso o grupo decida comparar contra um modelo de fronteira de verdade no futuro.
+Implementação: `save/backends/api.py` (`ApiBackend`, default `claude-sonnet-5`), que lê a chave de `ANTHROPIC_API_KEY` e grava `input_tokens`/`output_tokens` reais devolvidos pela resposta — essencial para a medição de custo e retrabalho (a variável central da defesa contra Peng et al.). Substitui o `QwenLocalBackend` nos braços B1/B2 do `__main__` de `save/experimentos/passo_zero_versao.py`. `QwenLocalBackend` continua no repositório, disponível caso se queira uma comparação adicional contra o modelo local.
+
+> **Reprodutibilidade.** Fixar no texto do TCC: o snapshot datado exato do modelo, `temperatura=0` e a `semente`. Sem isso, a execução não é reproduzível pela banca. Foi por perder esse controle (além da violação de Termos de Uso e da perda da contabilidade por chamada) que o atalho de acessar o Claude pela assinatura Claude Code via OAuth foi rejeitado — ver `docs/DECISIONS.md`.
+
+A chave de API é criada numa conta própria da equipe, com crédito pré-pago. Este é um projeto acadêmico, sem relação com contas corporativas de terceiros.
 
 Conforme o trabalho avança, `E` se desdobra em degraus — instrução por prompt, recuperação de contexto, adaptador LoRA — mas o passo zero pode começar com um único degrau.
 

@@ -1,21 +1,28 @@
 """Verificador por correspondência estrutural (AST).
 
 Para as tarefas do LibEvolutionEval (A7 em diante,
-docs/04-plano-de-construcao.md): a completação gerada não é executada — é
-comparada estruturalmente com o ``target`` de referência. A comparação é
-sobre a árvore sintática (``ast``), não sobre texto bruto: ignora
-diferenças cosméticas (espaços, estilo de aspas), mas exige a mesma
-chamada (mesmo nome de API, mesmos argumentos, mesma ordem).
+docs/04-plano-de-construcao.md): a completação gerada não é executada — a
+chamada de API de referência (``target``) é procurada dentro do código
+gerado, comparada estruturalmente. A comparação é sobre a árvore sintática
+(``ast``), não sobre texto bruto: ignora diferenças cosméticas (espaços,
+estilo de aspas), mas exige a mesma chamada (mesmo nome de API, mesmos
+argumentos, mesma ordem).
+
+``ok`` é ``True`` quando o código gerado **contém** uma subexpressão com a
+mesma estrutura do ``target``, em qualquer posição — nua, do lado direito de
+uma atribuição, dentro de uma expressão maior, ou cercada por outro código.
+Isso porque os braços são modelos de *chat* (não completação FIM crua): eles
+naturalmente embrulham a resposta em ``x = ...``, comentários ou prosa. O que
+o experimento mede é se o modelo usou a API certa da versão-alvo — não o
+formato em que a devolveu. Ver docs/DECISIONS.md (30/09/2026).
 
 Princípio de segurança: o código gerado é não confiável (saída de modelo).
 Este módulo só faz parse (``ast.parse``) — nunca usa ``eval``/``exec``,
 então nenhum código gerado é executado.
 
-``ok`` é decidido pela correspondência estrutural
-(``verificar_correspondencia``); ``f1_api`` (``pontuar_f1_api``) é métrica
-de apoio, comparável aos números publicados do LibEvolutionEval, e não
-decide aprovação. Ver docs/03-convencoes.md ("Dois métodos de
-verificação") e docs/DECISIONS.md (29/09/2026).
+``f1_api`` (``pontuar_f1_api``) é métrica de apoio, comparável aos números
+publicados do LibEvolutionEval, e não decide aprovação. Ver
+docs/03-convencoes.md ("Dois métodos de verificação") e docs/DECISIONS.md.
 """
 
 from __future__ import annotations
@@ -29,78 +36,161 @@ _LIMITE_RESUMO = 200
 
 
 def verificar_correspondencia(gerado: str, alvo: str) -> ResultadoVerificacao:
-    """Compara a estrutura de ``gerado`` com o ``alvo`` de referência.
+    """Procura a chamada-alvo dentro do código ``gerado``.
 
-    ``alvo`` é sempre uma expressão Python válida (chamada de API).
-    ``gerado`` é o texto extraído da resposta do modelo; se não for uma
-    expressão válida sozinha, extrai-se a primeira expressão parseável.
-    Aprovado somente se as duas árvores sintáticas forem idênticas.
+    ``alvo`` é sempre uma expressão Python válida (a chamada de API de
+    referência). ``gerado`` é o texto extraído da resposta do modelo, que
+    pode conter a chamada embrulhada em atribuição, contexto ou prosa.
+    Aprovado quando alguma subexpressão de ``gerado`` tem estrutura idêntica
+    à do ``alvo`` (mesmo nome pontuado, mesmos argumentos, mesma ordem),
+    ignorando só o cosmético (espaço, aspas).
     """
-    expressao_alvo = _parsear_expressao(alvo)
-    if expressao_alvo is None:
+    no_alvo = _parsear_expressao(alvo)
+    if no_alvo is None:
         raise ValueError("alvo deve ser uma expressão Python válida.")
-    expressao_gerado = _parsear_expressao(gerado)
-    if expressao_gerado is None:
+
+    expressoes = _expressoes_do_texto(gerado)
+    if expressoes is None:
+        # Nada parseável no texto gerado — nem prosa recuperável.
         return ResultadoVerificacao(
             aprovado=False,
             motivo="sem_codigo",
-            detalhe="nenhuma expressão parseável encontrada no texto gerado.",
+            detalhe="nenhum código parseável encontrado no texto gerado.",
         )
-    if _dump(expressao_gerado) == _dump(expressao_alvo):
+
+    dump_alvo = _dump(no_alvo)
+    if any(_dump(no) == dump_alvo for no in expressoes):
         return ResultadoVerificacao(aprovado=True)
+
+    representante = _representante(expressoes, no_alvo)
     return ResultadoVerificacao(
         aprovado=False,
         motivo="correspondencia_falhou",
-        detalhe=f"gerado {_resumo(expressao_gerado)} != alvo {_resumo(expressao_alvo)}.",
+        detalhe=f"gerado {representante} != alvo {_resumo(no_alvo)}.",
     )
 
 
 def pontuar_f1_api(gerado: str, alvo: str) -> float:
-    """F1 da sobreposição entre as chamadas de API de ``gerado`` e ``alvo``.
+    """F1 da sobreposição entre a melhor chamada de ``gerado`` e a do ``alvo``.
 
     Cada chamada vira um "saco de componentes": o nome pontuado da função
     chamada mais cada argumento — posicionais pela posição, nomeados pelo
-    nome, valores normalizados por ``ast.dump``. Métrica de apoio: não
-    decide aprovação (docs/03-convencoes.md).
+    nome, valores normalizados por ``ast.dump``. Entre todas as chamadas do
+    código gerado, devolve o maior F1 contra a chamada-alvo. Métrica de
+    apoio: não decide aprovação (docs/03-convencoes.md).
     """
-    expressao_gerado = _parsear_expressao(gerado)
-    expressao_alvo = _parsear_expressao(alvo)
-    if expressao_gerado is None or expressao_alvo is None:
+    no_alvo = _parsear_expressao(alvo)
+    if no_alvo is None:
         return 0.0
-    sacos = (_componentes_chamada(expressao_gerado), _componentes_chamada(expressao_alvo))
-    if not sacos[0] or not sacos[1]:
+    saco_alvo = _componentes_chamada(no_alvo)
+    if not saco_alvo:
         return 0.0
-    intersecao = len(sacos[0] & sacos[1])
-    if intersecao == 0:
+
+    expressoes = _expressoes_do_texto(gerado)
+    if expressoes is None:
         return 0.0
-    precisao = intersecao / len(sacos[0])
-    revocacao = intersecao / len(sacos[1])
-    return 2 * precisao * revocacao / (precisao + revocacao)
+
+    melhor = 0.0
+    for no in expressoes:
+        saco = _componentes_chamada(no)
+        if not saco:
+            continue
+        intersecao = len(saco & saco_alvo)
+        if intersecao == 0:
+            continue
+        precisao = intersecao / len(saco)
+        revocacao = intersecao / len(saco_alvo)
+        f1 = 2 * precisao * revocacao / (precisao + revocacao)
+        if f1 > melhor:
+            melhor = f1
+    return melhor
+
+
+def _expressoes_do_texto(texto: str) -> list[ast.expr] | None:
+    """Todas as subexpressões parseáveis do ``texto`` gerado.
+
+    Junta as expressões de cada fonte candidata (o texto, sem cercas de
+    markdown, e — se nenhuma dessas parsear — a maior fatia recuperável
+    depois de descartar linhas de prosa do começo). Devolve ``None`` se nada
+    for parseável: aí não há código, e quem chama reprova com ``sem_codigo``.
+    """
+    nos: list[ast.expr] = []
+    achou = False
+    for codigo in _fontes_candidatas(texto):
+        arvore = _parsear_programa(codigo)
+        if arvore is None:
+            continue
+        achou = True
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.expr):
+                nos.append(no)
+    return nos if achou else None
+
+
+def _fontes_candidatas(texto: str) -> list[str]:
+    """Fontes de código a tentar parsear, sem duplicatas.
+
+    Ordem: o texto cru, o texto sem cercas de markdown, e — para cada um que
+    não parseie inteiro — a maior fatia que parseia depois de descartar
+    linhas do começo (recupera "Claro! Use:\\n<código>"). Só entram fatias
+    que de fato parseiam, para não multiplicar trabalho.
+    """
+    candidatas: list[str] = []
+
+    def adicionar(fonte: str) -> None:
+        fonte = fonte.strip()
+        if fonte and fonte not in candidatas:
+            candidatas.append(fonte)
+
+    for base in (texto, _sem_cercas(texto)):
+        base = base.strip()
+        if not base:
+            continue
+        if _parsear_programa(base) is not None:
+            adicionar(base)
+            continue
+        # Não parseia inteiro: descarta linhas do começo até parsear.
+        linhas = base.splitlines()
+        for i in range(1, len(linhas)):
+            fatia = "\n".join(linhas[i:]).strip()
+            if fatia and _parsear_programa(fatia) is not None:
+                adicionar(fatia)
+                break
+    return candidatas
+
+
+def _parsear_programa(codigo: str) -> ast.Module | None:
+    """Parseia ``codigo`` como programa (modo exec). ``None`` se não parsear.
+
+    Entrada não confiável: qualquer falha de parse — ``SyntaxError`` (texto
+    malformado), ``ValueError`` (byte nulo) ou ``RecursionError``
+    (aninhamento profundo) — vira ``None``, nunca uma exceção propagada. Por
+    isso o ``except`` é amplo.
+    """
+    if not codigo.strip():
+        return None
+    try:
+        return ast.parse(codigo, mode="exec")
+    except Exception:
+        return None
 
 
 def _parsear_expressao(texto: str) -> ast.expr | None:
-    """Extrai a primeira expressão parseável de ``texto``.
+    """Extrai a primeira expressão parseável de ``texto`` (usado no alvo).
 
-    Tenta primeiro parsear o texto inteiro como expressão; se não for,
-    parseia como programa e pega a primeira statement que for expressão.
-    Cercas de markdown (```...```) são removidas se presentes — quem chama
-    normalmente já extrai o texto, mas o modelo às vezes devolve a cerca
-    junto. Devolve None se não houver nada parseável.
+    O ``alvo`` é sempre uma expressão limpa; esta função tolera, ainda
+    assim, que venha como statement. Cercas de markdown são removidas se
+    presentes. Devolve ``None`` se não houver nada parseável.
     """
     for candidato in (texto, _sem_cercas(texto)):
         if not candidato.strip():
             continue
-        # ``gerado`` é entrada não confiável: qualquer falha de parse —
-        # SyntaxError (texto malformado), ValueError (byte nulo) ou
-        # RecursionError (aninhamento profundo) — vira "nada parseável",
-        # nunca uma exceção propagada. Por isso o except é amplo.
         try:
             return ast.parse(candidato, mode="eval").body
         except Exception:
             pass
-        try:
-            arvore = ast.parse(candidato, mode="exec")
-        except Exception:
+        arvore = _parsear_programa(candidato)
+        if arvore is None:
             continue
         for no in arvore.body:
             if isinstance(no, ast.Expr):
@@ -151,6 +241,29 @@ def _nome_pontuado(func: ast.expr) -> str | None:
         partes.append(no.id)
         return ".".join(reversed(partes))
     return None
+
+
+def _representante(expressoes: list[ast.expr], no_alvo: ast.expr) -> str:
+    """Escolhe a expressão gerada mais parecida com o alvo, para o detalhe.
+
+    Prefere a chamada de API com maior sobreposição de componentes; se não
+    houver nenhuma chamada, usa a primeira expressão. Serve só para a
+    mensagem de reprovação ser legível — não influencia ``ok``.
+    """
+    saco_alvo = _componentes_chamada(no_alvo)
+    melhor_no: ast.expr | None = None
+    melhor_pontos = -1
+    for no in expressoes:
+        saco = _componentes_chamada(no)
+        if not saco:
+            continue
+        pontos = len(saco & saco_alvo)
+        if pontos > melhor_pontos:
+            melhor_pontos = pontos
+            melhor_no = no
+    if melhor_no is None:
+        melhor_no = expressoes[0] if expressoes else no_alvo
+    return _resumo(melhor_no)
 
 
 def _dump(no: ast.AST) -> str:

@@ -5,8 +5,10 @@ tambem funciona localmente se as variaveis de ambiente estiverem definidas.
 
 Variaveis de ambiente:
     DIAS               janela de commits, em dias (padrao 7)
-    ANTHROPIC_API_KEY  opcional; sem ela o email usa a descricao original de cada commit
-    CLAUDE_MODEL       modelo usado no resumo (padrao claude-sonnet-5-5)
+    GEMINI_API_KEY     chave gratuita do Google AI Studio (provedor preferido)
+    ANTHROPIC_API_KEY  alternativa paga; usada so se nao houver GEMINI_API_KEY.
+                       Sem nenhuma das duas, o email usa a descricao original dos commits.
+    IA_MODELO          sobrescreve o modelo (padrao gemini-3.8-flash / claude-sonnet-5-5)
     SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
     EMAIL_FROM         remetente (padrao SMTP_USER)
     EMAIL_TO           destinatarios separados por virgula
@@ -90,7 +92,7 @@ def _sem_coautoria(corpo: str) -> str:
     return "\n".join(linhas).strip()
 
 
-def resumir_com_claude(commits: list[Commit], dias: int) -> str:
+def montar_prompt(commits: list[Commit], dias: int) -> str:
     blocos = "\n\n".join(
         f'<commit n="{i}" cabecalho="{c.cabecalho}">\n'
         f"Descricao:\n{c.corpo or '(sem descricao)'}\n"
@@ -99,7 +101,7 @@ def resumir_com_claude(commits: list[Commit], dias: int) -> str:
         "</commit>"
         for i, c in enumerate(commits, 1)
     )
-    prompt = (
+    return (
         f"Abaixo estao os {len(commits)} commits dos ultimos {dias} dias do repositorio "
         f"{os.environ.get('GITHUB_REPOSITORY', '')}, em ordem cronologica. Escreva, em "
         "portugues, um resumo para a equipe com UM topico por commit, na mesma ordem, "
@@ -113,28 +115,55 @@ def resumir_com_claude(commits: list[Commit], dias: int) -> str:
         "topicos, sem introducao nem conclusao. Siga este formato:\n\n"
         f"{FORMATO_EXEMPLO}\n\n{blocos}"
     )
-    corpo = json.dumps({
-        "model": os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-5",
-        "max_tokens": 8000,
-        "messages": [{"role": "user", "content": prompt}],
-    }).encode()
+
+
+def _post_json(url: str, corpo: dict, headers: dict) -> dict:
     req = urllib.request.Request(
-        "https://api.anthropic.com/v1/messages",
-        data=corpo,
-        headers={
-            "x-api-key": os.environ["ANTHROPIC_API_KEY"].strip(),
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        },
+        url,
+        data=json.dumps(corpo).encode(),
+        headers={"content-type": "application/json", **headers},
     )
     try:
         with urllib.request.urlopen(req, timeout=300) as resp:
-            dados = json.load(resp)
+            return json.load(resp)
     except urllib.error.HTTPError as erro:
         # O corpo da resposta diz o motivo real (chave invalida, sem credito etc.).
         detalhe = erro.read().decode(errors="replace")
         raise RuntimeError(f"HTTP {erro.code}: {detalhe}") from erro
+
+
+def resumir_com_gemini(prompt: str, chave: str) -> str:
+    # Endpoint compativel com a API da OpenAI; o plano gratuito cobre os modelos Flash.
+    dados = _post_json(
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        {
+            "model": os.environ.get("IA_MODELO") or "gemini-3.8-flash",
+            "reasoning_effort": "low",
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        {"Authorization": f"Bearer {chave}"},
+    )
+    return dados["choices"][0]["message"]["content"].strip()
+
+
+def resumir_com_claude(prompt: str, chave: str) -> str:
+    dados = _post_json(
+        "https://api.anthropic.com/v1/messages",
+        {
+            "model": os.environ.get("IA_MODELO") or "claude-sonnet-5-5",
+            "max_tokens": 8000,
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        {"x-api-key": chave, "anthropic-version": "2023-06-01"},
+    )
     return "".join(b["text"] for b in dados["content"] if b["type"] == "text").strip()
+
+
+# Em ordem de preferencia: usa o primeiro provedor cuja chave estiver configurada.
+PROVEDORES = [
+    ("Gemini", "GEMINI_API_KEY", resumir_com_gemini),
+    ("Claude", "ANTHROPIC_API_KEY", resumir_com_claude),
+]
 
 
 def resumo_sem_modelo(commits: list[Commit]) -> str:
@@ -153,17 +182,23 @@ def montar_corpo(dias: int) -> str:
         return f"Nenhum commit nos ultimos {dias} dias."
 
     cabecalho = f"{len(commits)} commits nos ultimos {dias} dias, do mais antigo ao mais recente."
-    if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
-        print("ANTHROPIC_API_KEY nao configurada; enviando resumo sem IA.", file=sys.stderr)
-        aviso = ("(Resumo gerado sem IA: o secret ANTHROPIC_API_KEY nao esta configurado. "
-                 "Os textos abaixo sao as descricoes originais dos commits.)")
-        return f"{cabecalho}\n{aviso}\n\n\n{resumo_sem_modelo(commits)}"
-    try:
-        return f"{cabecalho}\n\n\n{resumir_com_claude(commits, dias)}"
-    except Exception as erro:  # cai para o resumo sem IA se a API falhar
-        print(f"Falha ao gerar resumo com o Claude: {erro}", file=sys.stderr)
-        aviso = f"(Resumo gerado sem IA: a chamada a API do Claude falhou: {erro})"
-        return f"{cabecalho}\n{aviso}\n\n\n{resumo_sem_modelo(commits)}"
+    for nome, var_chave, resumir in PROVEDORES:
+        chave = os.environ.get(var_chave, "").strip()
+        if not chave:
+            continue
+        try:
+            resumo = resumir(montar_prompt(commits, dias), chave)
+            print(f"Resumo gerado com o {nome}.", file=sys.stderr)
+            return f"{cabecalho}\n\n\n{resumo}"
+        except Exception as erro:  # cai para o resumo sem IA se a API falhar
+            print(f"Falha ao gerar resumo com o {nome}: {erro}", file=sys.stderr)
+            aviso = f"(Resumo gerado sem IA: a chamada a API do {nome} falhou: {erro})"
+            return f"{cabecalho}\n{aviso}\n\n\n{resumo_sem_modelo(commits)}"
+
+    print("Nenhuma chave de IA configurada; enviando resumo sem IA.", file=sys.stderr)
+    aviso = ("(Resumo gerado sem IA: nenhum dos secrets GEMINI_API_KEY ou ANTHROPIC_API_KEY "
+             "esta configurado. Os textos abaixo sao as descricoes originais dos commits.)")
+    return f"{cabecalho}\n{aviso}\n\n\n{resumo_sem_modelo(commits)}"
 
 
 def enviar(assunto: str, corpo: str) -> None:

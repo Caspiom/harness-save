@@ -41,8 +41,9 @@ jobs:
         env:
           DIAS: ${{ inputs.dias || vars.RESUMO_DIAS || '7' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          IA_MODELO: ${{ vars.IA_MODELO }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}

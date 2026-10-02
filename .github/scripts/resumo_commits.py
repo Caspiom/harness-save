@@ -8,7 +8,8 @@ Variaveis de ambiente:
     GEMINI_API_KEY     chave gratuita do Google AI Studio (provedor preferido)
     ANTHROPIC_API_KEY  alternativa paga; usada so se nao houver GEMINI_API_KEY.
                        Sem nenhuma das duas, o email usa a descricao original dos commits.
-    IA_MODELO          sobrescreve o modelo (padrao gemini-2.5-flash / claude-sonnet-5-5)
+    IA_MODELO          sobrescreve o modelo (no Gemini, entra na frente de MODELOS_GEMINI;
+                       no Claude, o padrao e claude-sonnet-5-5)
     SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
     EMAIL_FROM         remetente (padrao SMTP_USER)
     EMAIL_TO           destinatarios separados por virgula
@@ -36,6 +37,9 @@ LIMITE_DIFF_MIN = 1_500
 # Sobrecarga e limite de taxa sao passageiros: repete a chamada com espera crescente.
 ERROS_TEMPORARIOS = {429, 500, 502, 503, 504}
 ESPERAS_RETENTATIVA = [15, 45, 90]
+
+# Modelos do Gemini tentados em ordem (todos Flash, cobertos pelo plano gratuito).
+MODELOS_GEMINI = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
 
 # Separadores de registro e de campo usados no --format do git log.
 SEP_REGISTRO = "\x1e"
@@ -122,6 +126,12 @@ def montar_prompt(commits: list[Commit], dias: int) -> str:
     )
 
 
+class ErroAPI(RuntimeError):
+    def __init__(self, codigo: int, detalhe: str):
+        super().__init__(f"HTTP {codigo}: {detalhe}")
+        self.codigo = codigo
+
+
 def _post_json(url: str, corpo: dict, headers: dict) -> dict:
     req = urllib.request.Request(
         url,
@@ -136,24 +146,43 @@ def _post_json(url: str, corpo: dict, headers: dict) -> dict:
             # O corpo da resposta diz o motivo real (chave invalida, sem credito etc.).
             detalhe = erro.read().decode(errors="replace")
             if erro.code not in ERROS_TEMPORARIOS or espera is None:
-                raise RuntimeError(f"HTTP {erro.code}: {detalhe}") from erro
+                raise ErroAPI(erro.code, detalhe) from erro
             print(f"HTTP {erro.code} na tentativa {tentativa}; nova tentativa em {espera}s.",
                   file=sys.stderr)
             time.sleep(espera)
 
 
 def resumir_com_gemini(prompt: str, chave: str) -> str:
-    # Endpoint compativel com a API da OpenAI; o plano gratuito cobre os modelos Flash.
-    dados = _post_json(
-        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-        {
-            "model": os.environ.get("IA_MODELO") or "gemini-2.5-flash",
-            "reasoning_effort": "low",
-            "messages": [{"role": "user", "content": prompt}],
-        },
-        {"Authorization": f"Bearer {chave}"},
-    )
-    return dados["choices"][0]["message"]["content"].strip()
+    # O Google aposenta modelos com frequencia (404) e os mais novos saturam (503), entao
+    # tenta uma lista em ordem. IA_MODELO entra na frente da lista.
+    modelos = list(dict.fromkeys(m for m in [os.environ.get("IA_MODELO"), *MODELOS_GEMINI] if m))
+    for modelo in modelos:
+        try:
+            # Endpoint compativel com a API da OpenAI; o plano gratuito cobre os Flash.
+            dados = _post_json(
+                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                {
+                    "model": modelo,
+                    "reasoning_effort": "low",
+                    "messages": [{"role": "user", "content": prompt}],
+                },
+                {"Authorization": f"Bearer {chave}"},
+            )
+        except ErroAPI as erro:
+            if erro.codigo not in {404, *ERROS_TEMPORARIOS} or modelo == modelos[-1]:
+                raise
+            print(f"Modelo {modelo} indisponivel ({erro.codigo}); tentando o proximo.",
+                  file=sys.stderr)
+            continue
+        escolha = dados["choices"][0]
+        texto = (escolha["message"].get("content") or "").strip()
+        if not texto:
+            raise RuntimeError(f"{modelo} devolveu resposta vazia ({escolha.get('finish_reason')})")
+        print(f"Modelo usado: {modelo}", file=sys.stderr)
+        if escolha.get("finish_reason") == "length":
+            texto += "\n\n[Resumo cortado: o modelo atingiu o limite de tamanho da resposta.]"
+        return texto
+    raise RuntimeError("nenhum modelo do Gemini configurado")
 
 
 def resumir_com_claude(prompt: str, chave: str) -> str:

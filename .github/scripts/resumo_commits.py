@@ -8,7 +8,7 @@ Variaveis de ambiente:
     GEMINI_API_KEY     chave gratuita do Google AI Studio (provedor preferido)
     ANTHROPIC_API_KEY  alternativa paga; usada so se nao houver GEMINI_API_KEY.
                        Sem nenhuma das duas, o email usa a descricao original dos commits.
-    IA_MODELO          sobrescreve o modelo (padrao gemini-3.8-flash / claude-sonnet-5-5)
+    IA_MODELO          sobrescreve o modelo (padrao gemini-2.5-flash / claude-sonnet-5-5)
     SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
     EMAIL_FROM         remetente (padrao SMTP_USER)
     EMAIL_TO           destinatarios separados por virgula
@@ -22,6 +22,7 @@ import os
 import smtplib
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -31,6 +32,10 @@ from email.message import EmailMessage
 # Orcamento total de diff enviado ao modelo, repartido entre os commits.
 LIMITE_DIFF_TOTAL = 80_000
 LIMITE_DIFF_MIN = 1_500
+
+# Sobrecarga e limite de taxa sao passageiros: repete a chamada com espera crescente.
+ERROS_TEMPORARIOS = {429, 500, 502, 503, 504}
+ESPERAS_RETENTATIVA = [15, 45, 90]
 
 # Separadores de registro e de campo usados no --format do git log.
 SEP_REGISTRO = "\x1e"
@@ -123,13 +128,18 @@ def _post_json(url: str, corpo: dict, headers: dict) -> dict:
         data=json.dumps(corpo).encode(),
         headers={"content-type": "application/json", **headers},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=300) as resp:
-            return json.load(resp)
-    except urllib.error.HTTPError as erro:
-        # O corpo da resposta diz o motivo real (chave invalida, sem credito etc.).
-        detalhe = erro.read().decode(errors="replace")
-        raise RuntimeError(f"HTTP {erro.code}: {detalhe}") from erro
+    for tentativa, espera in enumerate([*ESPERAS_RETENTATIVA, None], 1):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as erro:
+            # O corpo da resposta diz o motivo real (chave invalida, sem credito etc.).
+            detalhe = erro.read().decode(errors="replace")
+            if erro.code not in ERROS_TEMPORARIOS or espera is None:
+                raise RuntimeError(f"HTTP {erro.code}: {detalhe}") from erro
+            print(f"HTTP {erro.code} na tentativa {tentativa}; nova tentativa em {espera}s.",
+                  file=sys.stderr)
+            time.sleep(espera)
 
 
 def resumir_com_gemini(prompt: str, chave: str) -> str:
@@ -137,7 +147,7 @@ def resumir_com_gemini(prompt: str, chave: str) -> str:
     dados = _post_json(
         "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
         {
-            "model": os.environ.get("IA_MODELO") or "gemini-3.8-flash",
+            "model": os.environ.get("IA_MODELO") or "gemini-2.5-flash",
             "reasoning_effort": "low",
             "messages": [{"role": "user", "content": prompt}],
         },

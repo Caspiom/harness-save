@@ -46,6 +46,9 @@ SEP_REGISTRO = "\x1e"
 SEP_CAMPO = "\x1f"
 
 FORMATO_EXEMPLO = """\
+{abertura}, foi implementado X, Y e Z no projeto, contemplando a tarefa T e garantindo a \
+melhoria M, o que possibilita progredir com os topicos P e Q.
+
 1o commit -> Commit 4a0ca03 de Fulano (Titulo do commit) - 29/09
 
 Nesse commit foi implementado X e Y, o que impacta Z e resolve W.
@@ -110,19 +113,27 @@ def montar_prompt(commits: list[Commit], dias: int) -> str:
         "</commit>"
         for i, c in enumerate(commits, 1)
     )
+    abertura = "Nessa semana" if dias == 7 else f"Nos ultimos {dias} dias"
     return (
         f"Abaixo estao os {len(commits)} commits dos ultimos {dias} dias do repositorio "
         f"{os.environ.get('GITHUB_REPOSITORY', '')}, em ordem cronologica. Escreva, em "
-        "portugues, um resumo para a equipe com UM topico por commit, na mesma ordem, "
+        "portugues, um resumo para a equipe em duas partes.\n\n"
+        f"Primeiro, um paragrafo de visao geral (3 a 5 frases) comecando com '{abertura},' "
+        "que sintetize o periodo como um todo: as principais entregas, que tarefas ou "
+        "etapas do projeto elas contemplam, que melhorias garantem e em que frentes do "
+        "projeto permitem avancar. Agrupe por tema, sem citar commits um a um nem SHAs, "
+        "e de mais peso as mudancas relevantes do que a registros no diario ou ajustes "
+        "de texto.\n\n"
+        "Depois, UM topico por commit, na mesma ordem, "
         "sem pular nenhum. Cada topico comeca com a linha '<n>o commit -> <cabecalho>' "
         "usando o cabecalho fornecido e, abaixo, um paragrafo curto (2 a 4 frases) "
         "explicando o que foi implementado, o que isso impacta no projeto e qual "
         "problema resolve ou em que tarefa ajuda a avancar. Use o diff para entender a "
         "mudanca, mas escreva para quem nao vai ler o codigo. Commits triviais (ex.: so "
         "registrar algo no diario, corrigir acentuacao) podem ter uma frase so. Texto "
-        "simples, sem markdown (sem **, #, listas com -). Responda apenas com os "
-        "topicos, sem introducao nem conclusao. Siga este formato:\n\n"
-        f"{FORMATO_EXEMPLO}\n\n{blocos}"
+        "simples, sem markdown (sem **, #, listas com -). Responda apenas com o "
+        "paragrafo de visao geral e os topicos, sem titulos nem conclusao. Siga este "
+        f"formato:\n\n{FORMATO_EXEMPLO.format(abertura=abertura)}\n\n{blocos}"
     )
 
 

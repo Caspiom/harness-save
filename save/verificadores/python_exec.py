@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from save.verificadores.base import ResultadoVerificacao
@@ -53,6 +54,13 @@ MARCADOR = "SAVE_RESULTADO "
 _PREFIXO = "import json as _json\n"
 _SUFIXO = "\nprint('SAVE_RESULTADO ' + _json.dumps(resultado, default=str))\n"
 
+def _python_do_ambiente(raiz: Path) -> Path:
+    """Caminho do Python dentro de um venv: ``Scripts\\python.exe`` no Windows,
+    ``bin/python`` nos demais sistemas."""
+    if sys.platform == "win32":
+        return raiz / "Scripts" / "python.exe"
+    return raiz / "bin" / "python"
+
 
 def resolver_ambiente(versao_alvo: str, diretorio: Path | None = None) -> Path:
     """Devolve o caminho do Python do ambiente da versão-alvo.
@@ -70,12 +78,12 @@ def resolver_ambiente(versao_alvo: str, diretorio: Path | None = None) -> Path:
             "DEPENDENCIAS_POR_VERSAO."
         )
     raiz = (diretorio or DIRETORIO_AMBIENTES) / versao_alvo
-    python = raiz / "bin" / "python"
+    python = _python_do_ambiente(raiz)
     if python.exists():
         return python
     if raiz.exists():
         raise RuntimeError(
-            f"ambiente {raiz} existe mas está incompleto (sem bin/python); "
+            f"ambiente {raiz} existe mas está incompleto (sem o executável do Python); "
             "remova-o e rode de novo."
         )
     _criar_ambiente(raiz, dependencias)
@@ -149,7 +157,7 @@ def _criar_ambiente(raiz: Path, dependencias: list[str]) -> None:
         raise RuntimeError("uv não encontrado no PATH; é necessário para criar o ambiente.")
     raiz.parent.mkdir(parents=True, exist_ok=True)
     _executar(["uv", "venv", str(raiz), "--python", PYTHON_AMBIENTE])
-    python = raiz / "bin" / "python"
+    python = _python_do_ambiente(raiz)
     for dependencia in dependencias:
         _executar(
             [

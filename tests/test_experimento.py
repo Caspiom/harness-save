@@ -153,15 +153,16 @@ def test_executar_grava_30_linhas_com_b1_b2_acertando(tmp_path):
     backends = {
         "b1": BackendFalso(funcao=lambda msgs: _responder_correto(por_id, msgs)),
         "b2": BackendFalso(funcao=lambda msgs: _responder_correto(por_id, msgs)),
+        "e0": BackendFalso(funcao=lambda msgs: _responder_correto(por_id, msgs)),
         "e": BackendFalso(funcao=lambda msgs: _responder_correto(por_id, msgs)),
     }
     caminho = executar(tarefas, backends, diretorio=tmp_path, execucao="teste")
     linhas = _linhas(caminho)
 
-    assert len(linhas) == 30
+    assert len(linhas) == 40
     # Cada (tarefa, braço) aparece exatamente uma vez.
     combinacoes = {(linha["id_tarefa"], linha["braco"]) for linha in linhas}
-    assert len(combinacoes) == 30
+    assert len(combinacoes) == 40
     assert {linha["braco"] for linha in linhas} == set(BRAÇOS)
     assert {linha["id_tarefa"] for linha in linhas} == set(IDS_VALIDOS)
 

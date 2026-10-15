@@ -30,6 +30,7 @@ Três, no mínimo. O segundo é obrigatório e não negociável.
 | **B1** | Modelo de referência, sem contexto adicional | Piso. Mostra o problema existindo |
 | **B2** | Modelo de referência **com a documentação da versão-alvo no contexto** | **Baseline obrigatório.** É contra ele que a proposta precisa ganhar |
 | **E** | Modelo local pequeno, fixado na versão-alvo (ajuste LoRA) | A proposta |
+| **E0** | Mesmo modelo local pequeno de E, **sem treino**, com a documentação da versão-alvo no contexto (mesmo prompt de B2) | Degrau zero de E. Separa o ganho de *dar a documentação* ao modelo pequeno do ganho do *ajuste fino* |
 
 Comparar apenas contra B1 seria desonesto: qualquer pessoa da banca perguntará "e se vocês simplesmente colocassem a documentação no prompt?". B2 é essa pergunta, respondida antes de ser feita.
 
@@ -44,6 +45,8 @@ Implementação: `save/backends/api.py` (`ApiBackend`, default `claude-sonnet-5`
 > **Reprodutibilidade.** Fixar no texto do TCC: o snapshot datado exato do modelo, `temperatura=0` e a `semente`. Sem isso, a execução não é reproduzível pela banca. Foi por perder esse controle (além da violação de Termos de Uso e da perda da contabilidade por chamada) que o atalho de acessar o Claude pela assinatura Claude Code via OAuth foi rejeitado — ver `docs/DECISIONS.md`.
 
 A chave de API é criada numa conta própria da equipe, com crédito pré-pago. Este é um projeto acadêmico, sem relação com contas corporativas de terceiros.
+
+E0 (adicionado em 15/10/2026) responde "quanto do ganho vem só da documentação no contexto?": se E0 já se aproxima de B2, o LoRA se justifica menos como ganho de qualidade e mais como ganho de custo e de arquitetura (adaptador por versão, troca a quente); se E0 fica bem abaixo, o ajuste fino ganha um argumento forte. Implementação: `save/bracos/e0_local_doc.py` (reaproveita o prompt de B2; o backend local é injetado).
 
 Conforme o trabalho avança, `E` se desdobra em degraus — instrução por prompt, recuperação de contexto, adaptador LoRA — mas o passo zero pode começar com um único degrau.
 

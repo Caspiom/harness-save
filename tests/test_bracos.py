@@ -10,6 +10,7 @@ from save.backends import Backend, Resposta
 from save.backends.falso import BackendFalso
 from save.bracos.b1_fronteira import b1
 from save.bracos.b2_fronteira_rag import b2
+from save.bracos.e0_local_doc import e0
 from save.bracos.e_local import e
 from save.experimentos.passo_zero_versao import Tarefa
 
@@ -143,3 +144,23 @@ def test_b1_b2_e_sem_historico_montam_o_prompt_original():
         assert [m.conteudo for m in com.chamadas[-1]] == [
             m.conteudo for m in sem.chamadas[-1]
         ]
+
+
+def test_e0_tem_o_mesmo_prompt_de_b2_e_nenhum_papel_de_sistema():
+    # E0 = modelo pequeno + documentação, sem treino: o prompt é o de B2.
+    fake_b2, fake_e0 = BackendFalso(resposta="codigo"), BackendFalso(resposta="codigo")
+    b2(TAREFA, fake_b2)
+    resposta = e0(TAREFA, fake_e0)
+    assert isinstance(resposta, Resposta)
+    assert fake_e0.chamadas[-1] == fake_b2.chamadas[-1]
+    assert TAREFA.observacao in _conteudo(fake_e0)
+    assert not any(m.papel == "sistema" for m in fake_e0.chamadas[-1])
+
+
+def test_e0_reapresenta_o_historico_de_falhas_como_b2():
+    historico = [("codigo ruim", "resultado errado")]
+    fake_b2, fake_e0 = BackendFalso(resposta="x"), BackendFalso(resposta="x")
+    b2(TAREFA, fake_b2, historico=historico)
+    e0(TAREFA, fake_e0, historico=historico)
+    assert fake_e0.chamadas[-1] == fake_b2.chamadas[-1]
+    assert len(fake_e0.chamadas[-1]) == 3

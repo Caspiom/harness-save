@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING
 from save.backends.base import Resposta
 from save.bracos.b1_fronteira import b1
 from save.bracos.b2_fronteira_rag import b2
+from save.bracos.e0_local_doc import e0
 from save.bracos.e_local import e
 from save.telemetria.jsonl import DIRETORIO_PADRAO, Registro, Telemetria
 from save.verificadores.correspondencia import pontuar_f1_api, verificar_correspondencia
@@ -196,8 +197,9 @@ class Tarefa:
 # é injetado — o braço nunca o instancia.
 Braco = Callable[[Tarefa, "Backend"], Resposta]
 
-# Os três braços, por nome.
-BRAÇOS: Mapping[str, Braco] = {"b1": b1, "b2": b2, "e": e}
+# Os braços, por nome. ``e0`` = modelo local pequeno com a documentação no
+# contexto e sem treino (degrau zero de E; mesmo prompt de B2).
+BRAÇOS: Mapping[str, Braco] = {"b1": b1, "b2": b2, "e0": e0, "e": e}
 
 
 def ler_tarefas(caminho_doc: Path | str = _CAMINHO_DOC) -> list[Tarefa]:
@@ -257,7 +259,7 @@ def executar(
 ) -> Path:
     """Roda os braços fornecidos em todas as tarefas e grava a telemetria.
 
-    ``backends`` mapeia o nome do braço (``b1``, ``b2``, ``e``) para o backend
+    ``backends`` mapeia o nome do braço (``b1``, ``b2``, ``e0``, ``e``) para o backend
     que o atende; só os braços com backend são executados (a execução real
     fornece os três; um teste pode fornecer só ``e``). Nomes fora de
     ``BRAÇOS`` são erro. Devolve o caminho do JSONL escrito.
@@ -347,10 +349,15 @@ if __name__ == "__main__":
     from save.tarefas.libevolution import carregar_tarefas_libevolution
 
     tarefas = carregar_tarefas_libevolution(versao="2_0_0")
+    # E e E0 usam o mesmo modelo local (sem adaptador): E0 recebe a documentação
+    # no contexto como B2; E só o papel de sistema. Backend sem estado entre
+    # chamadas, então uma instância atende os dois braços.
+    local = TransformersBackend(MODELO_FUMACA, semente=0)
     backends = {
         "b1": ApiBackend(),
         "b2": ApiBackend(),
-        "e": TransformersBackend(MODELO_FUMACA, semente=0),
+        "e0": local,
+        "e": local,
     }
     caminho = executar(tarefas, backends)
     print(f"telemetria em {caminho}")

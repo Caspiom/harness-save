@@ -20,6 +20,14 @@ import anthropic
 from save.backends.base import Mensagem, Resposta
 
 MODELO_PADRAO = "claude-sonnet-5"
+# O claude-sonnet-5 raciocina por padrão e os tokens de raciocínio contam no
+# ``max_tokens`` da API. Com teto de 512, o raciocínio consumia o orçamento todo,
+# nenhum bloco de texto era emitido e o harness registrava ``sem_codigo``
+# (medido em 21/10/2026: stop_reason=max_tokens com um único bloco ``thinking``).
+# A margem é somada ao ``max_tokens`` pedido pelo braço; a resposta visível
+# continua tendo o orçamento original. ``tokens_saida`` inclui o raciocínio
+# (é o custo real cobrado).
+MARGEM_RACIOCINIO_PADRAO = 4096
 VARIÁVEL_CHAVE = "ANTHROPIC_API_KEY"
 
 # O papel ``sistema`` não é um turno da conversa na API da Anthropic: ele vai
@@ -51,8 +59,10 @@ class ApiBackend:
         temperatura: float | None = None,
         semente: int | None = None,
         chave: str | None = None,
+        margem_raciocinio: int = MARGEM_RACIOCINIO_PADRAO,
     ) -> None:
         self.modelo = modelo
+        self.margem_raciocinio = margem_raciocinio
         self.temperatura = temperatura
         self.semente = semente
         chave = chave or os.environ.get(VARIÁVEL_CHAVE)
@@ -78,7 +88,7 @@ class ApiBackend:
         sistema, conversa = self._separar_papeis(mensagens)
         corpo: dict = {
             "model": self.modelo,
-            "max_tokens": max_tokens,
+            "max_tokens": max_tokens + self.margem_raciocinio,
             "messages": conversa,
         }
         if sistema:

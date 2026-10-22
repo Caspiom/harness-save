@@ -46,6 +46,10 @@ Implementação: `save/backends/api.py` (`ApiBackend`, default `claude-sonnet-5`
 
 A chave de API é criada numa conta própria da equipe, com crédito pré-pago. Este é um projeto acadêmico, sem relação com contas corporativas de terceiros.
 
+**Formato do prompt em tarefas de completação (21/10/2026).** Na primeira rodada real (31 tarefas do LibEvolutionEval, `claude-sonnet-5`), 10 das 31 primeiras tentativas de B2 e 28 de 65 de B1 foram truncadas no teto de 512 tokens: com a abertura "escreva código Python que resolva a tarefa", o modelo reescrevia o arquivo inteiro em vez de completar a expressão do `<CURSOR>`, e a resposta virava `sem_codigo`. Isso é artefato de formato, não incapacidade do modelo, e depreciava B1 e B2. Em tarefas de completação, todos os braços passam a usar a mesma instrução ("responda APENAS com a expressão que substitui `<CURSOR>`"), em `save/bracos/_prompt.py`. O resultado da primeira rodada (B1 51,6%, B2 71,0%) fica registrado como o efeito do prompt antigo, não como resultado do experimento.
+
+**Orçamento de raciocínio (21/10/2026).** Mesmo com o prompt corrigido, o `claude-sonnet-5` raciocina por padrão e os tokens de raciocínio contam no `max_tokens`: com teto de 512, a resposta vinha como um único bloco `thinking` truncado, sem texto, e virava `sem_codigo`. O `ApiBackend` agora soma uma margem de 4096 tokens ao teto pedido (a resposta visível mantém o orçamento do braço); `tokens_saida` inclui o raciocínio, que é o custo real. Os braços locais não raciocinam e seguem com 512.
+
 E0 (adicionado em 15/10/2026) responde "quanto do ganho vem só da documentação no contexto?": se E0 já se aproxima de B2, o LoRA se justifica menos como ganho de qualidade e mais como ganho de custo e de arquitetura (adaptador por versão, troca a quente); se E0 fica bem abaixo, o ajuste fino ganha um argumento forte. Implementação: `save/bracos/e0_local_doc.py` (reaproveita o prompt de B2; o backend local é injetado).
 
 Conforme o trabalho avança, `E` se desdobra em degraus — instrução por prompt, recuperação de contexto, adaptador LoRA — mas o passo zero pode começar com um único degrau.

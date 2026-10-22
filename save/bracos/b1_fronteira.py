@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from save.backends.base import Resposta, assistente, usuario
+from save.bracos._prompt import apresentacao
 
 if TYPE_CHECKING:
     from save.backends.base import Backend
@@ -31,10 +32,7 @@ def b1(
     antes da mensagem final.
     """
     mensagens = [
-        usuario(
-            "Escreva código Python que resolva a tarefa a seguir.\n\n"
-            f"Tarefa: {tarefa.enunciado}"
-        )
+        usuario(apresentacao(tarefa))
     ]
     for codigo, motivo in historico:
         mensagens.append(assistente(codigo))

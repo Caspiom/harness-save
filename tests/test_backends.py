@@ -334,3 +334,39 @@ def test_api_backend_envia_temperatura_quando_informada(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     b = ApiBackend(chave="sk-ant-teste", temperatura=0.0)
     assert b.temperatura == 0.0
+
+
+def test_api_backend_soma_margem_de_raciocinio_ao_max_tokens(monkeypatch):
+    """O raciocínio conta no max_tokens da API: sem margem, a resposta sai vazia."""
+    from save.backends.api import MARGEM_RACIOCINIO_PADRAO
+    from save.backends.base import usuario
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    capturado = {}
+
+    class _Uso:
+        input_tokens, output_tokens = 3, 2
+
+    class _Bloco:
+        type, text = "text", "ok"
+
+    class _Resp:
+        content, usage, stop_reason = [_Bloco()], _Uso(), "end_turn"
+
+    class _Mensagens:
+        def create(self, **kw):
+            capturado.update(kw)
+            return _Resp()
+
+    class _Cliente:
+        messages = _Mensagens()
+
+    b = ApiBackend(chave="sk-ant-teste")
+    b._cliente = _Cliente()
+    b.gerar([usuario("oi")], max_tokens=512)
+    assert capturado["max_tokens"] == 512 + MARGEM_RACIOCINIO_PADRAO
+
+    b2 = ApiBackend(chave="sk-ant-teste", margem_raciocinio=0)
+    b2._cliente = _Cliente()
+    b2.gerar([usuario("oi")], max_tokens=512)
+    assert capturado["max_tokens"] == 512

@@ -8,6 +8,7 @@ parâmetro (injeção de dependência), então aqui eles rodam com um
 
 from save.backends import Backend, Resposta
 from save.backends.falso import BackendFalso
+from save.bracos._prompt import ABERTURA_EXECUCAO, INSTRUCAO_COMPLETACAO
 from save.bracos.b1_fronteira import b1
 from save.bracos.b2_fronteira_rag import b2
 from save.bracos.e0_local_doc import e0
@@ -164,3 +165,45 @@ def test_e0_reapresenta_o_historico_de_falhas_como_b2():
     e0(TAREFA, fake_e0, historico=historico)
     assert fake_e0.chamadas[-1] == fake_b2.chamadas[-1]
     assert len(fake_e0.chamadas[-1]) == 3
+
+
+TAREFA_COMPLETACAO = Tarefa(
+    id_tarefa="libevo-torch-99",
+    biblioteca="torch",
+    versao_alvo="2.0.0",
+    enunciado=(
+        "Complete a expressão de código Python que falta no ponto marcado <CURSOR>, "
+        "dado o contexto anterior:\n\nimport torch\nx = <CURSOR>"
+    ),
+    observacao="torch.linalg.solve(A, B): resolve AX = B.",
+    left_context="import torch\nx = ",
+    right_context="",
+    target="torch.linalg.solve(A, B)",
+)
+
+
+def test_prompt_de_completacao_pede_so_a_expressao_em_todos_os_bracos():
+    """Em modo completação nenhum braço pede 'um programa': evita reescrever o arquivo."""
+    assert TAREFA_COMPLETACAO.modo == "correspondencia"
+    for braco in (b1, b2, e, e0):
+        backend = BackendFalso(resposta="codigo")
+        braco(TAREFA_COMPLETACAO, backend)
+        conteudo = _conteudo(backend)
+        assert INSTRUCAO_COMPLETACAO in conteudo
+        assert ABERTURA_EXECUCAO not in conteudo
+        assert "<CURSOR>" in conteudo
+
+
+def test_prompt_de_execucao_nao_mudou():
+    backend = BackendFalso(resposta="codigo")
+    b1(TAREFA, backend)
+    conteudo = _conteudo(backend)
+    assert conteudo.startswith(ABERTURA_EXECUCAO)
+    assert INSTRUCAO_COMPLETACAO not in conteudo
+
+
+def test_completacao_b2_acrescenta_a_documentacao_depois_da_instrucao():
+    backend = BackendFalso(resposta="codigo")
+    b2(TAREFA_COMPLETACAO, backend)
+    conteudo = _conteudo(backend)
+    assert conteudo.index(INSTRUCAO_COMPLETACAO) < conteudo.index(TAREFA_COMPLETACAO.observacao)

@@ -208,3 +208,76 @@ def test_f1_pega_a_melhor_chamada_entre_varias():
     # não a primeira nem a última.
     gerado = "a = foo(1)\nb = torch.linalg.eig(psd_s)\nc = bar()"
     assert pontuar_f1_api(gerado, ALVO_1) == 1.0
+
+
+# --- Completação em contexto indentado (respostas REAIS de claude-sonnet-5, 21/10/2026) ---
+# O modelo responde como uma completação: 1ª linha na posição do cursor, linhas
+# seguintes indentadas no nível do bloco. O texto inteiro não parseia
+# ("unexpected indent"), e a recuperação antiga só descartava linhas do começo,
+# perdendo justamente a 1ª linha (que tem o alvo): falso negativo do verificador.
+
+RESPOSTA_REAL_25 = (
+    "torch._foreach_zero_(neg_pre_grads)\n"
+    "    torch._foreach_add_(neg_pre_grads, grads, alpha=-1.0)"
+)
+ALVO_25 = "torch._foreach_zero_(neg_pre_grads)"
+
+RESPOSTA_REAL_20_B2 = (
+    "dynamo.reset()\n"
+    "        static_inputs_pool.clear()\n"
+    "        gc.collect()\n"
+    "        torch.cuda.empty_cache()\n"
+    "        yield\n"
+    "    finally:\n"
+    "        dynamo.config.cache_size_limit = cache_limit\n"
+    "        dynamo.reset()\n"
+    "        static_inputs_pool.clear()\n"
+    "        gc.collect"
+)
+RESPOSTA_REAL_20_B1 = (
+    "yield\n"
+    "    finally:\n"
+    "        dynamo.reset()\n"
+    "        static_inputs_pool.clear()\n"
+    "        gc.collect()\n"
+    "        torch.cuda.empty_cache()\n"
+    "        dynamo.config.cache_size_limit = cache_limit"
+)
+ALVO_20 = "dynamo.reset()"
+
+
+def test_alvo_na_primeira_linha_com_continuacao_indentada_aprova():
+    resultado = verificar_correspondencia(RESPOSTA_REAL_25, ALVO_25)
+    assert resultado.aprovado, resultado.detalhe
+    assert pontuar_f1_api(RESPOSTA_REAL_25, ALVO_25) == 1.0
+
+
+def test_alvo_na_primeira_linha_com_resto_nao_parseavel_aprova():
+    resultado = verificar_correspondencia(RESPOSTA_REAL_20_B2, ALVO_20)
+    assert resultado.aprovado, resultado.detalhe
+
+
+def test_alvo_dentro_de_bloco_incompleto_aprova_por_linha_isolada():
+    # ``yield`` + ``finally:`` sem ``try``: nada disso parseia, mas a chamada
+    # literal está numa linha própria.
+    resultado = verificar_correspondencia(RESPOSTA_REAL_20_B1, ALVO_20)
+    assert resultado.aprovado, resultado.detalhe
+
+
+def test_continuacao_indentada_com_argumento_errado_ainda_reprova():
+    gerado = "torch.linalg.eig(outro)\n    x = 1"
+    resultado = verificar_correspondencia(gerado, ALVO_1)
+    assert not resultado.aprovado
+    assert resultado.motivo == "correspondencia_falhou"
+
+
+def test_bloco_incompleto_sem_o_alvo_ainda_reprova():
+    gerado = "yield\n    finally:\n        outra_coisa()\n        gc.collect()"
+    resultado = verificar_correspondencia(gerado, ALVO_20)
+    assert not resultado.aprovado
+
+
+def test_linhas_nao_parseaveis_sem_nenhuma_expressao_valida_dao_sem_codigo():
+    resultado = verificar_correspondencia("    finally:\n    else:\n    )(", ALVO_20)
+    assert not resultado.aprovado
+    assert resultado.motivo == "sem_codigo"

@@ -28,6 +28,7 @@ docs/03-convencoes.md ("Dois métodos de verificação") e docs/DECISIONS.md.
 from __future__ import annotations
 
 import ast
+import textwrap
 
 from save.verificadores.base import ResultadoVerificacao
 
@@ -131,9 +132,22 @@ def _fontes_candidatas(texto: str) -> list[str]:
     """Fontes de código a tentar parsear, sem duplicatas.
 
     Ordem: o texto cru, o texto sem cercas de markdown, e — para cada um que
-    não parseie inteiro — a maior fatia que parseia depois de descartar
-    linhas do começo (recupera "Claro! Use:\\n<código>"). Só entram fatias
-    que de fato parseiam, para não multiplicar trabalho.
+    não parseie inteiro — fatias recuperáveis, todas opcionais e só incluídas
+    se de fato parseiam:
+
+    * a maior fatia depois de descartar linhas do começo (recupera
+      "Claro! Use:\\n<código>");
+    * a 1ª linha mais o resto reindentado: um modelo que completa no ``<CURSOR>``
+      põe a 1ª linha na posição do cursor e as seguintes no nível do bloco, o
+      que dá "unexpected indent" no texto inteiro (falso negativo medido em
+      21/10/2026, tarefas 20 e 25);
+    * a maior fatia depois de descartar linhas do fim;
+    * cada linha isolada (a chamada pode estar numa linha própria de um bloco
+      incompleto, como ``finally:`` sem ``try``).
+
+    Como a aprovação é "existe uma subexpressão com a estrutura do alvo",
+    candidatas a mais só podem aprovar quando a chamada literal está no texto
+    gerado; nunca aprovam uma chamada com argumento ou nome diferente.
     """
     candidatas: list[str] = []
 
@@ -149,13 +163,30 @@ def _fontes_candidatas(texto: str) -> list[str]:
         if _parsear_programa(base) is not None:
             adicionar(base)
             continue
-        # Não parseia inteiro: descarta linhas do começo até parsear.
+        # Não parseia inteiro: tenta recuperar uma fatia que parseie.
         linhas = base.splitlines()
+        # (a) descarta linhas do começo até parsear.
         for i in range(1, len(linhas)):
             fatia = "\n".join(linhas[i:]).strip()
             if fatia and _parsear_programa(fatia) is not None:
                 adicionar(fatia)
                 break
+        # (b) 1ª linha + resto reindentado (completação no meio de um bloco).
+        if len(linhas) > 1:
+            resto = textwrap.dedent("\n".join(linhas[1:]))
+            reindentado = f"{linhas[0].strip()}\n{resto}".strip()
+            if _parsear_programa(reindentado) is not None:
+                adicionar(reindentado)
+        # (c) descarta linhas do fim até parsear.
+        for j in range(len(linhas) - 1, 0, -1):
+            fatia = textwrap.dedent("\n".join(linhas[:j])).strip()
+            if fatia and _parsear_programa(fatia) is not None:
+                adicionar(fatia)
+                break
+        # (d) cada linha isolada que parseie sozinha.
+        for linha in linhas:
+            if linha.strip() and _parsear_programa(linha.strip()) is not None:
+                adicionar(linha)
     return candidatas
 
 

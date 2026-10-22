@@ -55,6 +55,7 @@ Um arquivo JSONL por execução, em `dados/saida/`, nomeado `AAAA-MM-DD_<experim
 | `motivo_falha` | string \| null | `erro_execucao`, `teste_falhou`, `timeout`, `sem_codigo`, `api_erro`, `correspondencia_falhou` |
 | `temperatura` | float \| null | Temperatura efetivamente usada pelo backend. `null` quando o backend não a controla (o `claude-sonnet-5` rejeita `temperature`, `top_p` e `seed`; verificado em 21/10/2026) |
 | `semente` | int \| null | |
+| `texto_gerado` | string \| null | Texto bruto devolvido pelo backend, antes da extração do código, para auditar falhas (o verificador só diz reprovado). Execuções anteriores a 21/10/2026 não têm o campo |
 | `f1_api` | float \| null | Pontuação de correspondência de API (F1), só para tarefas de completação verificadas por correspondência (A7 em diante). `null` para tarefas de execução (A3-A6). Não decide `ok` — é métrica de apoio, registrada para comparação com os números do próprio paper do LibEvolutionEval |
 
 ### Regras

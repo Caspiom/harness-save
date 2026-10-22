@@ -55,6 +55,7 @@ CAMPOS_LINHA = {
     "temperatura",
     "semente",
     "f1_api",
+    "texto_gerado",
 }
 
 
@@ -395,3 +396,18 @@ def test_braco_e_com_backend_real_de_fumaca(tmp_path):
         assert linha["ms"] > 0
     finally:
         backend.descarregar()
+
+
+def test_telemetria_grava_o_texto_bruto_gerado(tmp_path):
+    """O texto devolvido pelo backend (com prosa e cercas) vai inteiro para o JSONL."""
+    tarefa = _tarefas()[0]
+    bruto = f"Claro! Aqui está:\n```python\n{CODIGO_INCORRETO}\n```\nEspero que ajude."
+    caminho = executar(
+        [tarefa],
+        {"e": BackendFalso(resposta=bruto)},
+        diretorio=tmp_path,
+        execucao="teste-texto",
+        teto_tentativas=1,
+    )
+    (linha,) = _linhas(caminho)
+    assert linha["texto_gerado"] == bruto

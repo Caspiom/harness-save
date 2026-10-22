@@ -328,6 +328,7 @@ def executar(
                             else resultado.motivo,
                             semente=semente,
                             f1_api=f1_api,
+                            texto_gerado=resposta.texto,
                         )
                     )
                     if resultado.aprovado:

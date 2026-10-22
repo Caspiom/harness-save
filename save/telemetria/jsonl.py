@@ -66,6 +66,12 @@ class Registro:
     correspondência (A7 em diante, docs/03). Não decide ``ok`` — métrica de apoio,
     comparável aos números publicados do LibEvolutionEval. ``None`` para tarefas
     verificadas por execução (A3-A6)."""
+    texto_gerado: str | None = None
+    """Texto bruto devolvido pelo backend, antes da extração do código. Sem ele uma
+    falha não é auditável: o verificador só diz "reprovado", não o que o modelo
+    escreveu (foi preciso regenerar as respostas para descobrir os falsos negativos
+    das tarefas 20 e 25, em 21/10/2026). Nas execuções anteriores a essa data o
+    campo não existe."""
 
     def __post_init__(self) -> None:
         if self.tentativa < 1:

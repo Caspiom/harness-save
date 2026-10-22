@@ -319,7 +319,9 @@ def executar(
                             tokens_saida=resposta.tokens_saida,
                             ms=resposta.ms,
                             ok=resultado.aprovado,
-                            temperatura=temperatura,
+                            # O que o backend realmente usou; o parâmetro só vale
+                            # para backends sem o atributo.
+                            temperatura=getattr(backend, "temperatura", temperatura),
                             truncada=resposta.truncada,
                             motivo_falha=None
                             if resultado.aprovado

@@ -33,6 +33,12 @@ PAPEL_PARA_API = {
 class ApiBackend:
     """Chama a API de mensagens da Anthropic.
 
+    ``temperatura`` e ``semente`` só são enviados quando informados. O padrão é
+    ``None`` (não enviar) porque o ``claude-sonnet-5`` rejeita ``temperature``,
+    ``top_p`` e ``seed`` com HTTP 400 (verificado em 21/10/2026): com esse modelo
+    a amostragem não é controlável pelo cliente e a telemetria registra
+    ``temperatura = null``.
+
     A chave vem do ambiente (``ANTHROPIC_API_KEY``), salvo se passada
     explicitamente. Sem ela, a construção levanta ``RuntimeError``: falha
     rápida, não silenciosa.
@@ -42,7 +48,7 @@ class ApiBackend:
         self,
         modelo: str = MODELO_PADRAO,
         *,
-        temperatura: float = 0.0,
+        temperatura: float | None = None,
         semente: int | None = None,
         chave: str | None = None,
     ) -> None:

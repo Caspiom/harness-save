@@ -55,7 +55,8 @@ class Registro:
     tokens_saida: int
     ms: int
     ok: bool
-    temperatura: float
+    temperatura: float | None
+    """``None`` quando o backend não controla a amostragem (ex.: API sem ``temperature``)."""
     truncada: bool = False
     motivo_falha: MotivoFalha | None = None
     adaptador: str | None = None

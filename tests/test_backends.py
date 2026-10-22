@@ -297,3 +297,40 @@ def test_qwen_local_corpo_nao_json_vira_runtime_error(tmp_path, monkeypatch):
     )
     with pytest.raises(RuntimeError, match="SGLang"):
         b.gerar([usuario("oi")])
+
+
+def test_api_backend_nao_envia_temperatura_nem_semente_por_padrao(monkeypatch):
+    """claude-sonnet-5 rejeita temperature/seed com 400: o padrão não os envia."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    b = ApiBackend(chave="sk-ant-teste")
+    assert b.temperatura is None and b.semente is None
+    capturado = {}
+
+    class _Uso:
+        input_tokens, output_tokens = 3, 2
+
+    class _Bloco:
+        type, text = "text", "ok"
+
+    class _Resp:
+        content, usage, stop_reason = [_Bloco()], _Uso(), "end_turn"
+
+    class _Mensagens:
+        def create(self, **kw):
+            capturado.update(kw)
+            return _Resp()
+
+    class _Cliente:
+        messages = _Mensagens()
+
+    b._cliente = _Cliente()
+    from save.backends.base import usuario
+    b.gerar([usuario("oi")], max_tokens=8)
+    assert capturado["extra_body"] is None
+    assert "temperature" not in (capturado["extra_body"] or {})
+
+
+def test_api_backend_envia_temperatura_quando_informada(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    b = ApiBackend(chave="sk-ant-teste", temperatura=0.0)
+    assert b.temperatura == 0.0

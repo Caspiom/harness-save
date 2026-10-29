@@ -15,11 +15,12 @@ são do LibEvolutionEval (PyTorch 2.0.0, recorte `torch_hard_introduced_or_depre
 | `2026-10-29_..._04` | **E0 com adaptador LoRA de 1 época**, com documentação. | **Sim** (15/31; 3 épocas: 18/31) |
 | `validacao_epocas.json` | Validação interna (v1.10.0 retida; treino em 219): perda de validação 0,610 (sem adaptador) → 0,297/0,303/0,311 nas épocas 1/2/3; acerto exato 7/43 nas três. Não usa as 31 tarefas. | — |
 | `adaptador_torch-lora-v1-1ep_manifesto.json` | Manifesto do LoRA de 1 época (262 exemplos, demais hiperparâmetros idênticos). | — |
+| `classificacao_falhas_locais.json` | Classificação por tarefa dos braços locais (resolvida / API certa, argumento diferente / API diferente), gerada por `scripts/classificar_falhas_locais.py` (usa o alvo do benchmark, que não é arquivado aqui). | — |
 | `adaptador_torch-lora-v1_manifesto.json` | Manifesto do treino: modelo-base, hash dos dados (262 exemplos), hiperparâmetros, commit, curva de perda. Os pesos (~160 MB) não são versionados. | — |
 
 ## Condições
 - **B1/B2** (`claude-sonnet-5`, 21 e 22/10/2026): a API rejeita `temperature`, `top_p` e `seed`; a telemetria registra `temperatura = null`. Os resultados variam entre execuções (por isso, 3 rodadas válidas). O nome do modelo é só o apelido (sem versão datada). O limite de saída é 512 tokens mais uma margem de 4096 para o raciocínio.
 - **Modelos locais** (DGX Spark/GB10, bf16): temperatura 0 e semente 0 (determinístico); limite de 512 tokens.
 - **Adaptador**: LoRA r=16, alpha=32, 3 épocas, lr 2e-4, hiperparâmetros fixados antes de qualquer avaliação; treinado em 262 exemplos das versões 1.1.0–1.10.0 do mesmo recorte (zero vazamento e zero sobreposição de API com a avaliação, v2.0.0).
-- Código: `harness-save`, branch `homolog`. As rodadas 4–6 rodaram em `1437122`; as locais, a partir de `aa493e5` (rodadas locais 7B base em árvore equivalente ao commit anterior à especialização).
+- Código: `harness-save`, branch `homolog`. As rodadas 4–6 rodaram em `1437122`; as locais, a partir de `aa493e5` (rodadas locais 7B base em árvore equivalente ao commit anterior à especialização); o manifesto do LoRA de 1 época registra `fa11777`; o estado final desta pasta corresponde a `e8b9799` e posteriores.
 - Custo da API por rodada: ~US$ 1,1 (premissa US$ 2 e US$ 10 por milhão de tokens de entrada e saída).

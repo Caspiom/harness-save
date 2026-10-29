@@ -1,0 +1,21 @@
+# Telemetria do estudo de viabilidade (passo zero) — outubro de 2026
+
+Arquivos JSONL brutos (uma linha por tentativa; esquema em `docs/03-convencoes.md`), arquivados aqui para
+cumprir a regra do projeto de que nenhum número do texto exista sem telemetria versionada. As 31 tarefas
+são do LibEvolutionEval (PyTorch 2.0.0, recorte `torch_hard_introduced_or_deprecated`).
+
+| Arquivo | O que é | Válido para resultados? |
+|---|---|---|
+| `2026-10-21_..._01` a `_03` | Rodadas 1 a 3 (B1/B2 via API `claude-sonnet-5`; E0/E com Qwen2.5-0.5B). Calibração do instrumento: prompt de execução (R1), prompt de completação (R2), + margem de raciocínio (R3). **Sem o campo `texto_gerado`.** | Não: contêm artefatos de medição (relatados no texto) |
+| `2026-10-21_..._04`, `2026-10-22_..._01`, `2026-10-22_..._02` | Rodadas 4, 5 e 6 (configuração final: prompt de completação, margem de raciocínio, verificador corrigido, `texto_gerado`). B1/B2 via API; E0/E com Qwen2.5-0.5B. | **Sim** (B1 e B2) |
+| `2026-10-27_..._01` | E0 e E com `Qwen/Qwen2.5-Coder-7B-Instruct` (sem adaptador), decodificação determinística (temperatura 0). | **Sim** |
+| `2026-10-29_..._01` | **E com adaptador LoRA** (`torch-lora-v1`), sem documentação. | **Sim** |
+| `2026-10-29_..._02` | **E0 com adaptador LoRA** (`torch-lora-v1`), com documentação. | **Sim** |
+| `adaptador_torch-lora-v1_manifesto.json` | Manifesto do treino: modelo-base, hash dos dados (262 exemplos), hiperparâmetros, commit, curva de perda. Os pesos (~160 MB) não são versionados. | — |
+
+## Condições
+- **B1/B2** (`claude-sonnet-5`, 21 e 22/10/2026): a API rejeita `temperature`, `top_p` e `seed`; a telemetria registra `temperatura = null`. Os resultados variam entre execuções (por isso, 3 rodadas válidas). O nome do modelo é só o apelido (sem versão datada). O limite de saída é 512 tokens mais uma margem de 4096 para o raciocínio.
+- **Modelos locais** (DGX Spark/GB10, bf16): temperatura 0 e semente 0 (determinístico); limite de 512 tokens.
+- **Adaptador**: LoRA r=16, alpha=32, 3 épocas, lr 2e-4, hiperparâmetros fixados antes de qualquer avaliação; treinado em 262 exemplos das versões 1.1.0–1.10.0 do mesmo recorte (zero vazamento e zero sobreposição de API com a avaliação, v2.0.0).
+- Código: `harness-save`, branch `homolog`. As rodadas 4–6 rodaram em `1437122`; as locais, a partir de `aa493e5` (rodadas locais 7B base em árvore equivalente ao commit anterior à especialização).
+- Custo da API por rodada: ~US$ 1,1 (premissa US$ 2 e US$ 10 por milhão de tokens de entrada e saída).

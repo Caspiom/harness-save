@@ -2,6 +2,8 @@
 # Ver docs/03-convencoes.md
 dados/
 *.jsonl
+# Exceção: telemetria arquivada dos resultados reportados no TCC (regra do Cap. 6)
+!resultados/**/*.jsonl
 
 # Pesos, adaptadores e caches de modelo
 *.safetensors

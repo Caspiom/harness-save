@@ -16,6 +16,8 @@ são do LibEvolutionEval (PyTorch 2.0.0, recorte `torch_hard_introduced_or_depre
 | `validacao_epocas.json` | Validação interna (v1.10.0 retida; treino em 219): perda de validação 0,610 (sem adaptador) → 0,297/0,303/0,311 nas épocas 1/2/3; acerto exato 7/43 nas três. Não usa as 31 tarefas. | — |
 | `adaptador_torch-lora-v1-1ep_manifesto.json` | Manifesto do LoRA de 1 época (262 exemplos, demais hiperparâmetros idênticos). | — |
 | `classificacao_falhas_locais.json` | Classificação por tarefa dos braços locais (resolvida / API certa, argumento diferente / API diferente), gerada por `scripts/classificar_falhas_locais.py` (usa o alvo do benchmark, que não é arquivado aqui). | — |
+| `2026-10-29_..._05` e `_06` | Repetição de E0 e E com o adaptador de 3 épocas durante a medição de energia (mesmos resultados: 18 e 11 tarefas; confirma o determinismo). | **Sim** |
+| `energia_gpu.json` | Potência da GPU a 1 Hz (60 s de repouso + janelas de E0 e E), gerada por `scripts/mede_energia.py`. Só GPU; sem medidor de tomada. | — |
 | `adaptador_torch-lora-v1_manifesto.json` | Manifesto do treino: modelo-base, hash dos dados (262 exemplos), hiperparâmetros, commit, curva de perda. Os pesos (~160 MB) não são versionados. | — |
 
 ## Condições

@@ -96,8 +96,11 @@ def _commit() -> str:
         return "desconhecido"
 
 
-def main(modelo_id: str, saida: str, id_adaptador: str = "torch-lora-v1") -> None:
-    hp = HIPERPARAMETROS
+def main(
+    modelo_id: str, saida: str, id_adaptador: str = "torch-lora-v1", epocas: str | None = None
+) -> None:
+    # ``epocas`` só existe para a sensibilidade a épocas (validar_epocas); o padrão é o fixado.
+    hp = {**HIPERPARAMETROS, **({"epocas": int(epocas)} if epocas else {})}
     random.seed(hp["semente"])
     torch.manual_seed(hp["semente"])
     tok = AutoTokenizer.from_pretrained(modelo_id)

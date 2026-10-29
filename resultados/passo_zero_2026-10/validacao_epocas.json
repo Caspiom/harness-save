@@ -1,0 +1,54 @@
+{
+ "hp": {
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "alvos": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "epocas": 3,
+  "lr": 0.0002,
+  "aquecimento": 0.05,
+  "acumulacao": 8,
+  "max_chars_contexto": 12000,
+  "semente": 0,
+  "dtype": "bfloat16"
+ },
+ "treino": 219,
+ "validacao": 43,
+ "apis_sobrepostas": 4,
+ "epocas": [
+  {
+   "epoca": 0,
+   "perda_validacao": 0.6101,
+   "acerto_exato_validacao": 0.0233
+  },
+  {
+   "epoca": 1,
+   "perda_treino_media": 0.4165,
+   "perda_validacao": 0.2969,
+   "acerto_exato_validacao": 0.1628,
+   "tempo_s": 665
+  },
+  {
+   "epoca": 2,
+   "perda_treino_media": 0.1293,
+   "perda_validacao": 0.3032,
+   "acerto_exato_validacao": 0.1628,
+   "tempo_s": 1334
+  },
+  {
+   "epoca": 3,
+   "perda_treino_media": 0.0474,
+   "perda_validacao": 0.3111,
+   "acerto_exato_validacao": 0.1628,
+   "tempo_s": 2001
+  }
+ ]
+}

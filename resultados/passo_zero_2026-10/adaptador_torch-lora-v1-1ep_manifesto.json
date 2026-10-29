@@ -1,0 +1,200 @@
+{
+ "id": "torch-lora-v1-1ep",
+ "modelo_base": "/home/mavigo/models/hf_cache/hub/models--Qwen--Qwen2.5-Coder-7B-Instruct/snapshots/c03e6d358207e414f1eca0bb1891e29f1db0e242",
+ "dados": "torch_hard_introduced_or_deprecated v1.1.0-v1.10.0 (262 exemplos)",
+ "hash_dados": "21d61337cbcd7f80",
+ "n_exemplos": 262,
+ "hiperparametros": {
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "alvos": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "epocas": 1,
+  "lr": 0.0002,
+  "aquecimento": 0.05,
+  "acumulacao": 8,
+  "max_chars_contexto": 12000,
+  "semente": 0,
+  "dtype": "bfloat16"
+ },
+ "commit_harness": "fa11777",
+ "duracao_s": 642,
+ "perda_inicial": 1.0859,
+ "perda_final": 0.3101,
+ "curva_perda": [
+  {
+   "passo": 1,
+   "epoca": 1,
+   "perda": 1.0859
+  },
+  {
+   "passo": 2,
+   "epoca": 1,
+   "perda": 0.5301
+  },
+  {
+   "passo": 3,
+   "epoca": 1,
+   "perda": 0.2611
+  },
+  {
+   "passo": 4,
+   "epoca": 1,
+   "perda": 0.5311
+  },
+  {
+   "passo": 5,
+   "epoca": 1,
+   "perda": 0.5299
+  },
+  {
+   "passo": 6,
+   "epoca": 1,
+   "perda": 0.2146
+  },
+  {
+   "passo": 7,
+   "epoca": 1,
+   "perda": 0.4689
+  },
+  {
+   "passo": 8,
+   "epoca": 1,
+   "perda": 0.7596
+  },
+  {
+   "passo": 9,
+   "epoca": 1,
+   "perda": 0.4575
+  },
+  {
+   "passo": 10,
+   "epoca": 1,
+   "perda": 0.4367
+  },
+  {
+   "passo": 11,
+   "epoca": 1,
+   "perda": 0.2779
+  },
+  {
+   "passo": 12,
+   "epoca": 1,
+   "perda": 0.3184
+  },
+  {
+   "passo": 13,
+   "epoca": 1,
+   "perda": 0.3278
+  },
+  {
+   "passo": 14,
+   "epoca": 1,
+   "perda": 0.2603
+  },
+  {
+   "passo": 15,
+   "epoca": 1,
+   "perda": 0.2696
+  },
+  {
+   "passo": 16,
+   "epoca": 1,
+   "perda": 0.2608
+  },
+  {
+   "passo": 17,
+   "epoca": 1,
+   "perda": 0.3052
+  },
+  {
+   "passo": 18,
+   "epoca": 1,
+   "perda": 0.2954
+  },
+  {
+   "passo": 19,
+   "epoca": 1,
+   "perda": 0.2445
+  },
+  {
+   "passo": 20,
+   "epoca": 1,
+   "perda": 0.3069
+  },
+  {
+   "passo": 21,
+   "epoca": 1,
+   "perda": 0.4243
+  },
+  {
+   "passo": 22,
+   "epoca": 1,
+   "perda": 0.3882
+  },
+  {
+   "passo": 23,
+   "epoca": 1,
+   "perda": 0.2519
+  },
+  {
+   "passo": 24,
+   "epoca": 1,
+   "perda": 0.2126
+  },
+  {
+   "passo": 25,
+   "epoca": 1,
+   "perda": 0.4223
+  },
+  {
+   "passo": 26,
+   "epoca": 1,
+   "perda": 0.3414
+  },
+  {
+   "passo": 27,
+   "epoca": 1,
+   "perda": 0.2816
+  },
+  {
+   "passo": 28,
+   "epoca": 1,
+   "perda": 0.4424
+  },
+  {
+   "passo": 29,
+   "epoca": 1,
+   "perda": 0.4945
+  },
+  {
+   "passo": 30,
+   "epoca": 1,
+   "perda": 0.3227
+  },
+  {
+   "passo": 31,
+   "epoca": 1,
+   "perda": 0.4041
+  },
+  {
+   "passo": 32,
+   "epoca": 1,
+   "perda": 0.25
+  },
+  {
+   "passo": 33,
+   "epoca": 1,
+   "perda": 0.3101
+  }
+ ],
+ "ts": "2026-10-29T13:07:13-0300"
+}

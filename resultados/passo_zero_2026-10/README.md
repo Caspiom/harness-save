@@ -11,6 +11,10 @@ são do LibEvolutionEval (PyTorch 2.0.0, recorte `torch_hard_introduced_or_depre
 | `2026-10-27_..._01` | E0 e E com `Qwen/Qwen2.5-Coder-7B-Instruct` (sem adaptador), decodificação determinística (temperatura 0). | **Sim** |
 | `2026-10-29_..._01` | **E com adaptador LoRA** (`torch-lora-v1`), sem documentação. | **Sim** |
 | `2026-10-29_..._02` | **E0 com adaptador LoRA** (`torch-lora-v1`), com documentação. | **Sim** |
+| `2026-10-29_..._03` | **E com adaptador LoRA de 1 época** (`torch-lora-v1-1ep`), sensibilidade a épocas. | **Sim** (9/31; 3 épocas: 11/31) |
+| `2026-10-29_..._04` | **E0 com adaptador LoRA de 1 época**, com documentação. | **Sim** (15/31; 3 épocas: 18/31) |
+| `validacao_epocas.json` | Validação interna (v1.10.0 retida; treino em 219): perda de validação 0,610 (sem adaptador) → 0,297/0,303/0,311 nas épocas 1/2/3; acerto exato 7/43 nas três. Não usa as 31 tarefas. | — |
+| `adaptador_torch-lora-v1-1ep_manifesto.json` | Manifesto do LoRA de 1 época (262 exemplos, demais hiperparâmetros idênticos). | — |
 | `adaptador_torch-lora-v1_manifesto.json` | Manifesto do treino: modelo-base, hash dos dados (262 exemplos), hiperparâmetros, commit, curva de perda. Os pesos (~160 MB) não são versionados. | — |
 
 ## Condições

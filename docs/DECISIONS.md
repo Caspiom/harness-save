@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 29/10/2026 13:14 — Manter LoRA de 3 épocas como adaptador principal; 1 época (escolhida pela menor perda de validação) é pior nas 31 tarefas (E 9 vs 11; E0 15 vs 18)
+**Por quê:** Validação interna (v1.10.0 retida): perda mínima na época 1 mas acerto exato idêntico nas 3 épocas; avaliação final contradiz o critério de perda. Nenhuma tarefa resolvida só pela versão de 1 época. Diferença não significativa (n=31).
+**Refs:** resultados/passo_zero_2026-10/validacao_epocas.json
+
 ## 22/10/2026 23:16 — Passo zero real (31 tarefas LibEvolutionEval, claude-sonnet-5): 3 rodadas válidas R4-R6; B1 74,2% (desvio ~1 tarefa), B2 80,6% (estável); B2−B1 = +2 tarefas em média, sem significância estatística; E0/E (0,5B) ~0%
 **Por quê:** mede a variação entre execuções antes de afirmar efeito da documentação; custo acumulado ~R$37 de R$50
 **Refs:** commits 4ac0ec9, 196e1b4, 1437122 (na homolog)

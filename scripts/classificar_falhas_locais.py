@@ -1,6 +1,7 @@
 """Classifica as tarefas dos braços locais (telemetria arquivada) em: resolvida, API certa com
 argumento/caminho diferente, API diferente. Heurística: compara o nome final da primeira chamada do
-texto gerado na 1ª tentativa com o do alvo. Grava resultados/passo_zero_2026-10/classificacao_falhas_locais.json.
+texto gerado na 1ª tentativa com o do alvo.
+Grava resultados/passo_zero_2026-10/classificacao_falhas_locais.json.
 Uso: uv run python scripts/classificar_falhas_locais.py
 """
 
@@ -46,7 +47,8 @@ for nome, (arquivo, braco, adaptador) in BRACOS.items():
         if r["braco"] == braco and r.get("adaptador") == adaptador:
             por_tarefa.setdefault(r["id_tarefa"], []).append(r)
     classes = {t: classificar(rs, TAREFAS[t].target) for t, rs in por_tarefa.items()}
-    saida[nome] = {"contagem": dict(collections.Counter(classes.values())), "por_tarefa": classes}
+    contagem = dict(collections.Counter(classes.values()))
+    saida[nome] = {"contagem": contagem, "por_tarefa": classes}
 (RES / "classificacao_falhas_locais.json").write_text(
     json.dumps(saida, ensure_ascii=False, indent=1)
 )

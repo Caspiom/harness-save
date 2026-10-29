@@ -2,7 +2,8 @@
 Amostra a potência da GPU (nvidia-smi, 1 Hz) numa thread; mede 60 s de repouso antes, marca o início
 e o fim de cada braço e grava tudo em harness-save/resultados/passo_zero_2026-10/energia_gpu.json.
 Só a GPU: não inclui CPU, memória, ventoinhas nem perdas da fonte (não há medidor de tomada).
-Uso (de dentro de ~/Projetos/harness-save): HF_HOME=... uv run python <este_arquivo> <modelo_id> <adaptador_dir>
+Uso (de dentro de ~/Projetos/harness-save):
+    HF_HOME=... uv run python scripts/mede_energia.py <modelo_id> <adaptador_dir>
 """
 
 import json

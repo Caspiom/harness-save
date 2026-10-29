@@ -8,8 +8,10 @@ O nome do módulo termina em ``_`` para não colidir com o pacote instalado.
 
 from __future__ import annotations
 
+import json
 import time
 from collections.abc import Sequence
+from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -44,8 +46,13 @@ class TransformersBackend:
         dtype: torch.dtype | None = None,
         temperatura: float = 0.0,
         semente: int | None = None,
+        adaptador: str | None = None,
     ) -> None:
         self.modelo_id = modelo_id
+        # Diretório de um adaptador LoRA (Etapa B), fundido ao modelo ao carregar. O
+        # identificador do manifesto vai para a telemetria (campo ``adaptador``).
+        self.adaptador = adaptador
+        self.adaptador_id = self._ler_id_adaptador(adaptador)
         self.revisao = revisao
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.dtype = dtype or (torch.bfloat16 if self.device == "cuda" else torch.float32)
@@ -53,6 +60,18 @@ class TransformersBackend:
         self.semente = semente
         self._tokenizer = None
         self._modelo = None
+
+    @staticmethod
+    def _ler_id_adaptador(diretorio: str | None) -> str | None:
+        """Identificador do adaptador no manifesto; sem manifesto, o nome do diretório."""
+        if not diretorio:
+            return None
+        manifesto = Path(diretorio) / "manifesto.json"
+        if manifesto.is_file():
+            return (
+                json.loads(manifesto.read_text(encoding="utf-8")).get("id") or Path(diretorio).name
+            )
+        return Path(diretorio).name
 
     @property
     def nome(self) -> str:
@@ -67,6 +86,11 @@ class TransformersBackend:
         self._modelo = AutoModelForCausalLM.from_pretrained(
             self.modelo_id, dtype=self.dtype, **kwargs
         ).to(self.device)
+        if self.adaptador:
+            from peft import PeftModel
+
+            adaptado = PeftModel.from_pretrained(self._modelo, self.adaptador)
+            self._modelo = adaptado.merge_and_unload()
         self._modelo.eval()
 
     def descarregar(self) -> None:
@@ -81,9 +105,9 @@ class TransformersBackend:
         self.carregar()
         assert self._tokenizer is not None and self._modelo is not None
 
-        entradas = self._tokenizer(
-            self._montar_prompt(mensagens), return_tensors="pt"
-        ).to(self.device)
+        entradas = self._tokenizer(self._montar_prompt(mensagens), return_tensors="pt").to(
+            self.device
+        )
         n_entrada = int(entradas["input_ids"].shape[-1])
 
         if self.semente is not None:
@@ -118,9 +142,7 @@ class TransformersBackend:
         """Aplica o gabarito de conversa do modelo, com recuo para modelos
         sem gabarito definido."""
         assert self._tokenizer is not None
-        turnos = [
-            {"role": PAPEL_PARA_CHAT[m.papel], "content": m.conteudo} for m in mensagens
-        ]
+        turnos = [{"role": PAPEL_PARA_CHAT[m.papel], "content": m.conteudo} for m in mensagens]
         if getattr(self._tokenizer, "chat_template", None):
             return self._tokenizer.apply_chat_template(
                 turnos, tokenize=False, add_generation_prompt=True

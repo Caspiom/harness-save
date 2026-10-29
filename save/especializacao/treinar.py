@@ -1,0 +1,243 @@
+"""Ajuste LoRA do modelo local sobre os exemplos de ``save.especializacao.dados``.
+
+Uso (de dentro de ~/Projetos/harness-save):
+    HF_HOME=/home/mavigo/models/hf_cache uv run python -m save.especializacao.treinar \
+        <modelo_id> <diretorio_saida> [id_adaptador]
+
+Hiperparâmetros FIXADOS ANTES de qualquer resultado de avaliação (não são ajustados olhando
+a avaliação, para não contaminar a comparação): r=16, alpha=32, dropout=0,05 em todas as
+projeções lineares; 3 épocas; lr 2e-4 com aquecimento de 5% e decaimento linear; acumulação
+de gradiente 8; contexto à esquerda cortado nos últimos 12000 caracteres; semente 0; bf16.
+A perda é calculada só sobre a resposta (os tokens do prompt são mascarados).
+Grava o adaptador e um manifesto (``manifesto.json``) com tudo o que identifica o treino.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import random
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import torch
+from peft import LoraConfig, get_peft_model
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from save.especializacao.dados import carregar_exemplos_treino, conversa_de_treino
+
+HIPERPARAMETROS = {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "alvos": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+    "epocas": 3,
+    "lr": 2e-4,
+    "aquecimento": 0.05,
+    "acumulacao": 8,
+    "max_chars_contexto": 12000,
+    "semente": 0,
+    "dtype": "bfloat16",
+}
+PAPEL = {"sistema": "system", "usuario": "user", "assistente": "assistant"}
+
+
+def _tokenizar(tok, exemplo: dict, max_chars: int) -> dict:
+    ex = {**exemplo, "left_context": exemplo["left_context"][-max_chars:]}
+    turnos = [{"role": PAPEL[m.papel], "content": m.conteudo} for m in conversa_de_treino(ex)]
+    prompt = tok.apply_chat_template(turnos[:-1], tokenize=False, add_generation_prompt=True)
+    resposta = turnos[-1]["content"] + "<|im_end|>"
+    ids_prompt = tok(prompt, add_special_tokens=False)["input_ids"]
+    ids_resp = tok(resposta, add_special_tokens=False)["input_ids"]
+    ids = ids_prompt + ids_resp
+    labels = [-100] * len(ids_prompt) + ids_resp
+    return {"input_ids": ids, "labels": labels}
+
+
+CHECKPOINT_A_CADA = 5  # passos de otimização (~2 min); limita a perda se a máquina cair
+
+
+def _salvar_checkpoint(ck: Path, modelo, otim, sched, estado: dict) -> None:
+    """Grava adaptador + otimizador + posição e força a gravação em disco (os.sync).
+
+    Escreve num diretório temporário e só então o troca pelo vigente: uma queda no meio
+    não corrompe o checkpoint anterior. O ``os.sync`` existe porque uma queda de energia
+    descarta o que ainda estava só no cache do sistema de arquivos (aconteceu em 27/10/2026).
+    """
+    tmp, antigo = ck.with_name(ck.name + ".tmp"), ck.with_name(ck.name + ".old")
+    shutil.rmtree(tmp, ignore_errors=True)
+    modelo.save_pretrained(tmp)
+    torch.save({"otim": otim.state_dict(), "sched": sched.state_dict()}, tmp / "otim.pt")
+    (tmp / "estado.json").write_text(json.dumps(estado))
+    shutil.rmtree(antigo, ignore_errors=True)
+    if ck.exists():
+        ck.rename(antigo)
+    tmp.rename(ck)
+    shutil.rmtree(antigo, ignore_errors=True)
+    os.sync()
+
+
+def _ler_checkpoint(ck: Path) -> Path | None:
+    for cand in (ck, ck.with_name(ck.name + ".old")):
+        if (cand / "estado.json").is_file() and (cand / "otim.pt").is_file():
+            return cand
+    return None
+
+
+def _commit() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+    except Exception:
+        return "desconhecido"
+
+
+def main(modelo_id: str, saida: str, id_adaptador: str = "torch-lora-v1") -> None:
+    hp = HIPERPARAMETROS
+    random.seed(hp["semente"])
+    torch.manual_seed(hp["semente"])
+    tok = AutoTokenizer.from_pretrained(modelo_id)
+    exemplos = carregar_exemplos_treino()
+    dados = [_tokenizar(tok, e, hp["max_chars_contexto"]) for e in exemplos]
+    hash_dados = hashlib.sha256(
+        json.dumps([(e["versao"], e["left_context"], e["target"]) for e in exemplos]).encode()
+    ).hexdigest()[:16]
+    print(
+        f"{len(dados)} exemplos | tokens por exemplo: mediana "
+        f"{sorted(len(d['input_ids']) for d in dados)[len(dados) // 2]}, "
+        f"máx {max(len(d['input_ids']) for d in dados)}",
+        flush=True,
+    )
+
+    modelo = AutoModelForCausalLM.from_pretrained(modelo_id, dtype=torch.bfloat16).to("cuda")
+    modelo.gradient_checkpointing_enable()
+    modelo.enable_input_require_grads()
+    modelo = get_peft_model(
+        modelo,
+        LoraConfig(
+            r=hp["r"],
+            lora_alpha=hp["alpha"],
+            lora_dropout=hp["dropout"],
+            target_modules=hp["alvos"],
+            task_type="CAUSAL_LM",
+        ),
+    )
+    modelo.print_trainable_parameters()
+    params = [p for p in modelo.parameters() if p.requires_grad]
+    otim = torch.optim.AdamW(params, lr=hp["lr"], weight_decay=0.0)
+    passos_total = math.ceil(len(dados) * hp["epocas"] / hp["acumulacao"])
+    aquec = max(1, int(hp["aquecimento"] * passos_total))
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        otim,
+        lambda s: (
+            (s + 1) / aquec
+            if s < aquec
+            else max(0.0, (passos_total - s) / max(1, passos_total - aquec))
+        ),
+    )
+
+    modelo.train()
+    out = Path(saida)
+    out.mkdir(parents=True, exist_ok=True)
+    ck = out / "checkpoint"
+    curva = []
+    passo = 0
+    epoca0, k0, anterior = 0, 0, 0.0
+    existente = _ler_checkpoint(ck)
+    if existente is not None:
+        from peft import set_peft_model_state_dict
+        from safetensors.torch import load_file
+
+        set_peft_model_state_dict(modelo, load_file(str(existente / "adapter_model.safetensors")))
+        estado_otim = torch.load(existente / "otim.pt", map_location="cuda")
+        otim.load_state_dict(estado_otim["otim"])
+        sched.load_state_dict(estado_otim["sched"])
+        est = json.loads((existente / "estado.json").read_text())
+        epoca0, k0, passo, curva, anterior = (
+            est["epoca"],
+            est["k"],
+            est["passo"],
+            est["curva"],
+            est["tempo"],
+        )
+        print(
+            f"RETOMANDO do checkpoint: época {epoca0 + 1}, exemplo {k0}, passo {passo}", flush=True
+        )
+    inicio = time.time() - anterior
+    acum_loss = 0.0
+    n_acum = 0
+    for epoca in range(epoca0, hp["epocas"]):
+        ordem = list(range(len(dados)))
+        random.Random(hp["semente"] * 1000 + epoca).shuffle(ordem)  # ordem reprodutível por época
+        for k, i in enumerate(ordem, 1):
+            if epoca == epoca0 and k <= k0:
+                continue  # já processado antes da queda
+            d = dados[i]
+            ids = torch.tensor([d["input_ids"]], device="cuda")
+            lab = torch.tensor([d["labels"]], device="cuda")
+            perda = modelo(input_ids=ids, labels=lab).loss
+            (perda / hp["acumulacao"]).backward()
+            acum_loss += perda.item()
+            n_acum += 1
+            if k % hp["acumulacao"] == 0 or k == len(ordem):
+                torch.nn.utils.clip_grad_norm_(params, 1.0)
+                otim.step()
+                sched.step()
+                otim.zero_grad(set_to_none=True)
+                passo += 1
+                curva.append(
+                    {"passo": passo, "epoca": epoca + 1, "perda": round(acum_loss / n_acum, 4)}
+                )
+                if passo % 5 == 0 or passo == 1:
+                    print(
+                        f"época {epoca + 1} passo {passo}/{passos_total} "
+                        f"perda {curva[-1]['perda']} "
+                        f"({time.time() - inicio:.0f}s)",
+                        flush=True,
+                    )
+                acum_loss = 0.0
+                n_acum = 0
+                if passo % CHECKPOINT_A_CADA == 0 and passo < passos_total:
+                    _salvar_checkpoint(
+                        ck,
+                        modelo,
+                        otim,
+                        sched,
+                        {
+                            "epoca": epoca,
+                            "k": k,
+                            "passo": passo,
+                            "curva": curva,
+                            "tempo": time.time() - inicio,
+                        },
+                    )
+    modelo.save_pretrained(out)
+    os.sync()
+    manifesto = {
+        "id": id_adaptador,
+        "modelo_base": modelo_id,
+        "dados": "torch_hard_introduced_or_deprecated v1.1.0-v1.10.0 (262 exemplos)",
+        "hash_dados": hash_dados,
+        "n_exemplos": len(dados),
+        "hiperparametros": hp,
+        "commit_harness": _commit(),
+        "duracao_s": round(time.time() - inicio),
+        "perda_inicial": curva[0]["perda"],
+        "perda_final": curva[-1]["perda"],
+        "curva_perda": curva,
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
+    (out / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1))
+    print(
+        f"PRONTO adaptador em {out} | perda {manifesto['perda_inicial']} -> "
+        f"{manifesto['perda_final']} | {manifesto['duracao_s']}s",
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

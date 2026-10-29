@@ -299,9 +299,7 @@ def executar(
                     # para as tarefas reais do LibEvolutionEval (A7 em diante).
                     f1_api: float | None = None
                     if tarefa.modo == "execucao":
-                        resultado = verificar(
-                            codigo, tarefa.resultado_esperado, tarefa.versao_alvo
-                        )
+                        resultado = verificar(codigo, tarefa.resultado_esperado, tarefa.versao_alvo)
                     else:
                         resultado = verificar_correspondencia(codigo, tarefa.target)
                         f1_api = pontuar_f1_api(codigo, tarefa.target)
@@ -311,7 +309,8 @@ def executar(
                             id_tarefa=tarefa.id_tarefa,
                             braco=braco_nome,
                             modelo=backend.nome,
-                            adaptador=None,
+                            # Identificador do manifesto quando o backend usa um adaptador LoRA.
+                            adaptador=getattr(backend, "adaptador_id", None),
                             biblioteca=tarefa.biblioteca,
                             versao_alvo=tarefa.versao_alvo,
                             tentativa=tentativa,
@@ -323,9 +322,7 @@ def executar(
                             # para backends sem o atributo.
                             temperatura=getattr(backend, "temperatura", temperatura),
                             truncada=resposta.truncada,
-                            motivo_falha=None
-                            if resultado.aprovado
-                            else resultado.motivo,
+                            motivo_falha=None if resultado.aprovado else resultado.motivo,
                             semente=semente,
                             f1_api=f1_api,
                             texto_gerado=resposta.texto,

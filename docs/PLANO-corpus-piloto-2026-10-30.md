@@ -122,4 +122,11 @@ texto no Cap. 6a e nas Conclusões; registro no `decisionlog`.
 - **30/10/2026, resultado parcial do Passo 0 (execução `dev-curva-f25`):** 25% dos exemplos reais (53) resolvem **19 de 43** no dev; com 0% = 14 e 100% = 23, **d100 − d25 = 4,
   exatamente o limiar da regra ("≥ 4: piloto completo")**. Pela regra registrada, segue-se o piloto **completo** (≈ 4.000 exemplos, já construído). O ponto está no limiar, de modo que
   a decisão é marginal, e os pontos de 50% e 75% (em execução) são reportados mesmo sem alterar a decisão. O treino do piloto (P_dev) é encadeado para começar quando a curva terminar.
+- **30/10/2026, resultado final do Passo 0 (dev, 43 tarefas; execuções 12 a 14):** curva de aprendizado com o formato FIM e documentação: **0% = 14, 25% = 19, 50% = 20, 75% = 23, 100% = 23**. O ganho está no início
+  (53 exemplos já dão +5) e satura entre 75% e 100%. A decisão do piloto (limiar 4 em d100 − d25) foi tomada com d25 = 19, como registrado acima.
+- **30/10/2026, resultado do piloto de corpus (execução 15; P_dev: 1 época sobre 3.982 exemplos do corpus + 215 reais repetidos 3 vezes, 579 passos, perda final 0,064, 2 h 13 min de treino):**
+  **21 de 43 no dev.** Contra T1 (23): 1 ganha e 3 perdidas (p = 0,63); contra o modelo-base com A4 (14): 7 ganhas e nenhuma perdida (p = 0,016). **Regra de adoção (≥ 26, isto é, T1 + 3): não atendida; P_dev não é adotado
+  e o candidato C4 não é avaliado nas 31 tarefas** (as 31 tarefas não foram tocadas por este plano). Nenhuma geração truncada. Leituras possíveis, não testadas aqui: (1) a curva já satura em ≈ 75% dos reais, de modo que
+  mais exemplos do mesmo tipo pouco acrescentam; (2) o corpus (chamadas básicas de `nn`, criadores de tensor, distribuições, RPC; 0 das APIs da avaliação) é de distribuição diferente da do dev e da avaliação e pode diluir os exemplos reais
+  em 1 época; (3) o orçamento limitou o treino a 1 época sobre a mistura. Não se conclui que corpora maiores, de mais épocas ou focados nas APIs alteradas entre versões não ajudariam.
 

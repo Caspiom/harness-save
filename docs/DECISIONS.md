@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 10:36 — Fase 3 da melhoria: C2 (LoRA em FIM com doc) = 19/31 contra E0+LoRA 18: sem diferença distinguível; C1 (FIM sem treino) = 11/31; nenhum chega a 22 (dentro de ruído de B2)
+**Por quê:** Ganho do dev (23 de 43) não se transferiu para a v2.0.0 como ganho sobre o pipeline anterior; regra pré-registrada aplicada
+**Refs:** resultados/melhoria_2026-10/ (08 e 09)
+
 ## 30/10/2026 09:34 — Fase 2 da melhoria: T1 (LoRA treinado em FIM com documentação) adotado: 23 de 43 no dev contra 15 de T0 e 14 do base com A4
 **Por quê:** Regra pré-registrada: T1 supera o maior entre T0 e o base por +8 (limiar 3); nenhuma geração truncada em T1
 **Refs:** resultados/melhoria_2026-10/ (06 e 07)

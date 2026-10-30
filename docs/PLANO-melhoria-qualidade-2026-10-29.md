@@ -161,4 +161,11 @@ manifestos); README com condições; texto no Cap. 6a (seção "Extensões explo
   garantido). Para C3, usa-se a **melhor variante de chat** da Fase 1 (A1 e A3 empatadas com 13 no dev; por desempate, a mais simples, **A1**: contexto à
   direita, documentação de 500 caracteres), com o 27B sem adaptador, uma execução nas 31 tarefas. O 27B é de raciocínio: usa-se o limite de saída
   ampliado e o raciocínio desligado quando o gabarito do modelo permitir; o que for feito é registrado no manifesto da execução.
+- **30/10/2026, resultado da Fase 4 (execuções 10 e 11; 27B com A1, raciocínio desligado, sem adaptador, temperatura 0 e semente 0):** dev = 26 de 43
+  (contexto); **C3 nas 31 tarefas, uma execução = 22**. Pareamentos (ganhas/perdidas, p bicaudal sem correção): C3 contra E0 sem adaptador (14) 9/1 (p = 0,021);
+  contra E0 + LoRA (18) 7/3 (p = 0,34); contra C2 (19) 4/1 (p = 0,38); contra as 23 tarefas que B2 resolve de forma estável 3/4 (p = 1). Pelo item 6, **C3 chega a 22
+  e é descrito como dentro de ruído de B2 em contagem** (22 contra 25 em média). 19 das 23 tarefas estáveis de B2 foram resolvidas por C3; 1 tarefa foi resolvida por C3 e
+  por B2 em nenhuma rodada. Nenhuma geração truncada. Tempo: 53 s para as 49 tentativas (1,1 s por tentativa), via servidor SGLang. Limites: uma execução determinística,
+  sem variação medida; o 27B é outro modelo (outra família e quantização NVFP4), não um adaptador do 7B; a possível contaminação do benchmark em modelos mais novos não foi
+  medida; o raciocínio foi desligado (não se testou com raciocínio).
 

@@ -1,0 +1,99 @@
+{
+ "versoes": [
+  "0.4.0",
+  "1.1.0",
+  "1.2.0",
+  "1.4.0",
+  "1.6.0",
+  "1.8.0",
+  "1.12.0",
+  "1.13.0"
+ ],
+ "por_versao_fonte": {
+  "0.4.0/S1": {
+   "candidatos": 439,
+   "apos_decontaminacao": 439,
+   "escolhidos": 232
+  },
+  "0.4.0/S2": {
+   "candidatos": 722,
+   "apos_decontaminacao": 722,
+   "escolhidos": 250
+  },
+  "1.1.0/S1": {
+   "candidatos": 577,
+   "apos_decontaminacao": 577,
+   "escolhidos": 250
+  },
+  "1.1.0/S2": {
+   "candidatos": 619,
+   "apos_decontaminacao": 610,
+   "escolhidos": 250
+  },
+  "1.2.0/S1": {
+   "candidatos": 599,
+   "apos_decontaminacao": 599,
+   "escolhidos": 250
+  },
+  "1.2.0/S2": {
+   "candidatos": 642,
+   "apos_decontaminacao": 642,
+   "escolhidos": 250
+  },
+  "1.4.0/S1": {
+   "candidatos": 710,
+   "apos_decontaminacao": 710,
+   "escolhidos": 250
+  },
+  "1.4.0/S2": {
+   "candidatos": 805,
+   "apos_decontaminacao": 805,
+   "escolhidos": 250
+  },
+  "1.6.0/S1": {
+   "candidatos": 857,
+   "apos_decontaminacao": 857,
+   "escolhidos": 250
+  },
+  "1.6.0/S2": {
+   "candidatos": 3316,
+   "apos_decontaminacao": 3296,
+   "escolhidos": 250
+  },
+  "1.8.0/S1": {
+   "candidatos": 994,
+   "apos_decontaminacao": 994,
+   "escolhidos": 250
+  },
+  "1.8.0/S2": {
+   "candidatos": 4768,
+   "apos_decontaminacao": 4746,
+   "escolhidos": 250
+  },
+  "1.12.0/S1": {
+   "candidatos": 1229,
+   "apos_decontaminacao": 1229,
+   "escolhidos": 250
+  },
+  "1.12.0/S2": {
+   "candidatos": 7519,
+   "apos_decontaminacao": 7494,
+   "escolhidos": 250
+  },
+  "1.13.0/S1": {
+   "candidatos": 1326,
+   "apos_decontaminacao": 1326,
+   "escolhidos": 250
+  },
+  "1.13.0/S2": {
+   "candidatos": 8177,
+   "apos_decontaminacao": 8152,
+   "escolhidos": 250
+  }
+ },
+ "removidos": {
+  "S2/trecho_30": 13,
+  "S2/alvo_igual_com_contexto_15": 88
+ },
+ "total": 3982
+}

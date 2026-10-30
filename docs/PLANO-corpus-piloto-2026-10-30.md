@@ -110,3 +110,13 @@ texto no Cap. 6a e nas Conclusões; registro no `decisionlog`.
   a documentação da API como no restante). S2 (chamadas de API no código de `torch/`) fica como previsto. Para a decontaminação, usam-se **todos** os exemplos da 1.10.0 e da 2.0.0
   do recorte (e não só os que têm documentação), por ser mais conservador. Inalterados: versões, exclusões, tamanho-alvo, mistura, regras de adoção e cronograma.
   O documento de API de cada versão continua sendo a fonte da documentação (assinatura e descrição, 500 caracteres) que entra no prompt.
+- **30/10/2026, corpus construído (antes de qualquer treino com ele; `resultados/corpus_2026-10/`, `scripts/construir_corpus.py`):** 3.982 exemplos
+  (S1 1.982 e S2 2.000; 500 por versão, exceto a 0.4.0 com 482), 545 APIs distintas, 604 exemplos com contexto à esquerda vazio ou curto (trechos de docstring).
+  Decontaminação: 101 candidatos removidos (13 por trecho de 30 *tokens* e 88 por alvo igual com 15 *tokens* de contexto em comum), todos de S2; nenhum de S1.
+  Auditoria manual de 30 exemplos aleatórios: código bem formado e plausível, sem relação visível com as tarefas; o corpus é dominado por chamadas básicas
+  (módulos `nn`, criadores de tensor, distribuições, RPC). **Esclarecimentos:** (1) o limite de 5 exemplos por API vale **por fonte e por versão** (até 80 por API no total),
+  pois um limite global de 5 daria no máximo ≈ 2.700 exemplos, abaixo do alvo de 4.000; (2) **cobertura medida:** o corpus cobre **0 das 25 APIs distintas da avaliação**
+  e 12 das 38 do dev (24 exemplos do corpus), porque as APIs da avaliação são as introduzidas ou movidas na 2.0 (quantização, compilação) e não existem nas documentações
+  de versões anteriores; isso reforça a ameaça de distribuição diferente da avaliação e torna provável que o efeito do corpus seja pequeno nas 31 tarefas, enquanto o dev (12 APIs cobertas)
+  pode mostrar um ganho que não se transfira. A regra de adoção do plano permanece como registrada.
+

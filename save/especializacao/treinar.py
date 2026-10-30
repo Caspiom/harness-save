@@ -137,6 +137,8 @@ def main(
     formato: str | None = None,
     reter: str | None = None,
     fracao: str | None = None,
+    corpus: str | None = None,
+    repete: str | None = None,
 ) -> None:
     # ``epocas`` e ``posto`` só existem para as sensibilidades (épocas; posto do LoRA, com
     # alpha = 2 * posto, como no padrão r=16/alpha=32); os valores padrão são os fixados a priori.
@@ -153,6 +155,10 @@ def main(
         tarefas = carregar_tarefas_treino(reter=reter or None)
         if fracao:
             tarefas = _subconjunto_estratificado(tarefas, float(fracao))
+        if corpus:
+            from save.corpus.construir import tarefas_do_corpus
+
+            tarefas = tarefas * int(repete or 1) + tarefas_do_corpus(corpus)
         exemplos = [
             {"versao": t.versao_alvo, "left_context": t.left_context, "target": t.target}
             for t in tarefas

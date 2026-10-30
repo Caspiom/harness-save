@@ -119,4 +119,7 @@ texto no Cap. 6a e nas Conclusões; registro no `decisionlog`.
   e 12 das 38 do dev (24 exemplos do corpus), porque as APIs da avaliação são as introduzidas ou movidas na 2.0 (quantização, compilação) e não existem nas documentações
   de versões anteriores; isso reforça a ameaça de distribuição diferente da avaliação e torna provável que o efeito do corpus seja pequeno nas 31 tarefas, enquanto o dev (12 APIs cobertas)
   pode mostrar um ganho que não se transfira. A regra de adoção do plano permanece como registrada.
+- **30/10/2026, resultado parcial do Passo 0 (execução `dev-curva-f25`):** 25% dos exemplos reais (53) resolvem **19 de 43** no dev; com 0% = 14 e 100% = 23, **d100 − d25 = 4,
+  exatamente o limiar da regra ("≥ 4: piloto completo")**. Pela regra registrada, segue-se o piloto **completo** (≈ 4.000 exemplos, já construído). O ponto está no limiar, de modo que
+  a decisão é marginal, e os pontos de 50% e 75% (em execução) são reportados mesmo sem alterar a decisão. O treino do piloto (P_dev) é encadeado para começar quando a curva terminar.
 

@@ -149,4 +149,16 @@ manifestos); README com condições; texto no Cap. 6a (seção "Extensões explo
 - **30/10/2026, Fase 3 (esclarecimento antes de rodar):** C2 é treinado em **todos os exemplos com documentação**, isto é, 258 dos 262
   (4 não têm documentação e são descartados no formato FIM), com os mesmos hiperparâmetros de T1 (r=16, 3 épocas, semente 0). C1 e C2
   são avaliados nas 31 tarefas com A4 (documentação de 500 caracteres), **uma execução cada**.
+- **30/10/2026, resultado da Fase 3 (31 tarefas, uma execução cada; execuções 08 e 09):** C1 (base 7B + A4) = **11**; C2 (adaptador final em FIM com
+  documentação, 258 exemplos, perda final 0,0018) = **19**. Pareamentos (ganhas/perdidas, teste dos sinais bicaudal, sem correção): C2 contra C1
+  8/0 (p = 0,008); C2 contra E0 sem adaptador (14) 8/3 (p = 0,23); **C2 contra E0 + LoRA r=16 (18) 5/4 (p = 1)**; C2 contra E + LoRA (11) 8/0 (p = 0,008);
+  C2 contra as 23 tarefas que B2 resolve de forma estável 2/6 (p = 0,29). Pelos critérios do item 6: contra a melhor referência anterior (E0 + LoRA, 18)
+  o ganho é de **uma tarefa líquida, abaixo do limiar de 3, sem diferença distinguível de ruído**; C2 não chega a 22, portanto **não está dentro de ruído de B2**
+  (19 contra 25). O ganho do dev (T1 23 de 43 contra 14 do base) não se transferiu como ganho sobre o pipeline anterior: no dev o pipeline de comparação (T0)
+  estava descasado (chat treinado, FIM avaliado), enquanto nas 31 tarefas a referência E0 + LoRA usa o mesmo formato de chat em treino e avaliação.
+  Nenhuma geração de C2 chegou ao limite de tokens (5 de 31 em C1). C1 mostra que o formato FIM sozinho não ajuda nas 31 tarefas (11 contra 14 de E0 base).
+- **30/10/2026, desvio antes da Fase 4:** o formato FIM (P\* = A4) é próprio do Qwen2.5-Coder e não se aplica ao Qwen3.8-27B (modelo generalista, sem FIM
+  garantido). Para C3, usa-se a **melhor variante de chat** da Fase 1 (A1 e A3 empatadas com 13 no dev; por desempate, a mais simples, **A1**: contexto à
+  direita, documentação de 500 caracteres), com o 27B sem adaptador, uma execução nas 31 tarefas. O 27B é de raciocínio: usa-se o limite de saída
+  ampliado e o raciocínio desligado quando o gabarito do modelo permitir; o que for feito é registrado no manifesto da execução.
 

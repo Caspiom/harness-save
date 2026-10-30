@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 09:34 — Fase 2 da melhoria: T1 (LoRA treinado em FIM com documentação) adotado: 23 de 43 no dev contra 15 de T0 e 14 do base com A4
+**Por quê:** Regra pré-registrada: T1 supera o maior entre T0 e o base por +8 (limiar 3); nenhuma geração truncada em T1
+**Refs:** resultados/melhoria_2026-10/ (06 e 07)
+
 ## 30/10/2026 07:37 — Fase 1 da melhoria: P* = A4 (formato FIM com documentação), +4 tarefas líquidas sobre A0 no dev (14 contra 10 de 43); A1 e A3 = 13, A2 = 10
 **Por quê:** Regra pré-registrada: vence quem tiver mais resolvidas e ganhar pelo menos 3 líquidas; A4 não se distingue de A1/A3 por margem
 **Refs:** resultados/melhoria_2026-10/ (execuções 01 a 05)

@@ -140,4 +140,13 @@ manifestos); README com condições; texto no Cap. 6a (seção "Extensões explo
   adoção passa a comparar T1 contra o **maior** entre T0 e o modelo-base com P\* (A4, 14 no dev): T1 só é adotado se resolver pelo
   menos 3 tarefas líquidas a mais que esse maior valor. O treino de T1 usa o formato FIM com a documentação de 500 caracteres,
   a resposta terminada por `<|endoftext|>` e perda só sobre a resposta, com os mesmos hiperparâmetros (r=16, 3 épocas).
+- **30/10/2026, resultado da Fase 2 (dev, 43 tarefas; execuções 06 e 07):** T0 (chat, sem documentação, 219 exemplos, perda final 0,026) = 15;
+  T1 (FIM com documentação, 215 exemplos, perda final 0,077) = 23; modelo-base com A4 = 14. T1 contra o base: +9 ganhas e 0 perdidas;
+  T1 contra T0: +8 líquidas. Regra registrada (T1 contra o maior entre T0 e o base, limiar de 3): 23 − 15 = **+8, T1 é adotado**.
+  Em T1 nenhuma geração chegou ao limite de tokens (o treino ensinou o modelo a parar após a expressão), contra 14 a 17 truncadas
+  em A4 e T0. Ressalvas: dev com 43 tarefas e uma execução; a v1.10.0 compartilha poucas APIs com o treino (4 de 43), mas as
+  documentações de APIs são parecidas entre versões; o ganho conjunto de formato e treino não separa os efeitos individuais.
+- **30/10/2026, Fase 3 (esclarecimento antes de rodar):** C2 é treinado em **todos os exemplos com documentação**, isto é, 258 dos 262
+  (4 não têm documentação e são descartados no formato FIM), com os mesmos hiperparâmetros de T1 (r=16, 3 épocas, semente 0). C1 e C2
+  são avaliados nas 31 tarefas com A4 (documentação de 500 caracteres), **uma execução cada**.
 

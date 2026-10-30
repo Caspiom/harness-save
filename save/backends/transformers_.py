@@ -104,6 +104,26 @@ class TransformersBackend:
             raise ValueError("A conversa não pode estar vazia.")
         return self.gerar_bruto(self._montar_prompt_de(mensagens), max_tokens)
 
+    def pontuar_resposta(self, prompt: str, resposta: str) -> float:
+        """Média do log-probabilidade por token de ``resposta`` seguida de ``<|endoftext|>``.
+
+        Usada pelo roteador (plano docs/PLANO-roteador-2026-10-30.md): mede a confiança do modelo
+        numa resposta, sem gerar nada e sem usar o gabarito.
+        """
+        self.carregar()
+        assert self._tokenizer is not None and self._modelo is not None
+        ids_prompt = self._tokenizer(prompt, add_special_tokens=False)["input_ids"]
+        ids_resp = self._tokenizer(resposta + "<|endoftext|>", add_special_tokens=False)[
+            "input_ids"
+        ]
+        ids = torch.tensor([ids_prompt + ids_resp], device=self.device)
+        with torch.inference_mode():
+            logits = self._modelo(input_ids=ids).logits[0].float()
+        n0 = len(ids_prompt)
+        alvo = ids[0, n0:]
+        logp = torch.log_softmax(logits[n0 - 1 : -1], dim=-1)
+        return float(logp.gather(1, alvo[:, None]).mean())
+
     def _montar_prompt_de(self, mensagens: Sequence[Mensagem]) -> str:
         self.carregar()
         return self._montar_prompt(mensagens)

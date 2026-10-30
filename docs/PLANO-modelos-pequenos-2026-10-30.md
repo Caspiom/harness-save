@@ -60,4 +60,12 @@ Telemetria em `resultados/melhoria_2026-10/`; manifestos dos adaptadores; texto 
 
 ## 8. Registro de desvios
 
-(vazio na data do registro)
+- **30/10/2026, resultado das 12 execuções pré-registradas (execuções 16 a 27 em `resultados/melhoria_2026-10/`):**
+  **31 tarefas (base → ajustado):** 0,5B 5 → **14** (10 ganhas e 1 perdida, p = 0,012), 1,5B 9 → **19** (11 ganhas e 1 perdida, p = 0,006), 3B 15 → **17** (4 ganhas e 2 perdidas, p = 0,69).
+  Com correção de Bonferroni para as três comparações dos tamanhos pequenos, 0,5B (p = 0,036) e 1,5B (p = 0,018) continuam significativos; o 7B, com a mesma receita (C1 11 → C2 19: 8 ganhas, 0 perdidas, p = 0,008), também.
+  **Dev (43), base → ajustado:** 0,5B 2 → 13, 1,5B 9 → 19, 3B 11 → 22 (7B: T1 23). Nenhuma geração truncada nos adaptadores finais. Treino: 0,5B 6 min, 1,5B 12 min, 3B 20 min (dev, 215 exemplos).
+  **Leituras pré-registradas:** "competitivo" (16 ou mais nas 31): **1,5B (19) e 3B (17) sim, 0,5B (14) não**; "dentro de ruído do 27B" (19 ou mais): **1,5B sim** (e o 7B ajustado, 19). Contra C2 (7B, 19): 0,5B 1 ganha e 6 perdidas (p = 0,13), 1,5B 2 e 2 (p = 1), 3B 2 e 4 (p = 0,69).
+  Contra o 27B (22): 0,5B 2 e 10 (p = 0,039), 1,5B 2 e 5 (p = 0,45), 3B 1 e 6 (p = 0,13).
+  **Análise de união (descritiva, sem roteador):** a união das tarefas resolvidas pelos quatro adaptadores finais (0,5B, 1,5B, 3B, 7B) é **22**, contra 19 do melhor isolado; qualquer par chega a 18 a 21 e o trio 1,5B + 3B + 7B a 22.
+  Das 31 tarefas, 9 não são resolvidas por nenhum dos quatro, 12 são resolvidas pelos quatro, e as 10 restantes por um a três (complementaridade real, mas pequena). Com o 27B, a união vai a 24.
+  **Ressalvas:** uma semente e uma execução por configuração; o 3B base (15) é mais forte que o 7B base com FIM (11), de modo que o efeito do ajuste não é monótono no tamanho; a união é um teto que supõe saber qual modelo acertará, o que um orquestrador real não sabe.

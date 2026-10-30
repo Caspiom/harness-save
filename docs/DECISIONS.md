@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 15:48 — Plano pré-registrado do ajuste fino de modelos pequenos da família Qwen2.5-Coder (0,5B, 1,5B, 3B): mesma receita do 7B, 12 execuções pré-registradas, curva de escala sem seleção
+**Por quê:** Responder como o ajuste fino escala para baixo e se a união de modelos pequenos aproxima o 7B; regras de leitura fixadas antes de rodar
+**Refs:** bd3c4fd docs/PLANO-modelos-pequenos-2026-10-30.md
+
+## 30/10/2026 15:34 — Piloto de corpus versionado (3.982 exemplos): P_dev = 21/43 no dev, abaixo de T1 (23); regra de adoção (>=26) não atendida; curva de aprendizado 14/19/20/23/23 satura em ~75% dos reais
+**Por quê:** Regra pré-registrada aplicada; as 31 tarefas não foram tocadas; corpus cobre 0 das APIs da avaliação e treino foi de 1 época
+**Refs:** resultados/melhoria_2026-10/ (12 a 15), resultados/corpus_2026-10/
+
 ## 30/10/2026 11:30 — Plano pré-registrado do piloto de corpus versionado: curva de aprendizado (25/50/75% dos exemplos reais) decide se se constrói o corpus de ~4.000 exemplos (docs+código em tags), com decontaminação por trechos de 30 tokens
 **Por quê:** Diagnóstico aponta limite de dados; regras de decisão, contaminação e adoção fixadas antes de executar
 **Refs:** 72e595f docs/PLANO-corpus-piloto-2026-10-30.md

@@ -18,6 +18,9 @@ são do LibEvolutionEval (PyTorch 2.0.0, recorte `torch_hard_introduced_or_depre
 | `classificacao_falhas_locais.json` | Classificação por tarefa dos braços locais (resolvida / API certa, argumento diferente / API diferente), gerada por `scripts/classificar_falhas_locais.py` (usa o alvo do benchmark, que não é arquivado aqui). | — |
 | `2026-10-29_..._05` e `_06` | Repetição de E0 e E com o adaptador de 3 épocas durante a medição de energia (mesmos resultados: 18 e 11 tarefas; confirma o determinismo). | **Sim** |
 | `energia_gpu.json` | Potência da GPU a 1 Hz (60 s de repouso + janelas de E0 e E), gerada por `scripts/mede_energia.py`. Só GPU; sem medidor de tomada. | — |
+| `2026-10-29_..._07` e `_08` | E e E0 com o adaptador **r=4** (alpha 8), sensibilidade ao posto (pré-registrada): 11 e 17 tarefas. | **Sim** |
+| `2026-10-29_..._09` e `_10` | E e E0 com o adaptador **r=64** (alpha 128): 11 e 17 tarefas. | **Sim** |
+| `adaptador_torch-lora-v1-r4_manifesto.json`, `..-r64_manifesto.json` | Manifestos dos adaptadores de posto 4 e 64 (mesmos dados e demais hiperparâmetros do principal). | — |
 | `adaptador_torch-lora-v1_manifesto.json` | Manifesto do treino: modelo-base, hash dos dados (262 exemplos), hiperparâmetros, commit, curva de perda. Os pesos (~160 MB) não são versionados. | — |
 
 ## Condições

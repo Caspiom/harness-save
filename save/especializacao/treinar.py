@@ -97,10 +97,17 @@ def _commit() -> str:
 
 
 def main(
-    modelo_id: str, saida: str, id_adaptador: str = "torch-lora-v1", epocas: str | None = None
+    modelo_id: str,
+    saida: str,
+    id_adaptador: str = "torch-lora-v1",
+    epocas: str | None = None,
+    posto: str | None = None,
 ) -> None:
-    # ``epocas`` só existe para a sensibilidade a épocas (validar_epocas); o padrão é o fixado.
+    # ``epocas`` e ``posto`` só existem para as sensibilidades (épocas; posto do LoRA, com
+    # alpha = 2 * posto, como no padrão r=16/alpha=32); os valores padrão são os fixados a priori.
     hp = {**HIPERPARAMETROS, **({"epocas": int(epocas)} if epocas else {})}
+    if posto:
+        hp = {**hp, "r": int(posto), "alpha": 2 * int(posto)}
     random.seed(hp["semente"])
     torch.manual_seed(hp["semente"])
     tok = AutoTokenizer.from_pretrained(modelo_id)

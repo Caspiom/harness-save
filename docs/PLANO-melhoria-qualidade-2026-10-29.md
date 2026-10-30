@@ -1,0 +1,126 @@
+# Plano pré-registrado: melhorar a qualidade do modelo local (29/10/2026)
+
+**Status:** registrado ANTES de qualquer execução deste plano. O hash do commit que contém este arquivo é a
+prova de que as regras abaixo precedem os resultados. Alterações posteriores devem ser feitas em commits
+novos, com a justificativa no próprio arquivo (seção "Registro de desvios"), nunca reescrevendo o plano.
+
+## 1. Pergunta e posição em relação ao resultado já reportado
+
+**Pergunta.** O que, de fato, aproxima o modelo local de 7B do modelo de fronteira (B2: 25 de 31 tarefas) no
+estudo de viabilidade?
+
+**O resultado do Cap. 6a não é reaberto.** O critério de decisão do Cap. 6 foi aplicado a E (adaptador, sem
+documentação): 11 de 31 contra 25, e o eixo do trabalho passou a ser o porte do modelo. As melhorias abaixo são
+**extensões exploratórias posteriores à decisão**: não substituem aquele resultado, entram no texto em seção própria
+e são rotuladas como tal. Se uma melhoria aproximar o modelo local de B2, isso será reportado como achado novo
+(o que ajuda), e não como revisão retroativa da decisão.
+
+## 2. O que a análise de falhas indicou (base das hipóteses)
+
+- No melhor braço local (E0 + LoRA, 18 de 31), 12 das 13 falhas são de **argumento ou caminho** com a API certa;
+  só 1 é de API errada. Sem documentação, o 7B erra a escolha da API em 15 de 24 falhas.
+- A documentação (+7 tarefas) teve efeito maior que o adaptador (+4). Ambos não significativos, n = 31.
+- O adaptador foi treinado **sem** documentação no prompt, mas o melhor braço (E0) **usa** documentação: há
+  descasamento entre treino e uso.
+- O prompt entrega só o contexto à esquerda do cursor, embora a tarefa traga o contexto à direita. A documentação
+  é truncada em 500 caracteres (assinatura + descrição).
+
+## 3. Hipóteses (direção prevista, sem magnitude prevista)
+
+- **H1.** Incluir o contexto à direita do cursor aumenta os acertos (argumentos inferíveis do que vem depois).
+- **H2.** Ampliar o limite da documentação de 500 para 1500 caracteres aumenta os acertos.
+- **H3.** Treinar o adaptador com a documentação no prompt (casando treino e uso) aumenta os acertos de E0 + LoRA.
+- **H4.** Um modelo local maior (Qwen3.8-27B) aumenta os acertos com o mesmo prompt.
+
+## 4. Regra contra contaminação (central)
+
+As 31 tarefas de avaliação (v2.0.0) já foram vistas muitas vezes e **não servem para escolher nada**.
+- **Conjunto de desenvolvimento (dev):** os exemplos da versão 1.10.0 do mesmo recorte, mesma exclusão de APIs do
+  treino, apenas os que têm documentação (43 exemplos). Toda escolha de variante é feita no dev.
+- **Treino para o dev:** os 219 exemplos das demais versões (1.1.0 a 1.8.0). A versão 1.10.0 não entra.
+- **Avaliação final:** as 31 tarefas, **no máximo uma execução por candidato final** (limite de 4 execuções, item 7),
+  depois que todas as escolhas estiverem fechadas. Não se ajusta nada olhando as 31.
+- Verificador: o mesmo do estudo (correspondência estrutural), até 3 tentativas. Métrica primária: tarefas
+  resolvidas ao final das tentativas. Secundárias: resolvidas na 1ª tentativa e F1 de API.
+- Todas as execuções locais são determinísticas (temperatura 0, semente 0).
+
+## 5. Fases e variantes
+
+**Fase 1: variantes de prompt (modelo-base 7B, sem adaptador), no dev.**
+
+| Id | Descrição |
+|---|---|
+| A0 | Prompt atual de E0 (contexto à esquerda + documentação de 500 caracteres, formato de chat). Referência. |
+| A1 | A0 + contexto à direita do cursor (até 1500 caracteres). Testa H1. |
+| A2 | A0 com documentação de até 1500 caracteres. Testa H2. |
+| A3 | A0 + contexto à direita + documentação de 1500 caracteres. |
+| A4 | Formato FIM nativo do Qwen2.5-Coder (`<|fim_prefix|>`, `<|fim_suffix|>`, `<|fim_middle|>`), com a documentação de 500 caracteres como comentário no início do prefixo. Exploratório: se o modelo Instruct não responder de forma utilizável, descarta-se e registra-se. |
+
+**Regra de escolha da Fase 1.** O vencedor é a variante com mais tarefas resolvidas no dev. Só substitui A0 se ganhar
+**pelo menos 3 tarefas líquidas** (de 43). Em empate, vence a mais simples (A0 < A1 < A2 < A3 < A4). O vencedor é
+chamado de **P\***.
+
+**Fase 2: treino com documentação no prompt (H3), no dev.**
+- **T0:** LoRA r=16, 3 épocas, treinado nos 219 exemplos **sem** documentação (formato atual), avaliado no dev com P\*.
+  Reproduz o descasamento atual.
+- **T1:** LoRA r=16, 3 épocas, mesmos 219 exemplos, treinado **no formato de P\*** (com documentação e demais
+  elementos de P\*), avaliado no dev com P\*.
+- Hiperparâmetros, semente e dados iguais aos do adaptador principal; só muda o formato do prompt de treino.
+- **Regra:** T1 é adotado se resolver pelo menos 3 tarefas líquidas a mais que T0 no dev. Se T1 for adotado, o
+  adaptador final é treinado nos **262 exemplos** (inclui a v1.10.0) no formato de P\*.
+
+**Fase 3: avaliação final nas 31 tarefas (uma execução por candidato).**
+- **C1:** modelo-base 7B com P\* (sem adaptador). Sempre executado.
+- **C2:** adaptador final treinado em P\* (só se T1 foi adotado).
+- Comparam-se com as referências já reportadas (E0 sem adaptador 14, E0 + LoRA r=16 18, B2 25) pelo teste dos sinais
+  pareado, reportando contagens e p sem correção e com correção para o número de comparações.
+
+**Fase 4: porte do modelo (H4).**
+- **C3:** Qwen3.8-27B (backend `QwenLocalBackend`, via `modellease`, provider `qwen38`) com P\*, sem adaptador, nas 31
+  tarefas, uma execução; e no dev, para contexto. Só roda depois de a Fase 3 estar fechada, e se a memória livre da
+  DGX permitir (piso de 100 GB). O 27B é lento (modelo denso); o tempo é registrado.
+
+Número total de execuções nas 31 tarefas: **C1, C2 (condicional) e C3**, no máximo 3 mais as já existentes.
+
+## 6. Critérios de leitura (definidos antes)
+
+- "Melhora relevante": ganho de pelo menos 3 tarefas líquidas sobre a referência de mesma condição **e** mais
+  ganhas que perdidas no pareamento. Menos que isso é reportado como "sem diferença distinguível de ruído".
+- "Aproxima de B2": o candidato final com mais acertos nas 31 tarefas, quando chegar a 22 ou mais (a até 3 de B2),
+  é descrito como "dentro de ruído de B2 em contagem". Abaixo disso, descreve-se a distância restante.
+- Qualquer resultado, inclusive nulo, é reportado. Não se executam variantes adicionais depois de ver as 31 tarefas.
+
+## 7. Orçamento e ordem
+
+| Passo | Estimativa de GPU | Observação |
+|---|---|---|
+| Implementação (variantes de prompt, FIM, carregador de dev, execução) | nenhuma | sem uso de GPU; com testes |
+| Fase 1 (5 variantes, dev) | ~30 a 40 min | 43 tarefas, até 3 tentativas cada |
+| Fase 2 (T0 e T1 + avaliação no dev) | ~1 h 15 min | dois treinos de ~27 min |
+| Fase 3 (treino final condicional + 1 a 2 avaliações) | ~45 a 60 min | |
+| Fase 4 (27B) | ~1 a 2 h | subida do contêiner + geração lenta |
+
+Execução sequencial, um trabalho por vez, via `modellease`, com `warp-cli` desconectado e checagem de memória antes de
+cada lançamento. Qualquer falha de recurso compartilhado (por exemplo, falta de memória) não é repetida sem autorização.
+Janela alvo: concluir as Fases 1 a 3 até 2/11 e a Fase 4 até 4/11, antes do ponto de controle de 5/11.
+
+## 8. Ameaças à validade deste plano (declaradas)
+
+- **Dev pequeno (43):** diferenças de 1 a 3 tarefas estão no ruído; por isso o limiar de 3 tarefas líquidas e o desempate pelo
+  mais simples.
+- **Dev diferente da avaliação:** versão 1.10.0 contra 2.0.0, com sobreposição de API de apenas 4 de 43 exemplos; uma variante boa no dev
+  pode não transferir. As 31 tarefas são o teste de transferência.
+- **Seleção em duas fases:** o P\* é escolhido no dev e reusado na Fase 2, o que encadeia as escolhas; declarado.
+- **Interação H1 e H3:** treinar no formato de P\* muda dois fatores de uma vez (documentação e contexto à direita, se P\* os incluir);
+  não se separam seus efeitos individuais.
+- **Verificador estrito:** respostas equivalentes mas diferentes na forma continuam reprovadas; a métrica mede fidelidade à referência.
+- **Um modelo-base, um domínio, uma semente de treino.**
+
+## 9. Entregas
+
+Script de execução e de classificação por fase; telemetria arquivada em `resultados/melhoria_2026-10/` (JSONL,
+manifestos); README com condições; texto no Cap. 6a (seção "Extensões exploratórias") e nas Conclusões; registro no `decisionlog`.
+
+## 10. Registro de desvios
+
+(vazio na data do registro)

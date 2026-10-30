@@ -74,3 +74,29 @@ def conversa_de_treino(exemplo: dict) -> list[Mensagem]:
         usuario(f"{enunciado}\n\n{INSTRUCAO_COMPLETACAO}"),
         assistente(f"```python\n{exemplo['target']}\n```"),
     ]
+
+
+def carregar_tarefas_treino(
+    cache: Path | str = "dados/tarefas", reter: str | None = None, limite_observacao: int = 500
+):
+    """Exemplos de treino como ``Tarefa`` com documentação da versão (para o formato FIM).
+
+    Exemplos sem documentação correspondente são descartados (4 de 262). ``reter`` exclui uma
+    versão (por exemplo, ``"1.10.0"``), usada como conjunto de desenvolvimento.
+    """
+    from save.tarefas.libevolution import carregar_tarefas_libevolution
+
+    tarefas = []
+    for versao in VERSOES_TREINO:
+        if reter is not None and versao.replace("_", ".") == reter:
+            continue
+        tarefas.extend(
+            carregar_tarefas_libevolution(
+                cache,
+                versao=versao,
+                baixar=False,
+                limite_observacao=limite_observacao,
+                excluir_api=_excluido,
+            )
+        )
+    return tarefas

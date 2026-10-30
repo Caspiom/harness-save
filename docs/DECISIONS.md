@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 07:37 — Fase 1 da melhoria: P* = A4 (formato FIM com documentação), +4 tarefas líquidas sobre A0 no dev (14 contra 10 de 43); A1 e A3 = 13, A2 = 10
+**Por quê:** Regra pré-registrada: vence quem tiver mais resolvidas e ganhar pelo menos 3 líquidas; A4 não se distingue de A1/A3 por margem
+**Refs:** resultados/melhoria_2026-10/ (execuções 01 a 05)
+
 ## 29/10/2026 23:30 — Plano pré-registrado de melhoria do modelo local: variantes de prompt, treino com documentação e modelo 27B, escolha no dev (v1.10.0) e uma execução final por candidato nas 31 tarefas
 **Por quê:** Responder o que aproxima o modelo local do de fronteira sem contaminar a avaliação; resultado já reportado (E perde para B2) não é reaberto
 **Refs:** 625c590 docs/PLANO-melhoria-qualidade-2026-10-29.md

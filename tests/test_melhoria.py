@@ -61,3 +61,17 @@ def test_prompt_fim_tem_os_tres_marcadores_na_ordem_e_a_documentacao_como_coment
     assert p.startswith(FIM_PREFIXO) and p.endswith(FIM_MEIO)
     assert p.index(FIM_PREFIXO) < p.index(FIM_SUFIXO) < p.index(FIM_MEIO)
     assert "# Documentação da versão-alvo (2.0.0):" in p and "x = " in p
+
+
+def test_tokenizar_fim_mascara_o_prompt_e_termina_com_fim_de_texto() -> None:
+    from save.especializacao.treinar import _tokenizar_fim
+
+    class _Tok:
+        def __call__(self, texto, add_special_tokens=False):  # noqa: ANN001, ANN204
+            return {"input_ids": [ord(c) % 251 for c in texto]}
+
+    r = _tokenizar_fim(_Tok(), _tarefa(), 12000)
+    n_resposta = sum(1 for x in r["labels"] if x != -100)
+    assert len(r["input_ids"]) == len(r["labels"])
+    assert n_resposta == len("torch.compile(model)<|endoftext|>")
+    assert r["labels"][: len(r["labels"]) - n_resposta] == [-100] * (len(r["labels"]) - n_resposta)

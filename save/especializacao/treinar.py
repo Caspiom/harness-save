@@ -29,7 +29,11 @@ import torch
 from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from save.especializacao.dados import carregar_exemplos_treino, conversa_de_treino
+from save.especializacao.dados import (
+    carregar_exemplos_treino,
+    carregar_tarefas_treino,
+    conversa_de_treino,
+)
 
 HIPERPARAMETROS = {
     "r": 16,
@@ -57,6 +61,21 @@ def _tokenizar(tok, exemplo: dict, max_chars: int) -> dict:
     ids = ids_prompt + ids_resp
     labels = [-100] * len(ids_prompt) + ids_resp
     return {"input_ids": ids, "labels": labels}
+
+
+FIM_FIM_DE_TEXTO = "<|endoftext|>"
+
+
+def _tokenizar_fim(tok, tarefa, max_chars: int) -> dict:
+    """Exemplo no formato FIM com documentação (variante A4 do plano): perda só na resposta."""
+    from dataclasses import replace
+
+    from save.bracos.variantes import prompt_fim
+
+    t = replace(tarefa, left_context=tarefa.left_context[-max_chars:])
+    ids_prompt = tok(prompt_fim(t), add_special_tokens=False)["input_ids"]
+    ids_resp = tok(tarefa.target + FIM_FIM_DE_TEXTO, add_special_tokens=False)["input_ids"]
+    return {"input_ids": ids_prompt + ids_resp, "labels": [-100] * len(ids_prompt) + ids_resp}
 
 
 CHECKPOINT_A_CADA = 5  # passos de otimização (~2 min); limita a perda se a máquina cair
@@ -102,6 +121,8 @@ def main(
     id_adaptador: str = "torch-lora-v1",
     epocas: str | None = None,
     posto: str | None = None,
+    formato: str | None = None,
+    reter: str | None = None,
 ) -> None:
     # ``epocas`` e ``posto`` só existem para as sensibilidades (épocas; posto do LoRA, com
     # alpha = 2 * posto, como no padrão r=16/alpha=32); os valores padrão são os fixados a priori.
@@ -112,7 +133,17 @@ def main(
     torch.manual_seed(hp["semente"])
     tok = AutoTokenizer.from_pretrained(modelo_id)
     exemplos = carregar_exemplos_treino()
-    dados = [_tokenizar(tok, e, hp["max_chars_contexto"]) for e in exemplos]
+    if reter:
+        exemplos = [e for e in exemplos if e["versao"] != reter]
+    if formato == "fim":
+        tarefas = carregar_tarefas_treino(reter=reter or None)
+        exemplos = [
+            {"versao": t.versao_alvo, "left_context": t.left_context, "target": t.target}
+            for t in tarefas
+        ]
+        dados = [_tokenizar_fim(tok, t, hp["max_chars_contexto"]) for t in tarefas]
+    else:
+        dados = [_tokenizar(tok, e, hp["max_chars_contexto"]) for e in exemplos]
     hash_dados = hashlib.sha256(
         json.dumps([(e["versao"], e["left_context"], e["target"]) for e in exemplos]).encode()
     ).hexdigest()[:16]
@@ -230,7 +261,10 @@ def main(
     manifesto = {
         "id": id_adaptador,
         "modelo_base": modelo_id,
-        "dados": "torch_hard_introduced_or_deprecated v1.1.0-v1.10.0 (262 exemplos)",
+        "dados": (
+            f"torch_hard_introduced_or_deprecated, formato {formato or 'chat'}, "
+            f"{len(dados)} exemplos, versão retida: {reter or 'nenhuma'}"
+        ),
         "hash_dados": hash_dados,
         "n_exemplos": len(dados),
         "hiperparametros": hp,

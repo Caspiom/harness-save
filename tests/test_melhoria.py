@@ -75,3 +75,21 @@ def test_tokenizar_fim_mascara_o_prompt_e_termina_com_fim_de_texto() -> None:
     assert len(r["input_ids"]) == len(r["labels"])
     assert n_resposta == len("torch.compile(model)<|endoftext|>")
     assert r["labels"][: len(r["labels"]) - n_resposta] == [-100] * (len(r["labels"]) - n_resposta)
+
+
+def test_subconjunto_estratificado_e_reprodutivel() -> None:
+    from dataclasses import replace
+
+    from save.especializacao.treinar import _subconjunto_estratificado
+
+    tarefas = [
+        replace(_tarefa(), id_tarefa=f"t{i}", versao_alvo="1.1.0" if i < 8 else "1.2.0")
+        for i in range(12)
+    ]
+    a = _subconjunto_estratificado(tarefas, 0.5)
+    b = _subconjunto_estratificado(tarefas, 0.5)
+    assert [t.id_tarefa for t in a] == [t.id_tarefa for t in b]
+    assert (
+        sum(t.versao_alvo == "1.1.0" for t in a) == 4
+        and sum(t.versao_alvo == "1.2.0" for t in a) == 2
+    )

@@ -66,6 +66,19 @@ def _tokenizar(tok, exemplo: dict, max_chars: int) -> dict:
 FIM_FIM_DE_TEXTO = "<|endoftext|>"
 
 
+def _subconjunto_estratificado(tarefas: list, fracao: float, semente: int = 0) -> list:
+    """Fração dos exemplos, estratificada por versão e reprodutível (curva de aprendizado)."""
+    por_versao: dict[str, list] = {}
+    for t in tarefas:
+        por_versao.setdefault(t.versao_alvo, []).append(t)
+    escolhidas = []
+    for versao in sorted(por_versao):
+        lote = por_versao[versao]
+        n = max(1, round(len(lote) * fracao))
+        escolhidas.extend(random.Random(f"{semente}-{versao}").sample(lote, n))
+    return escolhidas
+
+
 def _tokenizar_fim(tok, tarefa, max_chars: int) -> dict:
     """Exemplo no formato FIM com documentação (variante A4 do plano): perda só na resposta."""
     from dataclasses import replace
@@ -123,6 +136,7 @@ def main(
     posto: str | None = None,
     formato: str | None = None,
     reter: str | None = None,
+    fracao: str | None = None,
 ) -> None:
     # ``epocas`` e ``posto`` só existem para as sensibilidades (épocas; posto do LoRA, com
     # alpha = 2 * posto, como no padrão r=16/alpha=32); os valores padrão são os fixados a priori.
@@ -137,6 +151,8 @@ def main(
         exemplos = [e for e in exemplos if e["versao"] != reter]
     if formato == "fim":
         tarefas = carregar_tarefas_treino(reter=reter or None)
+        if fracao:
+            tarefas = _subconjunto_estratificado(tarefas, float(fracao))
         exemplos = [
             {"versao": t.versao_alvo, "left_context": t.left_context, "target": t.target}
             for t in tarefas

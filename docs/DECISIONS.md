@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 11:30 — Plano pré-registrado do piloto de corpus versionado: curva de aprendizado (25/50/75% dos exemplos reais) decide se se constrói o corpus de ~4.000 exemplos (docs+código em tags), com decontaminação por trechos de 30 tokens
+**Por quê:** Diagnóstico aponta limite de dados; regras de decisão, contaminação e adoção fixadas antes de executar
+**Refs:** 72e595f docs/PLANO-corpus-piloto-2026-10-30.md
+
+## 30/10/2026 11:12 — Fase 4: Qwen3.8-27B sem treino, com A1 e raciocínio desligado, resolve 22/31 (dev 26/43); dentro de ruído de B2 em contagem; porte do modelo pesa mais que treino/formato
+**Por quê:** Regra pré-registrada (22 ou mais = dentro de ruído de B2); suporta a reorientação do eixo para o porte do modelo; execução única determinística
+**Refs:** resultados/melhoria_2026-10/ (10 e 11)
+
 ## 30/10/2026 10:36 — Fase 3 da melhoria: C2 (LoRA em FIM com doc) = 19/31 contra E0+LoRA 18: sem diferença distinguível; C1 (FIM sem treino) = 11/31; nenhum chega a 22 (dentro de ruído de B2)
 **Por quê:** Ganho do dev (23 de 43) não se transferiu para a v2.0.0 como ganho sobre o pipeline anterior; regra pré-registrada aplicada
 **Refs:** resultados/melhoria_2026-10/ (08 e 09)

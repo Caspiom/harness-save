@@ -103,4 +103,10 @@ texto no Cap. 6a e nas Conclusões; registro no `decisionlog`.
 
 ## 10. Registro de desvios
 
-(vazio na data do registro)
+- **30/10/2026, antes de construir o corpus: desvio na fonte S1.** O campo `Example` do arquivo de documentação por versão **não preserva as quebras de linha**
+  (os *tokens* vêm separados por espaço, por exemplo `import  numpy  as  np   img  =  np . zeros (( 3 ,  100 ,  100 ))`); medido nas 8 versões de treino, apenas
+  0,5% a 4% desses exemplos são analisáveis como código Python (4 de 360 na 0.4.0 a 43 de 957 na 1.13.0). Mascarar chamadas por análise sintática, como previsto, é inviável.
+  **S1 passa a ser: os exemplos `>>>` dos docstrings do código-fonte de `torch/` nas mesmas marcas de versão** (código real, com quebras de linha, analisável, versionado, com
+  a documentação da API como no restante). S2 (chamadas de API no código de `torch/`) fica como previsto. Para a decontaminação, usam-se **todos** os exemplos da 1.10.0 e da 2.0.0
+  do recorte (e não só os que têm documentação), por ser mais conservador. Inalterados: versões, exclusões, tamanho-alvo, mistura, regras de adoção e cronograma.
+  O documento de API de cada versão continua sendo a fonte da documentação (assinatura e descrição, 500 caracteres) que entra no prompt.

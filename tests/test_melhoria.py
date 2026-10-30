@@ -1,0 +1,63 @@
+"""Testes das variantes de prompt do plano de melhoria (sem GPU, sem rede)."""
+
+import pytest
+
+from save.bracos.b2_fronteira_rag import b2
+from save.bracos.variantes import FIM_MEIO, FIM_PREFIXO, FIM_SUFIXO, mensagens_variante, prompt_fim
+from save.experimentos.passo_zero_versao import Tarefa
+
+
+class _Eco:
+    nome = "eco"
+
+    def gerar(self, mensagens, max_tokens=512):  # noqa: ANN001
+        self.mensagens = mensagens
+        return None
+
+
+def _tarefa() -> Tarefa:
+    return Tarefa(
+        id_tarefa="t1",
+        biblioteca="torch",
+        versao_alvo="2.0.0",
+        enunciado="Complete a expressão ... <CURSOR>",
+        observacao="torch.compile(model)\n\nCompila o modelo.",
+        left_context="x = ",
+        right_context="\ny = 2\n" + "z" * 3000,
+        target="torch.compile(model)",
+    )
+
+
+def test_a0_e_identico_ao_prompt_de_b2() -> None:
+    eco = _Eco()
+    b2(_tarefa(), eco)
+    assert mensagens_variante(_tarefa(), "A0") == list(eco.mensagens)
+
+
+def test_a1_inclui_contexto_a_direita_limitado() -> None:
+    texto = mensagens_variante(_tarefa(), "A1")[0].conteudo
+    assert "y = 2" in texto
+    assert "z" * 1400 in texto and "z" * 1600 not in texto
+    assert "Documentação da versão-alvo (2.0.0)" in texto
+
+
+def test_a2_e_igual_a_a0_na_forma_so_o_tamanho_da_documentacao_vem_da_tarefa() -> None:
+    assert mensagens_variante(_tarefa(), "A2") == mensagens_variante(_tarefa(), "A0")
+
+
+def test_historico_vira_pares_de_mensagens() -> None:
+    m = mensagens_variante(_tarefa(), "A3", [("codigo", "falhou")])
+    assert [x.papel for x in m] == ["usuario", "assistente", "usuario"]
+
+
+def test_variante_invalida_e_a4_nao_sao_de_chat() -> None:
+    for v in ("A9", "A4"):
+        with pytest.raises(ValueError):
+            mensagens_variante(_tarefa(), v)
+
+
+def test_prompt_fim_tem_os_tres_marcadores_na_ordem_e_a_documentacao_como_comentario() -> None:
+    p = prompt_fim(_tarefa())
+    assert p.startswith(FIM_PREFIXO) and p.endswith(FIM_MEIO)
+    assert p.index(FIM_PREFIXO) < p.index(FIM_SUFIXO) < p.index(FIM_MEIO)
+    assert "# Documentação da versão-alvo (2.0.0):" in p and "x = " in p

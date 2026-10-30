@@ -179,9 +179,7 @@ def test_observacao_truncada_a_500_caracteres(tmp_path):
 
 def test_versao_sem_membro_no_tar_levanta_erro(cache):
     with pytest.raises(FileNotFoundError, match="v_9_9_9"):
-        carregar_tarefas_libevolution(
-            diretorio_cache=cache, versao="9_9_9", baixar=False
-        )
+        carregar_tarefas_libevolution(diretorio_cache=cache, versao="9_9_9", baixar=False)
 
 
 def test_extrair_membro_ignora_entradas_macos(cache):

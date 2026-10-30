@@ -31,9 +31,7 @@ def b1(
     vira um par de mensagens ``assistente``/``usuario`` reapresentando o erro,
     antes da mensagem final.
     """
-    mensagens = [
-        usuario(apresentacao(tarefa))
-    ]
+    mensagens = [usuario(apresentacao(tarefa))]
     for codigo, motivo in historico:
         mensagens.append(assistente(codigo))
         mensagens.append(usuario(f"Isso falhou: {motivo}. Corrija e tente de novo."))

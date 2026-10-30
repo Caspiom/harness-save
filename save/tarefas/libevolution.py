@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import tarfile
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 
 from save.experimentos.passo_zero_versao import Tarefa
@@ -77,9 +78,7 @@ def _extrair_membro(caminho_tar_gz: Path, membro: str) -> list[dict]:
         try:
             entrada = tar.extractfile(membro)
         except KeyError as erro:
-            raise FileNotFoundError(
-                f"membro {membro!r} não está em {caminho_tar_gz}."
-            ) from erro
+            raise FileNotFoundError(f"membro {membro!r} não está em {caminho_tar_gz}.") from erro
         if entrada is None:
             raise FileNotFoundError(
                 f"membro {membro!r} não é um arquivo regular em {caminho_tar_gz}."
@@ -92,6 +91,8 @@ def carregar_tarefas_libevolution(
     diretorio_cache: Path | str = "dados/tarefas",
     versao: str = "2_0_0",
     baixar: bool = True,
+    limite_observacao: int = _LIMITE_OBSERVACAO,
+    excluir_api: Callable[[str], bool] | None = None,
 ) -> list[Tarefa]:
     """Carrega as tarefas reais do LibEvolutionEval (passo A7).
 
@@ -143,12 +144,14 @@ def carregar_tarefas_libevolution(
     versao_alvo = versao.replace("_", ".")
     tarefas: list[Tarefa] = []
     for exemplo in exemplos:
+        if excluir_api is not None and excluir_api(exemplo.get("api") or ""):
+            continue
         doc = docs_por_api.get(exemplo.get("api"))
         if doc is None:
             continue
         observacao = f"{doc.get('Signature', '')}\n\n{doc.get('Detailed_Description', '')}"
-        if len(observacao) > _LIMITE_OBSERVACAO:
-            observacao = observacao[:_LIMITE_OBSERVACAO]
+        if len(observacao) > limite_observacao:
+            observacao = observacao[:limite_observacao]
         tarefas.append(
             Tarefa(
                 id_tarefa=f"libevo-torch-{len(tarefas) + 1:02d}",

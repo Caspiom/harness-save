@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 29/10/2026 23:30 — Plano pré-registrado de melhoria do modelo local: variantes de prompt, treino com documentação e modelo 27B, escolha no dev (v1.10.0) e uma execução final por candidato nas 31 tarefas
+**Por quê:** Responder o que aproxima o modelo local do de fronteira sem contaminar a avaliação; resultado já reportado (E perde para B2) não é reaberto
+**Refs:** 625c590 docs/PLANO-melhoria-qualidade-2026-10-29.md
+
+## 29/10/2026 18:50 — Sensibilidade ao posto do LoRA pré-registrada: r=4 e r=64 (alpha=2r), demais hiperparâmetros e dados idênticos ao adaptador principal; reportar ambos, sem escolher pelo resultado
+**Por quê:** Reduzir a ressalva de configuração única de ajuste sem ajustar hiperparâmetros olhando as 31 tarefas de avaliação
+**Refs:** treinar.py (parâmetro posto)
+
 ## 29/10/2026 13:14 — Manter LoRA de 3 épocas como adaptador principal; 1 época (escolhida pela menor perda de validação) é pior nas 31 tarefas (E 9 vs 11; E0 15 vs 18)
 **Por quê:** Validação interna (v1.10.0 retida): perda mínima na época 1 mas acerto exato idêntico nas 3 épocas; avaliação final contradiz o critério de perda. Nenhuma tarefa resolvida só pela versão de 1 época. Diferença não significativa (n=31).
 **Refs:** resultados/passo_zero_2026-10/validacao_epocas.json

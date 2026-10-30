@@ -217,8 +217,7 @@ def test_f1_pega_a_melhor_chamada_entre_varias():
 # perdendo justamente a 1ª linha (que tem o alvo): falso negativo do verificador.
 
 RESPOSTA_REAL_25 = (
-    "torch._foreach_zero_(neg_pre_grads)\n"
-    "    torch._foreach_add_(neg_pre_grads, grads, alpha=-1.0)"
+    "torch._foreach_zero_(neg_pre_grads)\n    torch._foreach_add_(neg_pre_grads, grads, alpha=-1.0)"
 )
 ALVO_25 = "torch._foreach_zero_(neg_pre_grads)"
 

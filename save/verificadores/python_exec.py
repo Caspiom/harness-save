@@ -54,6 +54,7 @@ MARCADOR = "SAVE_RESULTADO "
 _PREFIXO = "import json as _json\n"
 _SUFIXO = "\nprint('SAVE_RESULTADO ' + _json.dumps(resultado, default=str))\n"
 
+
 def _python_do_ambiente(raiz: Path) -> Path:
     """Caminho do Python dentro de um venv: ``Scripts\\python.exe`` no Windows,
     ``bin/python`` nos demais sistemas."""
@@ -74,8 +75,7 @@ def resolver_ambiente(versao_alvo: str, diretorio: Path | None = None) -> Path:
     dependencias = DEPENDENCIAS_POR_VERSAO.get(versao_alvo)
     if dependencias is None:
         raise RuntimeError(
-            f"versao_alvo {versao_alvo!r} não tem ambiente configurado em "
-            "DEPENDENCIAS_POR_VERSAO."
+            f"versao_alvo {versao_alvo!r} não tem ambiente configurado em DEPENDENCIAS_POR_VERSAO."
         )
     raiz = (diretorio or DIRETORIO_AMBIENTES) / versao_alvo
     python = _python_do_ambiente(raiz)

@@ -20,8 +20,7 @@ TAREFA = Tarefa(
     biblioteca="torch",
     versao_alvo="2.14.0",
     enunciado=(
-        "Resolva o sistema linear Ax = b para a matriz A = [[3,1],[1,2]] "
-        "e o vetor b = [9,8]."
+        "Resolva o sistema linear Ax = b para a matriz A = [[3,1],[1,2]] e o vetor b = [9,8]."
     ),
     observacao=(
         "torch.solve() foi removido (deprecado desde 1.9). Correto: "
@@ -142,9 +141,7 @@ def test_b1_b2_e_sem_historico_montam_o_prompt_original():
         sem = BackendFalso(resposta="codigo")
         funcao(TAREFA, com, historico=())
         funcao(TAREFA, sem)
-        assert [m.conteudo for m in com.chamadas[-1]] == [
-            m.conteudo for m in sem.chamadas[-1]
-        ]
+        assert [m.conteudo for m in com.chamadas[-1]] == [m.conteudo for m in sem.chamadas[-1]]
 
 
 def test_e0_tem_o_mesmo_prompt_de_b2_e_nenhum_papel_de_sistema():

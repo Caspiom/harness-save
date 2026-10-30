@@ -41,9 +41,7 @@ class ResultadoVerificacao:
         if self.aprovado and self.motivo is not None:
             raise ValueError("resultado aprovado não pode ter motivo.")
         if not self.aprovado and self.motivo is None:
-            raise ValueError(
-                "resultado reprovado exige motivo; sem ele a falha não é analisável."
-            )
+            raise ValueError("resultado reprovado exige motivo; sem ele a falha não é analisável.")
 
 
 # Um verificador recebe (codigo, resultado_esperado, versao_alvo) e devolve o

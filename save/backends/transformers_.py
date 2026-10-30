@@ -102,12 +102,18 @@ class TransformersBackend:
     def gerar(self, mensagens: Sequence[Mensagem], max_tokens: int = 512) -> Resposta:
         if not mensagens:
             raise ValueError("A conversa não pode estar vazia.")
+        return self.gerar_bruto(self._montar_prompt_de(mensagens), max_tokens)
+
+    def _montar_prompt_de(self, mensagens: Sequence[Mensagem]) -> str:
+        self.carregar()
+        return self._montar_prompt(mensagens)
+
+    def gerar_bruto(self, prompt: str, max_tokens: int = 512) -> Resposta:
+        """Gera a partir de um prompt já montado, sem gabarito de conversa (formato FIM)."""
         self.carregar()
         assert self._tokenizer is not None and self._modelo is not None
 
-        entradas = self._tokenizer(self._montar_prompt(mensagens), return_tensors="pt").to(
-            self.device
-        )
+        entradas = self._tokenizer(prompt, return_tensors="pt").to(self.device)
         n_entrada = int(entradas["input_ids"].shape[-1])
 
         if self.semente is not None:

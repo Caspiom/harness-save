@@ -47,10 +47,7 @@ def compatibilidade_por_braco(registros: list[dict]) -> dict[str, float]:
     por_braco: dict[str, list[bool]] = {}
     for (_id_tarefa, braco), desfecho in _desfechos_finais(registros).items():
         por_braco.setdefault(braco, []).append(desfecho["ok"])
-    return {
-        braco: sum(oks) / len(oks)
-        for braco, oks in por_braco.items()
-    }
+    return {braco: sum(oks) / len(oks) for braco, oks in por_braco.items()}
 
 
 def custo_por_tarefa_concluida(registros: list[dict]) -> dict[str, float | None]:

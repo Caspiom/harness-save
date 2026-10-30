@@ -198,9 +198,7 @@ def test_qwen_local_le_chave_do_arquivo(tmp_path):
 
 
 def test_qwen_local_nome_devolve_o_modelo_configurado(tmp_path):
-    b = QwenLocalBackend(
-        modelo="outro-modelo", chave="x", arquivo_chave=tmp_path / "inexistente"
-    )
+    b = QwenLocalBackend(modelo="outro-modelo", chave="x", arquivo_chave=tmp_path / "inexistente")
     assert b.nome == "outro-modelo"
     b.descarregar()
 
@@ -218,9 +216,7 @@ def test_qwen_local_gerar_monta_requisicao_e_le_resposta(tmp_path, monkeypatch):
         def read(self):
             return json.dumps(
                 {
-                    "choices": [
-                        {"message": {"content": "oi"}, "finish_reason": "stop"}
-                    ],
+                    "choices": [{"message": {"content": "oi"}, "finish_reason": "stop"}],
                     "usage": {"prompt_tokens": 3, "completion_tokens": 1},
                 }
             ).encode("utf-8")
@@ -292,9 +288,7 @@ def test_qwen_local_corpo_nao_json_vira_runtime_error(tmp_path, monkeypatch):
         def __exit__(self, *exc):
             return False
 
-    monkeypatch.setattr(
-        "urllib.request.urlopen", lambda requisicao, timeout=None: _RespostaMock()
-    )
+    monkeypatch.setattr("urllib.request.urlopen", lambda requisicao, timeout=None: _RespostaMock())
     with pytest.raises(RuntimeError, match="SGLang"):
         b.gerar([usuario("oi")])
 
@@ -325,6 +319,7 @@ def test_api_backend_nao_envia_temperatura_nem_semente_por_padrao(monkeypatch):
 
     b._cliente = _Cliente()
     from save.backends.base import usuario
+
     b.gerar([usuario("oi")], max_tokens=8)
     assert capturado["extra_body"] is None
     assert "temperature" not in (capturado["extra_body"] or {})

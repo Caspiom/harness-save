@@ -82,8 +82,7 @@ class QwenLocalBackend:
         corpo: dict = {
             "model": self.modelo,
             "messages": [
-                {"role": PAPEL_PARA_CHAT[m.papel], "content": m.conteudo}
-                for m in mensagens
+                {"role": PAPEL_PARA_CHAT[m.papel], "content": m.conteudo} for m in mensagens
             ],
             "max_tokens": max_tokens,
         }
@@ -110,9 +109,7 @@ class QwenLocalBackend:
             # no meio do corpo (RemoteDisconnected/ConnectionReset) e timeout de
             # leitura; JSONDecodeError cobre corpo não-JSON (ex.: HTML de proxy).
             # Nunca deixa a exceção crua vazar — embrulha preservando a causa.
-            raise RuntimeError(
-                f"falha ao chamar o servidor SGLang em {self.url}: {erro}"
-            ) from erro
+            raise RuntimeError(f"falha ao chamar o servidor SGLang em {self.url}: {erro}") from erro
         ms = round((time.perf_counter() - inicio) * 1000)
 
         escolha = corpo_resposta["choices"][0]

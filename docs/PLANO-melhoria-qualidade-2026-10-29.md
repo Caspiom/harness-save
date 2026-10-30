@@ -123,4 +123,9 @@ manifestos); README com condições; texto no Cap. 6a (seção "Extensões explo
 
 ## 10. Registro de desvios
 
-(vazio na data do registro)
+- **30/10/2026 (antes de qualquer execução do plano):** esclarecimentos de implementação, sem alterar hipóteses, regras de
+  adoção nem o conjunto de avaliação. (1) A4 (FIM) roda **uma única tentativa**, pois é determinística e não admite histórico de
+  falhas; por isso A4 é comparada com A0 pela métrica final, o que é conservador contra A4, e também reportada pela 1ª tentativa.
+  (2) O dev tem 43 tarefas (confirmado); com o limite de 500 caracteres, 23 têm a documentação cortada, e com 1500, 6.
+  (3) A0 usa exatamente o prompt de E0/B2 (testado). (4) O contexto à direita usa os primeiros 1500 caracteres após o cursor.
+  (5) Código: `save/bracos/variantes.py`, `save/experimentos/melhoria.py`, `scripts/melhoria_fase1.py`, `tests/test_melhoria.py`.

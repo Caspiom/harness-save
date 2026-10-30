@@ -200,9 +200,7 @@ def test_executar_com_b1_b2_errando_grava_falhas(tmp_path):
         "b2": BackendFalso(resposta=f"```python\n{CODIGO_INCORRETO}\n```"),
         "e": BackendFalso(resposta=f"```python\n{CODIGO_INCORRETO}\n```"),
     }
-    caminho = executar(
-        tarefas, backends, diretorio=tmp_path, execucao="teste", teto_tentativas=1
-    )
+    caminho = executar(tarefas, backends, diretorio=tmp_path, execucao="teste", teto_tentativas=1)
     linhas = _linhas(caminho)
 
     assert len(linhas) == 30
@@ -344,9 +342,7 @@ def test_executar_roteia_tarefa_de_correspondencia_pro_verificador_certo(tmp_pat
         target="torch.linalg.eig(psd_s)",
     )
     backend_certo = BackendFalso(resposta="```python\ntorch.linalg.eig(psd_s)\n```")
-    caminho = executar(
-        [tarefa], {"e": backend_certo}, diretorio=tmp_path, execucao="teste-corresp"
-    )
+    caminho = executar([tarefa], {"e": backend_certo}, diretorio=tmp_path, execucao="teste-corresp")
     linhas = _linhas(caminho)
     assert len(linhas) == 1
     assert linhas[0]["ok"] is True
@@ -355,7 +351,10 @@ def test_executar_roteia_tarefa_de_correspondencia_pro_verificador_certo(tmp_pat
 
     backend_errado = BackendFalso(resposta="```python\ntorch.eig(psd_s)\n```")
     caminho2 = executar(
-        [tarefa], {"e": backend_errado}, diretorio=tmp_path, execucao="teste-corresp-2",
+        [tarefa],
+        {"e": backend_errado},
+        diretorio=tmp_path,
+        execucao="teste-corresp-2",
         teto_tentativas=1,
     )
     linha2 = _linhas(caminho2)[0]

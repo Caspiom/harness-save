@@ -13,7 +13,9 @@ from save.experimentos.melhoria import executar_variante
 from save.tarefas.libevolution import carregar_tarefas_libevolution
 
 modelo_id, adaptador, execucao = sys.argv[1], sys.argv[2], sys.argv[3]
-backend = TransformersBackend(modelo_id, semente=0, adaptador=adaptador)
+backend = TransformersBackend(
+    modelo_id, semente=0, adaptador=None if adaptador == "none" else adaptador
+)
 tarefas = carregar_tarefas_libevolution(
     versao="1_10_0", baixar=False, limite_observacao=500, excluir_api=_excluido
 )

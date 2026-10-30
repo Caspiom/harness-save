@@ -50,12 +50,16 @@ class QwenLocalBackend:
         chave: str | None = None,
         arquivo_chave: Path | str = ARQUIVO_CHAVE_PADRAO,
         tempo_limite: float = 300.0,
+        corpo_extra: dict | None = None,
     ) -> None:
         self.modelo = modelo
         self.url = url
         self.temperatura = temperatura
         self.semente = semente
         self.tempo_limite = tempo_limite
+        # Campos extras do corpo da requisição (por exemplo, ``chat_template_kwargs`` para
+        # desligar o raciocínio do Qwen3.8); ficam registrados no manifesto da execução.
+        self.corpo_extra = dict(corpo_extra or {})
         caminho_chave = Path(arquivo_chave)
         if chave is None and caminho_chave.is_file():
             chave = caminho_chave.read_text(encoding="utf-8").strip()
@@ -90,6 +94,7 @@ class QwenLocalBackend:
             corpo["temperature"] = self.temperatura
         if self.semente is not None:
             corpo["seed"] = self.semente
+        corpo.update(self.corpo_extra)
 
         requisicao = urllib.request.Request(
             self.url,

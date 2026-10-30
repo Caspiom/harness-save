@@ -129,3 +129,15 @@ manifestos); README com condições; texto no Cap. 6a (seção "Extensões explo
   (2) O dev tem 43 tarefas (confirmado); com o limite de 500 caracteres, 23 têm a documentação cortada, e com 1500, 6.
   (3) A0 usa exatamente o prompt de E0/B2 (testado). (4) O contexto à direita usa os primeiros 1500 caracteres após o cursor.
   (5) Código: `save/bracos/variantes.py`, `save/experimentos/melhoria.py`, `scripts/melhoria_fase1.py`, `tests/test_melhoria.py`.
+- **30/10/2026, resultado da Fase 1 (dev, 43 tarefas; telemetria em `resultados/melhoria_2026-10/`, execuções 01 a 05):**
+  A0 = 10, A1 = 13, A2 = 10, A3 = 13, A4 = 14 resolvidas. Pareadas contra A0: A1 +5/−2, A2 +1/−1, A3 +5/−2, A4 +7/−3
+  (líquido +3, 0, +3, +4). Pela regra registrada (mais resolvidas, limiar de 3 líquidas), **P\* = A4 (FIM)**. Observações:
+  A4 não se distingue de A1 e A3 por margem (A4 contra A3: +5/−4); 16 das 43 gerações de A4 chegaram ao limite de 128 tokens
+  porque o modelo continua escrevendo código depois da expressão, e o verificador aceita a resposta quando a expressão correta
+  aparece como candidato (mesma heurística de extração aplicada a todas as variantes); A2 (documentação maior) não ajudou sozinha.
+- **30/10/2026, esclarecimento da Fase 2 (antes de qualquer execução dela):** como P\* é um formato FIM bruto, T0 (adaptador
+  treinado no formato de chat sem documentação) avaliado em FIM é um ponto de comparação fraco. Para não favorecer T1, a regra de
+  adoção passa a comparar T1 contra o **maior** entre T0 e o modelo-base com P\* (A4, 14 no dev): T1 só é adotado se resolver pelo
+  menos 3 tarefas líquidas a mais que esse maior valor. O treino de T1 usa o formato FIM com a documentação de 500 caracteres,
+  a resposta terminada por `<|endoftext|>` e perda só sobre a resposta, com os mesmos hiperparâmetros (r=16, 3 épocas).
+

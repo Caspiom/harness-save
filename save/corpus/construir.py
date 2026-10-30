@@ -1,10 +1,10 @@
 """Construção do corpus piloto versionado (plano docs/PLANO-corpus-piloto-2026-10-30.md).
 
-Fontes: S1 (exemplos ``>>>`` dos docstrings de ``torch/`` numa marca de versão) e S2 (chamadas de API
-no código de ``torch/``). Cada candidato é uma chamada de API documentada naquela versão, mascarada:
-``left_context``, ``target``, ``right_context`` e a documentação (assinatura + descrição) do arquivo
-de API da versão. A decontaminação remove tudo que compartilhe trechos de 30 tokens com o dev
-(1.10.0) ou a avaliação (2.0.0).
+Fontes: S1 (exemplos ``>>>`` dos docstrings de ``torch/`` numa marca de versão) e S2
+(chamadas de API no código de ``torch/``). Cada candidato é uma chamada de API documentada
+naquela versão, mascarada: ``left_context``, ``target``, ``right_context`` e a documentação
+(assinatura + descrição) do arquivo de API da versão. A decontaminação remove tudo que
+compartilhe trechos de 30 tokens com o dev (1.10.0) ou a avaliação (2.0.0).
 """
 
 from __future__ import annotations

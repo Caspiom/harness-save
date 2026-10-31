@@ -1,0 +1,131 @@
+{
+ "metricas": {
+  "R0/dev": {
+   "recall@3": 0.233,
+   "recall@5": 0.233,
+   "mrr": 0.202,
+   "acertos@3": 10,
+   "n": 43
+  },
+  "R0/final": {
+   "recall@3": 0.258,
+   "recall@5": 0.355,
+   "mrr": 0.277,
+   "acertos@3": 8,
+   "n": 31
+  },
+  "R1a/dev": {
+   "recall@3": 0.116,
+   "recall@5": 0.163,
+   "mrr": 0.108,
+   "acertos@3": 5,
+   "n": 43
+  },
+  "R1a/final": {
+   "recall@3": 0.226,
+   "recall@5": 0.226,
+   "mrr": 0.159,
+   "acertos@3": 7,
+   "n": 31
+  },
+  "R1b/dev": {
+   "recall@3": 0.093,
+   "recall@5": 0.116,
+   "mrr": 0.092,
+   "acertos@3": 4,
+   "n": 43
+  },
+  "R1b/final": {
+   "recall@3": 0.194,
+   "recall@5": 0.226,
+   "mrr": 0.17,
+   "acertos@3": 6,
+   "n": 31
+  },
+  "R2/dev": {
+   "recall@3": 0.14,
+   "recall@5": 0.209,
+   "mrr": 0.132,
+   "acertos@3": 6,
+   "n": 43,
+   "perdas_por_epoca": [
+    2.5482,
+    1.7049,
+    1.2742
+   ]
+  },
+  "R2/final": {
+   "recall@3": 0.032,
+   "recall@5": 0.129,
+   "mrr": 0.101,
+   "acertos@3": 1,
+   "n": 31,
+   "perdas_por_epoca": [
+    2.5482,
+    1.7172,
+    1.2846
+   ]
+  },
+  "R2p/dev": {
+   "recall@3": 0.209,
+   "recall@5": 0.256,
+   "mrr": 0.163,
+   "acertos@3": 9,
+   "n": 43,
+   "perdas_por_epoca": [
+    2.8034,
+    2.1727,
+    1.8177
+   ]
+  },
+  "R2p/final": {
+   "recall@3": 0.29,
+   "recall@5": 0.355,
+   "mrr": 0.267,
+   "acertos@3": 9,
+   "n": 31,
+   "perdas_por_epoca": [
+    2.8557,
+    2.1882,
+    1.8198
+   ]
+  },
+  "R3/dev": {
+   "recall@3": 0.209,
+   "recall@5": 0.256,
+   "mrr": 0.187,
+   "acertos@3": 9,
+   "n": 43
+  },
+  "R3/final": {
+   "recall@3": 0.419,
+   "recall@5": 0.516,
+   "mrr": 0.332,
+   "acertos@3": 13,
+   "n": 31
+  }
+ },
+ "cobertura": {
+  "R2/dev": {
+   "pares": 4197,
+   "apis_do_conjunto_cobertas": 0,
+   "apis_do_conjunto": 32
+  },
+  "R2/final": {
+   "pares": 4240,
+   "apis_do_conjunto_cobertas": 0,
+   "apis_do_conjunto": 23
+  },
+  "R2p/dev": {
+   "pares": 1718,
+   "apis_do_conjunto_cobertas": 9,
+   "apis_do_conjunto": 32
+  },
+  "R2p/final": {
+   "pares": 1885,
+   "apis_do_conjunto_cobertas": 9,
+   "apis_do_conjunto": 23
+  }
+ },
+ "base_escolhida": "R1a"
+}

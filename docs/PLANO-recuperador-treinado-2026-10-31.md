@@ -73,5 +73,10 @@ Scripts de construção dos pares, treino e avaliação do recuperador e inferê
 texto no Cap. 6a e nas Conclusões e, como trabalho futuro, a descrição do *pipeline* modular (recuperador, gerador, seletor); revisão independente dos números antes do fechamento; registro no `decisionlog`.
 
 ## 9. Registro de desvios
+- **31/10/2026, resultado do estágio 1 (recuperação; `resultados/recuperador_2026-10/metricas.json` e `top3_*`; `scripts/recuperador_executar.py`):** base escolhida para R2 e R2p, por *recall*@3 no dev entre os densos sem treino: **bge-small** (R1a: 0,116; R1b: 0,093).
+  **Cobertura de positivos de treino:** R2: **0 das 32 APIs do dev e 0 das 23 da avaliação**; R2p: **9 das 32 e 9 das 23**. Pares: R2 4.197 (dev) e 4.240 (avaliação); R2p 1.718 e 1.885. Perda de treino na última época: 1,27 a 1,28 (R2) e 1,82 (R2p).
+  ***Recall*@3 (dev; 31 tarefas):** R0 BM25 **0,233; 0,258**; R1a 0,116; 0,226; R1b 0,093; 0,194; R2 0,140; **0,032**; R2p 0,209; **0,290**; R3 (RRF de R0 e R2) 0,209; **0,419**. ***Recall*@5 (31):** 0,355; 0,226; 0,226; 0,129; 0,355; 0,516. **MRR (31):** 0,277; 0,159; 0,170; 0,101; 0,267; 0,332.
+  **Leitura pela regra registrada ("melhor": *recall*@3 ≥ 0,15 acima de R0 e ≥ 0,45 absoluto, nas 31):** **nenhum recuperador é "melhor"**: R3 chega a 0,419 (+0,161 sobre R0), abaixo do 0,45 absoluto; R2p (0,290) fica 0,03 acima de R0.
+  **Observações:** (1) os densos sem treino e o R2 ficam abaixo do BM25 (R2 quase nada nas 31 tarefas: 1 acerto), o que indica que o ajuste com ≈ 4 mil pares não generaliza a APIs não vistas; (2) o ganho de R3 nas 31 tarefas **não se reproduz no dev** (0,209 contra 0,233 do BM25); (3) R2p tem os mesmos 9 APIs de avaliação cobertos como positivos de treino, de modo que seu *recall* nas 31 tarefas vem, em boa parte, da cobertura.
+  A inferência a jusante (24 execuções) segue como pré-registrada.
 
-(vazio na data do registro)

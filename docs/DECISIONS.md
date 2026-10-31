@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 31/10/2026 18:18 — Plano pré-registrado: recuperador de documentação treinado (BM25, bge zero-shot, bge ajustado com e sem corpus fixado, fusão RRF) e inferência a jusante com 4 adaptadores; regras de leitura fixadas antes
+**Por quê:** A recuperação (recall 0,23) é o elo mais fraco; primeira peça do pipeline modular proposto pelo usuário
+**Refs:** ece2097 docs/PLANO-recuperador-treinado-2026-10-31.md
+
+## 31/10/2026 14:45 — Partes B e G: 7B base+LoRA 22/31 (relevante, sem reprodução no dev), 14B+LoRA 22/31 (14B sem adaptador já 21); ambos empatam com o 27B sem treino (22) e ficam a 3 de B2; treino com recuperação 12/31 não recupera
+**Por quê:** Regras pré-registradas aplicadas; fine-tuning ajuda mais os pequenos; porte do modelo domina
+**Refs:** resultados/melhoria_2026-10/, docs/PLANO-recuperacao-treinada-14b-base-2026-10-31.md
+
 ## 31/10/2026 08:14 — Parte R: 1,5B treinado com documentos recuperados (consulta b, recall 0,23) = 12/31 e 13/43; não recupera o desempenho da documentação exata (19/31); limite é o recall, não o formato
 **Por quê:** Regra pré-registrada (3 líquidas sobre X refeito, ou U-2): não atendida; 7B condicional não treinado
 **Refs:** resultados/melhoria_2026-10/, docs/PLANO-recuperacao-treinada-14b-base-2026-10-31.md

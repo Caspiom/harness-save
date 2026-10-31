@@ -1,0 +1,31 @@
+{
+ "a": {
+  "esq": 800,
+  "dir": 0,
+  "k": 3,
+  "recall": 0.186,
+  "acertos": 8
+ },
+ "b": {
+  "esq": 800,
+  "dir": 400,
+  "k": 3,
+  "recall": 0.233,
+  "acertos": 10
+ },
+ "c": {
+  "esq": 400,
+  "dir": 400,
+  "k": 3,
+  "recall": 0.163,
+  "acertos": 7
+ },
+ "d": {
+  "esq": 800,
+  "dir": 400,
+  "k": 5,
+  "recall": 0.233,
+  "acertos": 10
+ },
+ "escolhida": "b"
+}

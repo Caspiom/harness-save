@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 31/10/2026 07:29 — Plano pré-registrado: treino com documentos recuperados (consulta escolhida por recall no dev), modelo-base vs Instruct para FIM (1,5B e 7B) e ajuste fino do 14B; regras fixadas antes
+**Por quê:** Responder se treinar com recuperação recupera o desempenho, se o FIM nativo do base ajuda e onde fica o 14B entre o 7B ajustado e o 27B
+**Refs:** ec24e79 docs/PLANO-recuperacao-treinada-14b-base-2026-10-31.md
+
+## 31/10/2026 06:24 — Parte C (documentação recuperada por BM25): recall@3 = 0,258; todos os adaptadores finais pioram (soma 105 -> 63); o desempenho depende da documentação exata (melhor caso)
+**Por quê:** Plano pré-registrado, executada por pedido do usuário; limitação mais relevante para uso real
+**Refs:** resultados/fixacao_2026-10/recuperacao_final_*.json
+
 ## 31/10/2026 05:26 — Parte B (filtro por assinatura, K=8): nas 31 tarefas 7B 19→21 e 3B 17→20 (relevante pela regra), demais +0 a +1; dev não reproduz (115→113); ablação: ganho vem da escolha por confiança, não da assinatura; Parte C executada por pedido do usuário, não pelo gatilho
 **Por quê:** Regra pré-registrada aplicada; ressalvas de reprodução e custo 9x declaradas
 **Refs:** resultados/fixacao_2026-10/

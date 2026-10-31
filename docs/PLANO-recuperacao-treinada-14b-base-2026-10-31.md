@@ -70,4 +70,6 @@ Scripts de escolha de recuperação, treino com recuperação e execução; tele
 
 ## 9. Registro de desvios
 
-(vazio na data do registro)
+- **31/10/2026, escolha da consulta de recuperação no dev (antes de qualquer treino com ela; `resultados/recuperacao_treinada_2026-10/escolha_recuperacao_dev.json`, `scripts/escolher_recuperacao.py`):**
+  recall da API-alvo nas 43 tarefas do dev: (a) esquerda 800, k = 3: **0,186** (8/43); (b) esquerda 800 + direita 400, k = 3: **0,233** (10/43); (c) esquerda 400 + direita 400, k = 3: 0,163 (7/43); (d) esquerda 800 + direita 400, k = 5: 0,233 (10/43).
+  **Escolhida: (b)** (empate com (d), vence a mais simples). O recall continua baixo (0,23), o que limita o ganho possível da Parte R, como já declarado.

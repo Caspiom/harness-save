@@ -66,6 +66,20 @@ def _tokenizar(tok, exemplo: dict, max_chars: int) -> dict:
 FIM_FIM_DE_TEXTO = "<|endoftext|>"
 
 
+def _tokenizar_fim_rec(tok, tarefa, documentos: list[str], max_chars: int) -> dict:
+    """Exemplo FIM com documentos recuperados no lugar do exato (plano de recuperação treinada)."""
+    from dataclasses import replace
+
+    from save.bracos.variantes import prompt_fim_com_documentos
+
+    t = replace(tarefa, left_context=tarefa.left_context[-max_chars:])
+    ids_prompt = tok(prompt_fim_com_documentos(t, documentos), add_special_tokens=False)[
+        "input_ids"
+    ]
+    ids_resp = tok(tarefa.target + FIM_FIM_DE_TEXTO, add_special_tokens=False)["input_ids"]
+    return {"input_ids": ids_prompt + ids_resp, "labels": [-100] * len(ids_prompt) + ids_resp}
+
+
 def _subconjunto_estratificado(tarefas: list, fracao: float, semente: int = 0) -> list:
     """Fração dos exemplos, estratificada por versão e reprodutível (curva de aprendizado)."""
     por_versao: dict[str, list] = {}
@@ -151,7 +165,7 @@ def main(
     exemplos = carregar_exemplos_treino()
     if reter:
         exemplos = [e for e in exemplos if e["versao"] != reter]
-    if formato == "fim":
+    if formato in ("fim", "fimrec"):
         tarefas = carregar_tarefas_treino(reter=reter or None)
         if fracao:
             tarefas = _subconjunto_estratificado(tarefas, float(fracao))
@@ -163,7 +177,18 @@ def main(
             {"versao": t.versao_alvo, "left_context": t.left_context, "target": t.target}
             for t in tarefas
         ]
-        dados = [_tokenizar_fim(tok, t, hp["max_chars_contexto"]) for t in tarefas]
+        if formato == "fimrec":
+            from pathlib import Path
+
+            from save.roteamento.recuperacao import documentos_recuperados
+
+            docs_rec = documentos_recuperados(tarefas, Path("dados/tarefas"))
+            dados = [
+                _tokenizar_fim_rec(tok, t, d, hp["max_chars_contexto"])
+                for t, d in zip(tarefas, docs_rec, strict=True)
+            ]
+        else:
+            dados = [_tokenizar_fim(tok, t, hp["max_chars_contexto"]) for t in tarefas]
     else:
         dados = [_tokenizar(tok, e, hp["max_chars_contexto"]) for e in exemplos]
     hash_dados = hashlib.sha256(

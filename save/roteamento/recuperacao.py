@@ -51,3 +51,39 @@ class BM25:
 
 def consulta_da_tarefa(left_context: str, n: int = 800) -> str:
     return left_context[-n:]
+
+
+# Configurações de consulta do plano docs/PLANO-recuperacao-treinada-14b-base-2026-10-31.md.
+CONFIGURACOES = {
+    "a": {"esq": 800, "dir": 0, "k": 3},
+    "b": {"esq": 800, "dir": 400, "k": 3},
+    "c": {"esq": 400, "dir": 400, "k": 3},
+    "d": {"esq": 800, "dir": 400, "k": 5},
+}
+
+
+def consulta_da_configuracao(left_context: str, right_context: str, cfg: dict) -> str:
+    esq = left_context[-cfg["esq"] :] if cfg["esq"] else ""
+    return f"{esq} {right_context[: cfg['dir']]}".strip()
+
+
+CONFIGURACAO_ESCOLHIDA = (
+    "b"  # escolhida por recall@3 no dev (resultados/recuperacao_treinada_2026-10)
+)
+
+
+def documentos_recuperados(tarefas: list, cache, cfg_nome: str = CONFIGURACAO_ESCOLHIDA) -> list:
+    """Documentos recuperados (350 caracteres) por tarefa, na documentação da sua versão."""
+    from save.corpus.construir import carregar_docs
+
+    cfg = CONFIGURACOES[cfg_nome]
+    indices: dict[str, tuple[BM25, dict[str, str]]] = {}
+    saida = []
+    for t in tarefas:
+        if t.versao_alvo not in indices:
+            docs = carregar_docs(cache, t.versao_alvo)
+            indices[t.versao_alvo] = (BM25({a: f"{a} {x}" for a, x in docs.items()}), docs)
+        indice, docs = indices[t.versao_alvo]
+        consulta = consulta_da_configuracao(t.left_context, t.right_context, cfg)
+        saida.append([docs[a][:350] for a in indice.melhores(consulta, cfg["k"])])
+    return saida

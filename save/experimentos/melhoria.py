@@ -75,3 +75,47 @@ def executar_variante(
                     break
                 historico.append((codigo, resultado.motivo or ""))
     return telemetria.caminho
+
+
+def executar_fim_recuperado(
+    tarefas: Sequence[Tarefa],
+    documentos: Sequence[list[str]],
+    backend: TransformersBackend,
+    *,
+    diretorio: Path | str,
+    execucao: str,
+    max_tokens: int = 128,
+) -> Path:
+    """FIM com documentos recuperados (tentativa única), mesma telemetria e verificador."""
+    from save.bracos.variantes import prompt_fim_com_documentos
+
+    with Telemetria(EXPERIMENTO, diretorio=diretorio, execucao=execucao) as telemetria:
+        for tarefa, docs in zip(tarefas, documentos, strict=True):
+            resposta = backend.gerar_bruto(
+                prompt_fim_com_documentos(tarefa, docs), max_tokens=max_tokens
+            )
+            codigo = extrair_codigo(resposta.texto)
+            resultado = verificar_correspondencia(codigo, tarefa.target)
+            telemetria.registrar(
+                Registro(
+                    experimento=EXPERIMENTO,
+                    id_tarefa=tarefa.id_tarefa,
+                    braco="e0",
+                    modelo=backend.nome,
+                    adaptador=getattr(backend, "adaptador_id", None),
+                    biblioteca=tarefa.biblioteca,
+                    versao_alvo=tarefa.versao_alvo,
+                    tentativa=1,
+                    tokens_entrada=resposta.tokens_entrada,
+                    tokens_saida=resposta.tokens_saida,
+                    ms=resposta.ms,
+                    ok=resultado.aprovado,
+                    temperatura=getattr(backend, "temperatura", 0.0),
+                    truncada=resposta.truncada,
+                    motivo_falha=None if resultado.aprovado else resultado.motivo,
+                    semente=getattr(backend, "semente", None),
+                    f1_api=pontuar_f1_api(codigo, tarefa.target),
+                    texto_gerado=resposta.texto,
+                )
+            )
+    return telemetria.caminho

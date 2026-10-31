@@ -1,0 +1,88 @@
+# Plano pré-registrado: fixação na versão-alvo, filtro por assinatura e (condicional) recuperação de documentação (30/10/2026)
+
+**Status:** registrado ANTES de qualquer execução deste plano; o hash do commit é a prova de que as regras precedem os resultados.
+Desvios entram na seção "Registro de desvios", em commits novos.
+
+## 1. Pergunta e posição
+
+Os adaptadores avaliados até aqui foram treinados em versões **anteriores** à avaliada (1.x contra 2.0.0), e o corpus piloto excluiu a 2.0.0 por precaução; por isso ele cobriu **0 das 25 APIs** da avaliação.
+Mas a premissa do SAVE é que o especialista seja treinado **na documentação e no código da versão que a equipe usa**. Este plano testa essa premissa de forma justa (Parte A), testa um verificador sem gabarito
+baseado na assinatura da API (Parte B) e, se nenhuma das duas trouxer melhora relevante, testa a documentação **recuperada** no lugar da documentação exata (Parte C, condicional).
+
+Extensão exploratória posterior à decisão (a decisão "E perde para B2" não é reaberta). Mesmo protocolo dos planos anteriores: verificador de correspondência estrutural, execução determinística, dev na 1.10.0 (43 tarefas),
+avaliação final nas 31 tarefas (2.0.0), formato FIM com documentação de 500 caracteres.
+
+## 2. Parte A: fixação na versão-alvo
+
+**Ideia:** corpus de treino derivado **da própria versão-alvo** (código de `torch/` na marca de versão e a documentação da versão), com decontaminação contra as tarefas.
+- **Espelho no dev:** corpus fixado na **1.10.0** (marca `v1.10.0` e documentação 1.10.0), avaliado nas tarefas do dev (1.10.0).
+- **Final:** corpus fixado na **2.0.0** (marca `v2.0.0` e documentação 2.0.0), avaliado nas 31 tarefas.
+- **Fontes e decontaminação:** as mesmas de `PLANO-corpus-piloto-2026-10-30.md` (S1: exemplos `>>>` dos docstrings; S2: chamadas de API documentadas no código de `torch/`, sem diretórios de testes; remoção de todo candidato
+  que compartilhe um trecho exato de 30 *tokens* com o dev ou com a avaliação, ou alvo igual com 15 *tokens* de contexto em comum). Para esta parte, a documentação da versão-alvo **pode** ser usada no treino (é a premissa da fixação e é o mesmo
+  material que o B2 recebe em contexto), e **não** se usam os textos das tarefas.
+- **Tamanho:** até 1.000 exemplos por fonte (≈ 2.000), no máximo 5 por API, sem duplicatas, semente fixa; se houver menos candidatos, usam-se todos e reporta-se.
+- **Cobertura (medida e reportada antes de treinar):** quantas das APIs distintas do dev (38) e da avaliação (25) o corpus fixado cobre; contagens por fonte e remoções, com amostra manual de 30 exemplos.
+
+**Mistura e treino:** corpus fixado + exemplos reais repetidos 3 vezes (215 para o dev, 258 para a avaliação, como em T1 e C2), 1 época, LoRA r=16 (receita dos planos anteriores). Modelo principal: **Qwen2.5-Coder-1,5B-Instruct** (rápido).
+
+**Controle de mesmo tamanho (separa fixação de "mais dados"):** o mesmo treino com um subconjunto aleatório (semente fixa) do **corpus não fixado** do plano anterior (8 versões, 3.982 exemplos), com o **mesmo número de exemplos** do corpus fixado.
+
+**Execuções pré-registradas, todas candidatas (sem seleção):** 1,5B fixado (dev e 31 tarefas) e 1,5B controle (dev e 31 tarefas): 4 treinos e 4 avaliações.
+**Condicional:** se o 1,5B fixado nas 31 tarefas superar o adaptador de mesma família sem corpus (19) por **3 ou mais tarefas líquidas** com mais ganhas que perdidas, treina-se também o **7B fixado** (corpus da 2.0.0 + 258 reais x3, 1 época)
+e avalia-se **uma vez** nas 31 tarefas (sem execução de dev para o 7B).
+
+**Referências já medidas:** 1,5B ajustado só com os reais: dev 19, 31 tarefas 19; 7B: T1 dev 23, C2 31 tarefas 19; 27B sem treino 22; B2 25.
+
+## 3. Parte B: filtro por assinatura (sem treino, sem gabarito)
+
+**Ideia:** a maioria dos erros é de argumento ou de caminho. A assinatura da API-alvo (do arquivo de documentação) permite descartar candidatos inválidos **sem o gabarito**.
+- **Candidatos:** a resposta gulosa já arquivada (tentativa única) mais **K = 8 respostas amostradas** (temperatura 0,7, `top_p` 0,95, semente fixa) por tarefa e adaptador.
+- **Validade (fixada agora):** uma resposta é válida se, ao analisar a primeira chamada da resposta normalizada: (i) o nome final do chamador coincide com o nome final da API da documentação; (ii) todos os nomes de argumentos nomeados constam da assinatura (ou a assinatura aceita `**kwargs`);
+  (iii) o número de argumentos posicionais não excede o de parâmetros posicionais da assinatura (ou a assinatura aceita `*args`). Se a assinatura estiver truncada (parênteses não balanceados) ou a resposta não for uma chamada analisável, a validade não é aplicada (a resposta é aceita).
+- **Escolha:** entre as válidas, a de maior autopontuação (média do log-probabilidade por *token* da resposta normalizada, como no plano do roteador); se nenhuma for válida, a resposta gulosa.
+- **Alvo de aplicação (candidatos pré-registrados):** os oito adaptadores já existentes (0,5B, 1,5B, 3B e 7B, de dev e finais) e, se existirem, os adaptadores fixados da Parte A. O verificador de correspondência só é usado depois, para medir.
+- **Medidas:** tarefas resolvidas pela resposta escolhida contra a gulosa do mesmo adaptador (ganhas, perdidas, teste dos sinais); **teto** "alguma das K+1 respostas está correta"; fração de respostas gulosas inválidas pela assinatura, por adaptador.
+
+## 4. Parte C (condicional): documentação recuperada
+
+**Gatilho:** executa-se só se, nas 31 tarefas, **nem a Parte A nem a Parte B** produzirem melhora relevante (definida abaixo).
+- **Recuperação:** BM25 sobre a documentação da versão-alvo (nome da API, assinatura e descrição), com consulta formada pelos últimos 800 caracteres do contexto à esquerda; os 3 melhores documentos entram no *prompt* (até 350 caracteres cada) no lugar do documento exato.
+- **Medidas:** recall@3 da API-alvo (diagnóstico); tarefas resolvidas com os adaptadores finais já existentes, **inferência apenas** (não se retreina); contra as referências com documento exato (C2 etc.).
+- Não se ajusta nada olhando as 31; se a recuperação degradar o desempenho em 3 ou mais tarefas, registra-se como desvio a possibilidade de treinar com documentos recuperados, sem executá-la neste plano.
+
+## 5. Definições de leitura (fixadas antes)
+
+- **Melhora relevante (Parte A):** em um modelo, o adaptador fixado resolve nas 31 tarefas **3 ou mais líquidas** a mais que a referência de mesmo modelo e treino sem corpus, **e** ganha mais do que perde no pareamento;
+  ou chega a **22 ou mais**. Pergunta adicional: fixado contra o **controle de mesmo tamanho** (mesma regra).
+- **Melhora relevante (Parte B):** em um adaptador, **2 ou mais líquidas** sobre a resposta gulosa dele nas 31 tarefas, com mais ganhas que perdidas. Reportam-se todos os adaptadores; nenhum é escolhido.
+- Teste dos sinais bicaudal, sem correção e com correção para o número de comparações de cada parte. Qualquer resultado, inclusive nulo, é reportado. Não se executam variantes adicionais depois de ver as 31 tarefas.
+- **Observação sobre multiplicidade:** as 31 tarefas já foram usadas em vários planos; as comparações cumulativas aumentam a chance de um acaso favorável. A leitura do texto será conservadora, com contagens absolutas.
+
+## 6. Orçamento e ordem
+
+| Passo | GPU estimada |
+|---|---|
+| Corpus fixado 1.10.0 e 2.0.0 (download das duas marcas, construção, decontaminação, cobertura) | nenhuma (CPU) |
+| Parte A, 1,5B: 4 treinos (dev e final, fixado e controle) de ≈ 30 a 35 min cada e 4 avaliações | ≈ 2,3 h |
+| Parte A condicional, 7B fixado final (treino ≈ 2,4 h) | ≈ 2,6 h |
+| Parte B: geração de 8 respostas amostradas e pontuação para até 10 adaptadores (dev e 31 tarefas) | ≈ 40 a 60 min |
+| Parte C (condicional): índice BM25 e inferência com os adaptadores finais | ≈ 20 min |
+
+Um trabalho de GPU por vez, via `modellease`; checar `nvidia-smi` e `free` antes de cada lançamento (servidor do 27B derrubado); treino com *checkpoint*; sem repetição automática após falha de recurso. A Parte B roda depois dos treinos da Parte A (e usa os adaptadores fixados, se existirem).
+
+## 7. Ameaças à validade (declaradas)
+
+- **Contaminação residual:** o código de `torch/` na marca 2.0.0 contém as funções que as tarefas chamam; a decontaminação cobre trechos idênticos, não a mera presença da API (que é o conhecimento que a fixação quer transmitir). A auditoria manual é amostral.
+- **Dev espelho não é a avaliação:** o corpus da 1.10.0 e o da 2.0.0 têm composições diferentes; o dev pode subestimar ou superestimar o ganho nas 31.
+- **Uma semente e uma execução por configuração;** 31 e 43 tarefas; diferenças de uma a três tarefas estão no ruído.
+- **O corpus é código de biblioteca,** diferente de scripts e testes de usuário das tarefas; o efeito pode ser pequeno mesmo com cobertura.
+- **Parte B:** a validade pela assinatura é uma checagem fraca (aceita argumentos válidos e errados); assinaturas truncadas ficam sem filtro; a amostragem aumenta o custo de inferência em K+1 vezes.
+- **Parte C:** o BM25 com consulta curta pode ter recall baixo; a comparação com o documento exato mede o custo de abrir mão do melhor caso.
+
+## 8. Entregas
+
+Scripts de construção do corpus fixado, de treino e avaliação, do filtro e da recuperação; telemetria em `resultados/fixacao_2026-10/` e `resultados/melhoria_2026-10/`; texto no Cap. 6a e nas Conclusões; registro no `decisionlog`.
+
+## 9. Registro de desvios
+
+(vazio na data do registro)

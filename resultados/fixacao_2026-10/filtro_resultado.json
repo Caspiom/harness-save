@@ -1,0 +1,158 @@
+{
+ "dev/7b": {
+  "tarefas": 43,
+  "gulosa": 23,
+  "filtro": 20,
+  "teto_K_mais_1": 26,
+  "ganhas_perdidas_p": [
+   1,
+   4,
+   0.375
+  ],
+  "gulosas_invalidas": 6,
+  "filtro_aplicavel": 41
+ },
+ "dev/ctl-1_5b": {
+  "tarefas": 43,
+  "gulosa": 20,
+  "filtro": 20,
+  "teto_K_mais_1": 23,
+  "ganhas_perdidas_p": [
+   1,
+   1,
+   1.0
+  ],
+  "gulosas_invalidas": 5,
+  "filtro_aplicavel": 43
+ },
+ "dev/fix-1_5b": {
+  "tarefas": 43,
+  "gulosa": 18,
+  "filtro": 20,
+  "teto_K_mais_1": 22,
+  "ganhas_perdidas_p": [
+   3,
+   1,
+   0.625
+  ],
+  "gulosas_invalidas": 6,
+  "filtro_aplicavel": 43
+ },
+ "dev/peq-0_5b": {
+  "tarefas": 43,
+  "gulosa": 13,
+  "filtro": 13,
+  "teto_K_mais_1": 14,
+  "ganhas_perdidas_p": [
+   0,
+   0,
+   1.0
+  ],
+  "gulosas_invalidas": 7,
+  "filtro_aplicavel": 40
+ },
+ "dev/peq-1_5b": {
+  "tarefas": 43,
+  "gulosa": 19,
+  "filtro": 19,
+  "teto_K_mais_1": 21,
+  "ganhas_perdidas_p": [
+   0,
+   0,
+   1.0
+  ],
+  "gulosas_invalidas": 5,
+  "filtro_aplicavel": 40
+ },
+ "dev/peq-3b": {
+  "tarefas": 43,
+  "gulosa": 22,
+  "filtro": 21,
+  "teto_K_mais_1": 27,
+  "ganhas_perdidas_p": [
+   0,
+   1,
+   1.0
+  ],
+  "gulosas_invalidas": 5,
+  "filtro_aplicavel": 39
+ },
+ "final/7b": {
+  "tarefas": 31,
+  "gulosa": 19,
+  "filtro": 21,
+  "teto_K_mais_1": 23,
+  "ganhas_perdidas_p": [
+   2,
+   0,
+   0.5
+  ],
+  "gulosas_invalidas": 3,
+  "filtro_aplicavel": 31
+ },
+ "final/ctl-1_5b": {
+  "tarefas": 31,
+  "gulosa": 19,
+  "filtro": 20,
+  "teto_K_mais_1": 20,
+  "ganhas_perdidas_p": [
+   1,
+   0,
+   1.0
+  ],
+  "gulosas_invalidas": 1,
+  "filtro_aplicavel": 30
+ },
+ "final/fix-1_5b": {
+  "tarefas": 31,
+  "gulosa": 17,
+  "filtro": 18,
+  "teto_K_mais_1": 20,
+  "ganhas_perdidas_p": [
+   1,
+   0,
+   1.0
+  ],
+  "gulosas_invalidas": 1,
+  "filtro_aplicavel": 30
+ },
+ "final/peq-0_5b": {
+  "tarefas": 31,
+  "gulosa": 14,
+  "filtro": 15,
+  "teto_K_mais_1": 15,
+  "ganhas_perdidas_p": [
+   1,
+   0,
+   1.0
+  ],
+  "gulosas_invalidas": 1,
+  "filtro_aplicavel": 31
+ },
+ "final/peq-1_5b": {
+  "tarefas": 31,
+  "gulosa": 19,
+  "filtro": 20,
+  "teto_K_mais_1": 22,
+  "ganhas_perdidas_p": [
+   2,
+   1,
+   1.0
+  ],
+  "gulosas_invalidas": 3,
+  "filtro_aplicavel": 30
+ },
+ "final/peq-3b": {
+  "tarefas": 31,
+  "gulosa": 17,
+  "filtro": 20,
+  "teto_K_mais_1": 23,
+  "ganhas_perdidas_p": [
+   3,
+   0,
+   0.25
+  ],
+  "gulosas_invalidas": 1,
+  "filtro_aplicavel": 31
+ }
+}

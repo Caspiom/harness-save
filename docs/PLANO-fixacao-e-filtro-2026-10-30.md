@@ -85,4 +85,8 @@ Scripts de construção do corpus fixado, de treino e avaliação, do filtro e d
 
 ## 9. Registro de desvios
 
-(vazio na data do registro)
+- **30/10/2026, corpora fixados construídos (antes de qualquer treino com eles; `resultados/fixacao_2026-10/`, `scripts/construir_corpus_fixado.py`):**
+  **1.10.0:** 1.503 exemplos (S1 503, S2 1.000), 528 APIs distintas, 22 candidatos removidos (2 por trecho de 30 *tokens*, 20 por alvo igual com contexto), **cobre 10 das 38 APIs do dev**.
+  **2.0.0:** 1.627 exemplos (S1 627, S2 1.000), 585 APIs distintas, 46 candidatos removidos (16 por trecho de 30 *tokens*, 30 por alvo igual com contexto), **cobre 9 das 25 APIs da avaliação** (o corpus não fixado cobria 0).
+  Controles de mesmo tamanho: subconjuntos aleatórios (semente fixa) do corpus não fixado, com 1.503 e 1.627 exemplos. S1 tem menos de 1.000 candidatos aproveitáveis por versão (503 e 627), por isso o corpus fixado é 1.503 e 1.627, e não ≈ 2.000.
+  A auditoria manual de 30 exemplos de cada corpus fixado fica registrada abaixo em desvio posterior caso revele problema; aqui consta a verificação automática da decontaminação.

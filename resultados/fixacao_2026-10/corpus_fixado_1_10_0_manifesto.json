@@ -1,0 +1,24 @@
+{
+ "versao": "1.10.0",
+ "fontes": {
+  "S1": {
+   "candidatos": 1137,
+   "apos_decontaminacao": 1137,
+   "escolhidos": 503
+  },
+  "S2": {
+   "candidatos": 6256,
+   "apos_decontaminacao": 6234,
+   "escolhidos": 1000
+  }
+ },
+ "removidos": {
+  "S2/trecho_30": 2,
+  "S2/alvo_igual_com_contexto_15": 20
+ },
+ "total": 1503,
+ "apis_distintas": 528,
+ "apis_da_avaliacao_da_versao": 38,
+ "apis_cobertas": 10,
+ "controle_exemplos": 1503
+}

@@ -175,7 +175,7 @@ def candidatos_da_versao(versao: str, cache: Path, tarball: Path) -> tuple[list[
     return s1, s2
 
 
-def amostrar(candidatos: list[dict], semente: str) -> list[dict]:
+def amostrar(candidatos: list[dict], semente: str, limite: int = POR_VERSAO_FONTE) -> list[dict]:
     """Sem duplicatas, no máximo MAX_POR_API por API e POR_VERSAO_FONTE por versão e fonte."""
     rng = random.Random(semente)
     rng.shuffle(candidatos)
@@ -189,7 +189,7 @@ def amostrar(candidatos: list[dict], semente: str) -> list[dict]:
         vistos.add(chave)
         por_api[c["api"]] += 1
         saida.append(c)
-        if len(saida) >= POR_VERSAO_FONTE:
+        if len(saida) >= limite:
             break
     return saida
 
@@ -302,3 +302,44 @@ def tarefas_do_corpus(caminho: str | Path) -> list:
             )
         )
     return tarefas
+
+
+def construir_fixado(
+    cache: Path, brutos: Path, versao: str, saida: Path, limite: int = 1000
+) -> dict:
+    """Corpus fixado numa única versão (plano docs/PLANO-fixacao-e-filtro-2026-10-30.md).
+
+    Até ``limite`` exemplos por fonte (S1 e S2), no máximo MAX_POR_API por API, decontaminado
+    contra o dev (1.10.0) e a avaliação (2.0.0). A documentação usada é a da própria versão.
+    """
+    g30, g15, alvos = conjunto_de_contaminacao(cache)
+    s1, s2 = candidatos_da_versao(versao, cache, brutos / f"pytorch-v{versao}.tar.gz")
+    finais: list[dict] = []
+    manifesto: dict = {"versao": versao, "fontes": {}, "removidos": defaultdict(int)}
+    for fonte, cands in (("S1", s1), ("S2", s2)):
+        limpos = []
+        for c in cands:
+            motivo = contaminado(c, g30, g15, alvos)
+            if motivo:
+                manifesto["removidos"][f"{fonte}/{motivo}"] += 1
+            else:
+                limpos.append(c)
+        escolhidos = amostrar(limpos, f"fix-{fonte}-{versao}", limite)
+        manifesto["fontes"][fonte] = {
+            "candidatos": len(cands),
+            "apos_decontaminacao": len(limpos),
+            "escolhidos": len(escolhidos),
+        }
+        finais.extend(escolhidos)
+    saida.mkdir(parents=True, exist_ok=True)
+    nome = f"corpus_fixado_{versao.replace('.', '_')}"
+    (saida / f"{nome}.jsonl").write_text(
+        "\n".join(json.dumps(c, ensure_ascii=False) for c in finais) + "\n"
+    )
+    manifesto["total"] = len(finais)
+    manifesto["apis_distintas"] = len({c["api"] for c in finais})
+    manifesto["removidos"] = dict(manifesto["removidos"])
+    (saida / f"{nome}_manifesto.json").write_text(
+        json.dumps(manifesto, ensure_ascii=False, indent=1)
+    )
+    return manifesto

@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 21:32 — Plano pré-registrado: fixação real na versão-alvo (corpus da 2.0.0, espelho 1.10.0, controle de mesmo tamanho, 1,5B e 7B condicional), filtro por assinatura (K=8 amostras) e recuperação de documentação condicional
+**Por quê:** Os adaptadores anteriores nunca viram a versão avaliada (0 das 25 APIs cobertas); testar a premissa do SAVE de forma justa; regras fixadas antes
+**Refs:** 6b5eba5 docs/PLANO-fixacao-e-filtro-2026-10-30.md
+
 ## 30/10/2026 21:09 — Roteador sem gabarito entre 0,5B/1,5B/3B/7B ajustados: R4 (reordenação cruzada) = 22/31 (iguala o oráculo; 3 ganhas e 0 perdidas contra o 7B, p=0,25), R1 20, R2 20, R3 17; no dev nenhum supera o melhor isolado
 **Por quê:** Critério pré-registrado atendido só por R4 nas 31, sem reprodução no dev e sem significância; indício, não conclusão
 **Refs:** resultados/roteador_2026-10/

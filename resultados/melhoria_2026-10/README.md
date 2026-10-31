@@ -33,3 +33,31 @@ Os roteadores (`docs/PLANO-roteador-2026-10-30.md`) usam as saídas arquivadas a
 | 25 | Modelos pequenos: Qwen2.5-Coder 3B, com adaptador LoRA (FIM + documentação), dev (43) | 22/43 |
 | 26 | Modelos pequenos: Qwen2.5-Coder 3B, base (sem adaptador), 31 tarefas | 15/31 |
 | 27 | Modelos pequenos: Qwen2.5-Coder 3B, com adaptador LoRA (FIM + documentação), 31 tarefas | 17/31 |
+
+## Execuções de 31/10/2026 (`2026-10-31_melhoria_prompt_NN.jsonl`)
+
+Planos: `docs/PLANO-recuperacao-treinada-14b-base-2026-10-31.md` (todas as linhas abaixo). Referência X e treino com recuperação (consulta escolhida no dev) em 01 a 04; modelo-base e 14B em 05 a 20.
+As execuções 09 a 12 **repetem** 07 e 08 (a fila foi relançada duas vezes e reavaliou o adaptador do 1,5B base, que já estava treinado): os resultados são idênticos (22/43 e 18/31), o que confirma o determinismo; **contam-se 07 e 08**.
+
+| Execução | O que é | Resolvidas |
+|---|---|---|
+| 01 | Referência X: adaptador 1,5B Instruct treinado com documento exato, avaliado com documentos recuperados (consulta b), dev | 14/43 |
+| 02 | X, 31 tarefas | 13/31 |
+| 03 | 1,5B Instruct treinado com documentos recuperados, dev | 13/43 |
+| 04 | 1,5B Instruct treinado com documentos recuperados, 31 tarefas | 12/31 |
+| 05 | Qwen2.5-Coder 1,5B base, sem adaptador, dev | 7/43 |
+| 06 | 1,5B base, sem adaptador, 31 tarefas | 6/31 |
+| 07 | 1,5B base com LoRA (FIM + documentação), dev | 22/43 |
+| 08 | 1,5B base com LoRA, 31 tarefas | 18/31 |
+| 09 a 12 | Repetições de 07 e 08 (determinismo) | 22/43, 18/31 |
+| 13 | Qwen2.5-Coder 7B base, sem adaptador, dev | 9/43 |
+| 14 | 7B base, sem adaptador, 31 tarefas | 12/31 |
+| 15 | 7B base com LoRA, dev | 23/43 |
+| 16 | 7B base com LoRA, 31 tarefas | 22/31 |
+| 17 | Qwen2.5-Coder 14B Instruct, sem adaptador, dev | 26/43 |
+| 18 | 14B Instruct, sem adaptador, 31 tarefas | 21/31 |
+| 19 | 14B Instruct com LoRA, dev | 28/43 |
+| 20 | 14B Instruct com LoRA, 31 tarefas | 22/31 |
+
+Os resultados do filtro por assinatura, da recuperação (Parte C) e da fixação estão em `resultados/fixacao_2026-10/`.
+

@@ -104,6 +104,33 @@ class TransformersBackend:
             raise ValueError("A conversa não pode estar vazia.")
         return self.gerar_bruto(self._montar_prompt_de(mensagens), max_tokens)
 
+    def amostrar(
+        self,
+        prompt: str,
+        k: int,
+        max_tokens: int = 128,
+        temperatura: float = 0.7,
+        top_p: float = 0.95,
+        semente: int = 0,
+    ) -> list[str]:
+        """``k`` respostas amostradas de um prompt bruto (filtro por assinatura)."""
+        self.carregar()
+        assert self._tokenizer is not None and self._modelo is not None
+        entradas = self._tokenizer(prompt, return_tensors="pt").to(self.device)
+        torch.manual_seed(semente)
+        with torch.inference_mode():
+            saida = self._modelo.generate(
+                **entradas,
+                max_new_tokens=max_tokens,
+                do_sample=True,
+                temperature=temperatura,
+                top_p=top_p,
+                num_return_sequences=k,
+                pad_token_id=self._tokenizer.eos_token_id,
+            )
+        n = int(entradas["input_ids"].shape[-1])
+        return [self._tokenizer.decode(x[n:], skip_special_tokens=True) for x in saida]
+
     def pontuar_resposta(self, prompt: str, resposta: str) -> float:
         """Média do log-probabilidade por token de ``resposta`` seguida de ``<|endoftext|>``.
 

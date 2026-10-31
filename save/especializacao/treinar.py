@@ -178,8 +178,6 @@ def main(
             for t in tarefas
         ]
         if formato == "fimrec":
-            from pathlib import Path
-
             from save.roteamento.recuperacao import documentos_recuperados
 
             docs_rec = documentos_recuperados(tarefas, Path("dados/tarefas"))

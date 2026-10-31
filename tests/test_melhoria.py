@@ -93,3 +93,21 @@ def test_subconjunto_estratificado_e_reprodutivel() -> None:
         sum(t.versao_alvo == "1.1.0" for t in a) == 4
         and sum(t.versao_alvo == "1.2.0" for t in a) == 2
     )
+
+
+def test_main_do_treino_nao_sombreia_nomes_do_modulo() -> None:
+    """Regressão (31/10): `import Path` dentro de `main` quebrava os ramos que não o executavam."""
+    import ast
+    import inspect
+
+    import save.especializacao.treinar as treinar
+
+    arvore = ast.parse(inspect.getsource(treinar))
+    main = next(n for n in ast.walk(arvore) if isinstance(n, ast.FunctionDef) and n.name == "main")
+    importados = {
+        a.asname or a.name
+        for n in ast.walk(main)
+        if isinstance(n, ast.Import | ast.ImportFrom)
+        for a in n.names
+    }
+    assert "Path" not in importados

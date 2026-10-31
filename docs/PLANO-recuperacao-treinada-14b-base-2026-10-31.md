@@ -73,3 +73,6 @@ Scripts de escolha de recuperação, treino com recuperação e execução; tele
 - **31/10/2026, escolha da consulta de recuperação no dev (antes de qualquer treino com ela; `resultados/recuperacao_treinada_2026-10/escolha_recuperacao_dev.json`, `scripts/escolher_recuperacao.py`):**
   recall da API-alvo nas 43 tarefas do dev: (a) esquerda 800, k = 3: **0,186** (8/43); (b) esquerda 800 + direita 400, k = 3: **0,233** (10/43); (c) esquerda 400 + direita 400, k = 3: 0,163 (7/43); (d) esquerda 800 + direita 400, k = 5: 0,233 (10/43).
   **Escolhida: (b)** (empate com (d), vence a mais simples). O recall continua baixo (0,23), o que limita o ganho possível da Parte R, como já declarado.
+- **31/10/2026, esclarecimento da referência X (antes de rodar a Parte R):** a referência "adaptador treinado com documentação exata e avaliado com a recuperada" (X: 1,5B 11, 7B 13 nas 31) foi medida com a consulta (a) da Parte C. Para comparação justa com a consulta escolhida (b),
+  **X é refeita com (b)**, por inferência apenas, no 1,5B (dev e 31 tarefas, adaptadores `peq-1_5b-dev` e `peq-1_5b-final`); a regra de leitura passa a usar o X refeito. O X da Parte C permanece registrado como medida anterior.
+

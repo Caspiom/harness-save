@@ -66,4 +66,12 @@ Script de pontuação e de roteamento; tabela de pontuações e de escolhas em `
 
 ## 9. Registro de desvios
 
-(vazio na data do registro)
+- **30/10/2026, resultado (`resultados/roteador_2026-10/`; `scripts/roteador_pontuar.py` e `scripts/roteador_avaliar.py`):** τ do dev = −0,05.
+  **31 tarefas** (isolados: 7B 19, 3B 17, 1,5B 19, 0,5B 14; oráculo 22; aleatório esperado 17,25): **R1 voto = 20** (custo 12 bilhões de parâmetros), **R2 confiança = 20** (12), **R3 cascata = 17** (3,53),
+  **R4 reordenação cruzada = 22** (12). Contra o 7B isolado (ganhas/perdidas, p sem correção): R1 1/0 (1,0), R2 2/1 (1,0), R3 1/3 (0,63), **R4 3/0 (0,25)**. Pelo critério registrado ("21 ou mais e mais ganhas que perdidas contra o 7B"),
+  **apenas o R4 é "melhora relevante" nas 31 tarefas**; R1, R2 e R3 são "sem diferença distinguível". O R4 escolheu o 7B em 25 tarefas, o 3B em 3, o 1,5B em 2 e o 0,5B em 1, e recuperou exatamente as 3 tarefas que o 7B erra e outro modelo acerta (libevo-torch-10, -16 e -23); não errou nenhuma tarefa em que existisse algum acerto.
+  **Dev (43 tarefas; isolados 23, 22, 19, 13; oráculo 24):** R1 = 23, R2 = 21, R3 = 20 (custo 6,47), **R4 = 22 (contra o 7B: 1 ganha e 2 perdidas)**: **nenhum roteador superou o melhor isolado no dev.** **Calibração (AUROC da autopontuação para prever o acerto da própria resposta):**
+  nas 31, 0,95 (7B), 0,94 (3B), 0,89 (1,5B) e 0,86 (0,5B); no dev, 0,73, 0,77, 0,82 e 0,86. A confiança é informativa nos dois conjuntos, mais nas 31.
+  **Leitura honesta:** o R4 atinge o critério pré-registrado e iguala o teto oráculo nas 31, mas (1) o ganho é de **três tarefas** (p = 0,25, sem correção; nenhum p sobrevive à correção para quatro roteadores),
+  (2) **não se reproduz no dev**, onde o teto do oráculo é de apenas uma tarefa acima do melhor isolado, e (3) custa 12 bilhões de parâmetros por tarefa (todos os modelos rodam), comparável ao 27B sem treino, que também chega a 22.
+  Trata-se de indício a ser confirmado, não de resultado conclusivo. Ressalvas do plano mantidas: n pequeno, τ do dev aplicado a adaptadores treinados em mais exemplos, modelos da mesma família.

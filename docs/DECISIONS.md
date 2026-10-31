@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 17:51 — Plano pré-registrado do roteador real (sem gabarito) entre 0,5B/1,5B/3B/7B ajustados: voto, confiança, cascata (τ no dev) e reordenação cruzada; melhora relevante = 21 ou mais nas 31
+**Por quê:** Testar se um roteador realista recupera parte da diferença entre o melhor isolado (19) e a união oráculo (22)
+**Refs:** 3dadbd7 docs/PLANO-roteador-2026-10-30.md
+
+## 30/10/2026 17:35 — Modelos pequenos (Qwen2.5-Coder 0,5B/1,5B/3B) com LoRA FIM+doc: 14/19/17 de 31 (base 5/9/15); 1,5B iguala o 7B ajustado (19); união dos quatro ajustados = 22; ajuste fino tem efeito significativo em 0,5B, 1,5B e 7B
+**Por quê:** 12 execuções pré-registradas; patamar ~17-19 independente do tamanho; 27B sem treino (22) quebra o patamar
+**Refs:** resultados/melhoria_2026-10/ (16 a 27)
+
 ## 30/10/2026 15:48 — Plano pré-registrado do ajuste fino de modelos pequenos da família Qwen2.5-Coder (0,5B, 1,5B, 3B): mesma receita do 7B, 12 execuções pré-registradas, curva de escala sem seleção
 **Por quê:** Responder como o ajuste fino escala para baixo e se a união de modelos pequenos aproxima o 7B; regras de leitura fixadas antes de rodar
 **Refs:** bd3c4fd docs/PLANO-modelos-pequenos-2026-10-30.md

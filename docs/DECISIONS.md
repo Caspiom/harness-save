@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 30/10/2026 21:09 — Roteador sem gabarito entre 0,5B/1,5B/3B/7B ajustados: R4 (reordenação cruzada) = 22/31 (iguala o oráculo; 3 ganhas e 0 perdidas contra o 7B, p=0,25), R1 20, R2 20, R3 17; no dev nenhum supera o melhor isolado
+**Por quê:** Critério pré-registrado atendido só por R4 nas 31, sem reprodução no dev e sem significância; indício, não conclusão
+**Refs:** resultados/roteador_2026-10/
+
 ## 30/10/2026 17:51 — Plano pré-registrado do roteador real (sem gabarito) entre 0,5B/1,5B/3B/7B ajustados: voto, confiança, cascata (τ no dev) e reordenação cruzada; melhora relevante = 21 ou mais nas 31
 **Por quê:** Testar se um roteador realista recupera parte da diferença entre o melhor isolado (19) e a união oráculo (22)
 **Refs:** 3dadbd7 docs/PLANO-roteador-2026-10-30.md

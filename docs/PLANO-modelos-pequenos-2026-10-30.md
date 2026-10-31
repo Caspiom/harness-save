@@ -69,3 +69,6 @@ Telemetria em `resultados/melhoria_2026-10/`; manifestos dos adaptadores; texto 
   **Análise de união (descritiva, sem roteador):** a união das tarefas resolvidas pelos quatro adaptadores finais (0,5B, 1,5B, 3B, 7B) é **22**, contra 19 do melhor isolado; qualquer par chega a 18 a 21 e o trio 1,5B + 3B + 7B a 22.
   Das 31 tarefas, 9 não são resolvidas por nenhum dos quatro, 12 são resolvidas pelos quatro, e as 10 restantes por um a três (complementaridade real, mas pequena). Com o 27B, a união vai a 24.
   **Ressalvas:** uma semente e uma execução por configuração; o 3B base (15) é mais forte que o 7B base com FIM (11), de modo que o efeito do ajuste não é monótono no tamanho; a união é um teto que supõe saber qual modelo acertará, o que um orquestrador real não sabe.
+- **30/10/2026, esclarecimento da correção de Bonferroni (após revisão independente dos números):** no registro acima, a correção citada era para três comparações (tamanhos pequenos). No texto final
+  adota-se a base mais conservadora de **quatro comparações** (um modelo por tamanho, incluindo o 7B): p corrigidos 0,048 (0,5B), 0,024 (1,5B) e 0,032 (7B); o 3B (p = 0,69) não é significativo. Nenhum resultado muda de classificação.
+

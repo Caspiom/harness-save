@@ -7,6 +7,7 @@ guardado só para a medição posterior (nunca entra na escolha).
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -63,6 +64,13 @@ saida = Path("resultados/fixacao_2026-10")
 saida.mkdir(parents=True, exist_ok=True)
 
 for nome, modelo_id, adaptador, telemetria in configs:
+    destino = saida / f"filtro_{conjunto}_{nome}.json"
+    try:  # retomável: pula o que já foi gerado e está íntegro (queda de energia de 27/10 e 31/10)
+        if len(json.loads(destino.read_text())) == len(tarefas):
+            print("JA_EXISTE", conjunto, nome, flush=True)
+            continue
+    except (OSError, json.JSONDecodeError):
+        pass
     gulosa = {}
     for linha in Path(telemetria).read_text().splitlines():
         r = json.loads(linha)
@@ -88,6 +96,7 @@ for nome, modelo_id, adaptador, telemetria in configs:
             "amostras": [{**c, "score": cache[c["resp"]]} for c in cands],
         }
     backend.descarregar()
-    (saida / f"filtro_{conjunto}_{nome}.json").write_text(json.dumps(resultado))
+    destino.write_text(json.dumps(resultado))
+    os.sync()
     print("GERADO", conjunto, nome, flush=True)
 print("PRONTO", conjunto, flush=True)

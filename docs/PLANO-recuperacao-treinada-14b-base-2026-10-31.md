@@ -85,4 +85,6 @@ Scripts de escolha de recuperação, treino com recuperação e execução; tele
 - **31/10/2026, resultado da Parte B para o 1,5B (execuções `*-base-1_5b-noad` e `*-base-1_5b-ft`):** modelo-base **sem adaptador** com A4: **dev 7, 31 tarefas 6**, abaixo do Instruct sem adaptador (9 e 9): o FIM nativo do base **não** elevou esse ponto.
   **Base com LoRA** (receita T1/C2): **dev 22, 31 tarefas 18**, contra Instruct com LoRA 19 e 19. **Leitura pela regra registrada:** o base ajustado **não** é "relevante" nas 31 tarefas (18 contra 19; é preciso 3 líquidas a mais), embora o dev mostre +3 (22 contra 19), o que **não se reproduz** nas 31 tarefas.
   O estágio do 7B base e o do 14B **pararam na trava de memória** (servidor do Qwen3.8 residente, ≈ 61 GB), aguardando a autorização do usuário para o `qwen38-down`, conforme previsto neste plano.
+- **31/10/2026, autorização e incidentes de fila (infraestrutura, sem efeito nos resultados):** o usuário autorizou derrubar o servidor do Qwen3.8 (`qwen38-down`: 116 GB livres) para os estágios do 7B base e do 14B. A primeira tentativa de retomar saiu na trava de memória por **falso positivo**
+  (`pgrep -f` casava com a própria linha de comando do lançador); a trava passou a consultar o contêiner (`docker ps`). A fila retomou do 7B base, sem repetir as avaliações do 1,5B.
 

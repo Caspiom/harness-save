@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 31/10/2026 05:26 — Parte B (filtro por assinatura, K=8): nas 31 tarefas 7B 19→21 e 3B 17→20 (relevante pela regra), demais +0 a +1; dev não reproduz (115→113); ablação: ganho vem da escolha por confiança, não da assinatura; Parte C executada por pedido do usuário, não pelo gatilho
+**Por quê:** Regra pré-registrada aplicada; ressalvas de reprodução e custo 9x declaradas
+**Refs:** resultados/fixacao_2026-10/
+
 ## 30/10/2026 23:45 — Parte A (fixação na versão-alvo, 1,5B): fixado 17/31, controle de mesmo tamanho 19, referência sem corpus 19; sem melhora relevante, mesmo nas 11 tarefas com API coberta (6 contra 7 e 6)
 **Por quê:** Regra pré-registrada: 3 líquidas ou 22; o fixado ficou 2 abaixo; 7B fixado não disparado
 **Refs:** resultados/melhoria_2026-10/, docs/PLANO-fixacao-e-filtro-2026-10-30.md

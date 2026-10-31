@@ -1,7 +1,7 @@
 # Telemetria das extensões exploratórias posteriores à decisão (30/10/2026)
 
 Cada arquivo `2026-10-30_melhoria_prompt_NN.jsonl` é uma execução determinística (uma linha por tentativa; esquema em `docs/03-convencoes.md`). As extensões seguem planos pré-registrados:
-`docs/PLANO-melhoria-qualidade-2026-10-29.md` (execuções 01 a 11), `docs/PLANO-corpus-piloto-2026-10-30.md` (12 a 15) e `docs/PLANO-modelos-pequenos-2026-10-30.md` (16 a 27).
+`docs/PLANO-melhoria-qualidade-2026-10-29.md` (execuções 01 a 11), `docs/PLANO-corpus-piloto-2026-10-30.md` (12 a 15) e `docs/PLANO-modelos-pequenos-2026-10-30.md` (16 a 27) e `docs/PLANO-fixacao-e-filtro-2026-10-30.md` (28 a 31, Parte A).
 Os roteadores (`docs/PLANO-roteador-2026-10-30.md`) usam as saídas arquivadas aqui e gravam em `resultados/roteador_2026-10/`; o corpus e a decontaminação, em `resultados/corpus_2026-10/`.
 
 | Execução | O que é | Resolvidas |
@@ -33,6 +33,10 @@ Os roteadores (`docs/PLANO-roteador-2026-10-30.md`) usam as saídas arquivadas a
 | 25 | Modelos pequenos: Qwen2.5-Coder 3B, com adaptador LoRA (FIM + documentação), dev (43) | 22/43 |
 | 26 | Modelos pequenos: Qwen2.5-Coder 3B, base (sem adaptador), 31 tarefas | 15/31 |
 | 27 | Modelos pequenos: Qwen2.5-Coder 3B, com adaptador LoRA (FIM + documentação), 31 tarefas | 17/31 |
+| 28 | Plano de fixação, Parte A: 1,5B com corpus **fixado** na 1.10.0 (+ 215 reais x3, 1 época), dev | 18/43 |
+| 29 | Plano de fixação, Parte A: 1,5B com **controle** de mesmo tamanho (corpus não fixado), dev | 20/43 |
+| 30 | Plano de fixação, Parte A: 1,5B com corpus fixado na 2.0.0 (+ 258 reais x3), 31 tarefas | 17/31 |
+| 31 | Plano de fixação, Parte A: 1,5B com controle de mesmo tamanho, 31 tarefas | 19/31 |
 
 ## Execuções de 31/10/2026 (`2026-10-31_melhoria_prompt_NN.jsonl`)
 

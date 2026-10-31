@@ -82,4 +82,7 @@ Scripts de escolha de recuperação, treino com recuperação e execução; tele
   Pareamentos (ganhas/perdidas, p): treinado com recuperação contra X: dev 1/2 (1,0), 31 tarefas 2/3 (1,0); contra o teto: dev 0/6 (0,031), 31 tarefas 0/7 (0,016).
   **Pela regra registrada, não "recupera" (ficou 1 abaixo de X, e não 3 acima) e não está "próximo do teto" (17 ou mais).** O 7B condicional **não** é treinado. Ou seja, treinar com os documentos recuperados **não recuperou o desempenho** perdido em relação à documentação exata: o limite é o **recall da recuperação** (0,23), e não o descasamento de formato.
   Ressalvas: um modelo, uma semente, 31 e 43 tarefas; a consulta BM25 é simples e outra recuperação (por exemplo, por modelo de *embeddings* ou índice de exemplos de uso) não foi testada.
+- **31/10/2026, resultado da Parte B para o 1,5B (execuções `*-base-1_5b-noad` e `*-base-1_5b-ft`):** modelo-base **sem adaptador** com A4: **dev 7, 31 tarefas 6**, abaixo do Instruct sem adaptador (9 e 9): o FIM nativo do base **não** elevou esse ponto.
+  **Base com LoRA** (receita T1/C2): **dev 22, 31 tarefas 18**, contra Instruct com LoRA 19 e 19. **Leitura pela regra registrada:** o base ajustado **não** é "relevante" nas 31 tarefas (18 contra 19; é preciso 3 líquidas a mais), embora o dev mostre +3 (22 contra 19), o que **não se reproduz** nas 31 tarefas.
+  O estágio do 7B base e o do 14B **pararam na trava de memória** (servidor do Qwen3.8 residente, ≈ 61 GB), aguardando a autorização do usuário para o `qwen38-down`, conforme previsto neste plano.
 

@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 31/10/2026 08:14 — Parte R: 1,5B treinado com documentos recuperados (consulta b, recall 0,23) = 12/31 e 13/43; não recupera o desempenho da documentação exata (19/31); limite é o recall, não o formato
+**Por quê:** Regra pré-registrada (3 líquidas sobre X refeito, ou U-2): não atendida; 7B condicional não treinado
+**Refs:** resultados/melhoria_2026-10/, docs/PLANO-recuperacao-treinada-14b-base-2026-10-31.md
+
 ## 31/10/2026 07:29 — Plano pré-registrado: treino com documentos recuperados (consulta escolhida por recall no dev), modelo-base vs Instruct para FIM (1,5B e 7B) e ajuste fino do 14B; regras fixadas antes
 **Por quê:** Responder se treinar com recuperação recupera o desempenho, se o FIM nativo do base ajuda e onde fica o 14B entre o 7B ajustado e o 27B
 **Refs:** ec24e79 docs/PLANO-recuperacao-treinada-14b-base-2026-10-31.md

@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 31/10/2026 22:49 — Recuperador treinado (bge-small, InfoNCE): nenhum recuperador é melhor que o BM25 pela regra de recall; a jusante a soma dos 4 adaptadores fica em 58 a 65 contra 82 com documento exato; único atendimento da regra (R2 com 7B base) é artefato
+**Por quê:** Regras pré-registradas aplicadas; pipeline modular com recuperador próprio vira trabalho futuro
+**Refs:** resultados/recuperador_2026-10/, docs/PLANO-recuperador-treinado-2026-10-31.md
+
 ## 31/10/2026 18:18 — Plano pré-registrado: recuperador de documentação treinado (BM25, bge zero-shot, bge ajustado com e sem corpus fixado, fusão RRF) e inferência a jusante com 4 adaptadores; regras de leitura fixadas antes
 **Por quê:** A recuperação (recall 0,23) é o elo mais fraco; primeira peça do pipeline modular proposto pelo usuário
 **Refs:** ece2097 docs/PLANO-recuperador-treinado-2026-10-31.md

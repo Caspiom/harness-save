@@ -61,3 +61,7 @@ Resultados em `resultados/recuperador_proprio_2026-10/`; telemetria a jusante em
 ## 8. Registro de desvios
 
 (vazio)
+- **01/11/2026, resultado da geração (passada 1; `sintetico_<versão>.jsonl`, `rejeicoes_*.json`):** 2.308 trechos aceitos na 1.10.0 e 2.943 na 2.0.0 (0,82 a 0,9 s por trecho; 59% aceitos). **Cobertura:** 1.229 de 2.987 documentos (41%) na 1.10.0 e 1.586 de 3.557 (45%) na 2.0.0, abaixo dos ≥ 90% esperados; APIs-alvo cobertas: **30 de 32** (dev) e **20 de 23** (avaliação), contra 0 e 0 do recuperador anterior.
+  **Causa da cobertura baixa:** os documentos descobertos são em boa parte métodos e atributos de instância (536 de `torch.Tensor`, 472 de `torch.distributions`, Storage etc.), que não resolvem por caminho de módulo no verificador; os trechos corretos eram rejeitados. Não é falha de qualidade do gerador.
+  **Passada 2 (por sugestão do usuário, meta ≈ 95%; antes de ver qualquer métrica de recuperação):** só para documentos sem trecho aceito, até 3 tentativas cada; métodos/atributos (chave `Classe.método` ou `torch.Tensor.*`) usam prompt próprio e rótulo por **nome do método/atributo na AST + classe presente no trecho** (para `Tensor`, só o nome), rótulo mais frouxo que o da passada 1 (declarado: o mesmo nome pode existir em outra classe). Decontaminação idêntica. Amostra de 120: 78% aceitos.
+  **Não reprodutibilidade da semente:** a semente de cada lote usa `hash((versão, índice))`, que varia entre execuções do Python; a geração não é bit a bit reproduzível (os arquivos gerados são a fonte da verdade e estão versionados).

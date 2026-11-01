@@ -1,0 +1,63 @@
+# Plano pré-registrado: recuperador próprio com dados sintéticos de cobertura total (31/10/2026)
+
+**Status:** registrado ANTES de qualquer execução deste plano; o hash do commit é a prova de que as regras precedem os resultados.
+Desvios entram na seção "Registro de desvios", em commits novos.
+
+## 1. Pergunta e hipótese
+
+O recuperador treinado do plano anterior (`PLANO-recuperador-treinado-2026-10-31.md`, bge-small, ≈4 mil pares) não superou o BM25. O diagnóstico registrado ali: o R2 teve **0 das 23 APIs da avaliação** como positivos
+de treino (e o R2p, 9), logo precisava generalizar para documentos nunca vistos. O índice tem ≈3,5 mil documentos por versão e os pares reais/do corpus cobrem poucas centenas de APIs.
+**Hipótese:** o gargalo é a *cobertura* do treino, não a capacidade do modelo. **Pergunta:** um recuperador treinado com pares sintéticos que cobrem **todas** as APIs do índice da versão-alvo supera o BM25 e se aproxima da documentação exata a jusante?
+
+Extensão exploratória posterior à decisão (a decisão "E perde para B2" não é reaberta). Mesmo protocolo: dev na 1.10.0 (43 tarefas), avaliação nas 31 tarefas (2.0.0), verificador de correspondência estrutural, execução determinística, uma execução por candidato.
+
+## 2. Dados sintéticos (S3)
+
+- **Geração:** para cada documento do índice da versão-alvo (1.10.0 para o dev; 2.0.0 para a avaliação), o Qwen2.5-Coder-7B-Instruct (sem adaptador, via `modellease`) escreve **2 trechos curtos de código** que usam a API (T = 0,7, top-p 0,95, semente 0), a partir **só do texto da documentação** (nome, assinatura, descrição). **Nenhuma tarefa de dev ou de avaliação, nem seu contexto, entra no prompt.**
+- **Rótulo verificado:** o trecho só vale se a AST contém a chamada e ela resolve (pelo mapa de imports, como em `save/corpus/construir.py`) para a chave do documento. O ponto da chamada define a consulta: esquerda = texto antes da chamada (até 800 caracteres), direita = depois (até 400), como nas tarefas. Rótulo errado é descartado, nunca corrigido.
+- **Decontaminação:** trechos com sequência de 30 *tokens* idêntica a qualquer tarefa do dev ou da avaliação são descartados (mesma regra dos corpora).
+- **Declaração de premissa:** a geração usa a documentação das APIs da versão-alvo, inclusive as APIs que as tarefas usam. Isso é legítimo porque o índice de documentação existe em implantação (é o que se recupera); não usa nenhuma tarefa, nem a resposta. O texto do TCC declara a premissa.
+- **Cobertura reportada antes de treinar:** nº de pares, nº de documentos cobertos (esperado: ≥ 90% do índice) e quantas das 32 (dev) e 23 (avaliação) APIs-alvo têm ao menos 1 par.
+- **Pares de treino finais:** S3 + os pares reais e do corpus fixado do plano anterior (para o dev: sem a 1.10.0 real; para a avaliação: sem a 2.0.0 real).
+
+## 3. Candidatos (todos pré-registrados)
+
+| Id | Descrição |
+|---|---|
+| P0 | **BM25** consulta (b), k = 3: referência (dev 0,233; 31 tarefas 0,258). |
+| P1 | **bge-small** (33 M, MIT) treinado completo em S3 + pares reais/corpus. |
+| P2 | **Qwen3-Embedding-0.6B** (Apache-2.0, `Qwen3ForCausalLM` padrão, sem `trust_remote_code`) **sem treino** (diagnóstico). |
+| P3 | **Qwen3-Embedding-0.6B + LoRA** (r = 16, alpha 32, todas as projeções) treinado em S3 + pares reais/corpus; pooling do último *token* como no modelo original. |
+| P4 | **RRF (k = 60)** entre P0 e o melhor entre P1 e P3 **por *recall*@3 no dev**. |
+
+Só se usam modelos de arquitetura padrão, **sem `trust_remote_code`**. Perda: InfoNCE com negativos intra-lote e **um negativo difícil por exemplo** (melhor documento do BM25 ≠ positivo), temperatura 0,05, AdamW, lr 2e-5 (P1) e 1e-4 (LoRA, P3), lote 32 (P1) e 16 com acumulação 2 (P3), 3 épocas, semente 0, bf16, *checkpoint* e `os.sync`.
+Dev: treina sem a 1.10.0; avaliação: treina sem a 2.0.0 real (S3 da 2.0.0 entra: é documentação).
+
+## 4. Medidas e regras (fixadas antes)
+
+- **Recuperação:** *recall*@3, @5 e MRR da API-alvo no dev (43) e nas 31 tarefas, para P0 a P4.
+- **"Recuperador próprio melhor":** *recall*@3 nas 31 ≥ P0 + 0,15 **e** ≥ 0,45 absoluto **e** no dev ≥ P0 + 0,05 (a reprodução no dev é exigida: no plano anterior o ganho nas 31 não se reproduziu).
+- **Jusante (inferência apenas):** só para o recuperador com maior *recall*@3 no dev entre P1, P3 e P4, com os 4 adaptadores finais existentes (1,5B, 7B Instruct, 7B base, 14B), mesmo *prompt* da Parte C (3 documentos de 350 caracteres). Referências: exata (19, 19, 22, 22), BM25 (b).
+  "**Recupera**": soma sobre os 4 adaptadores ≥ BM25 + 8 **e** mais ganhas que perdidas; "**próximo do teto**": soma ≥ 82 − 8 (exata = 82).
+- Qualquer resultado, inclusive nulo, é reportado. Não se executam variantes adicionais depois de ver as 31 tarefas.
+
+## 5. Orçamento e ordem
+
+Geração: ≈ 7,1 mil documentos × 2 trechos com o 7B em lote ≈ algumas horas (estimativa; mede-se em amostra de 100 documentos antes, e o ritmo é registrado). Treino: P1 minutos; P3 ≈ 30 a 60 min por versão. Jusante: 16 execuções.
+Sequencial, um trabalho de GPU por vez, via `modellease`; `nvidia-smi`, `free` e `docker ps` antes (se o servidor do Qwen3.8 estiver residente, **pedir autorização para `qwen38-down`**; sem repetição automática após falha de recurso);
+retomável (arquivo por documento), *heartbeat* de 5 min no Telegram.
+
+## 6. Ameaças à validade (declaradas)
+
+- **Sintético ≠ real:** trechos escritos por um 7B a partir da documentação têm distribuição diferente do código real das tarefas; a reprodução no dev é a salvaguarda.
+- **Premissa de índice:** a geração enxerga as APIs-alvo (documentação, não tarefas); declarada.
+- **Uma semente, uma execução por candidato; 31 tarefas;** um domínio.
+- **Teto:** mesmo com *recall* alto, a exata continua o melhor caso; o recuperador só recupera o que o *recall* permite.
+
+## 7. Entregas
+
+Resultados em `resultados/recuperador_proprio_2026-10/`; telemetria a jusante em `resultados/melhoria_2026-10/`; texto no Cap. 6a; `decisionlog`.
+
+## 8. Registro de desvios
+
+(vazio)

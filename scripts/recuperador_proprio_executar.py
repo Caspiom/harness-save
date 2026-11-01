@@ -109,6 +109,7 @@ def main() -> None:
             for f in (
                 f"sintetico_{v.replace('.', '_')}.jsonl",
                 f"sintetico_p2_{v.replace('.', '_')}.jsonl",
+                f"sintetico_p3_{v.replace('.', '_')}.jsonl",
             )
             for e in lerjsonl(SAIDA / f)
         ]

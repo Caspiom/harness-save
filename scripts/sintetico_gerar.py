@@ -86,6 +86,50 @@ def candidato_metodo(codigo: str, api: str) -> dict | None:
     return None
 
 
+def _equivale(resolvido: str, api: str) -> bool:
+    """Mesmo nome final e mesmo pacote-raiz (dois primeiros segmentos): caminho público x canônico."""
+    r, a = resolvido.split("."), api.split(".")
+    return resolvido == api or (r[-1] == a[-1] and r[:2] == a[:2] and len(r) >= 2)
+
+
+def candidato_flex(codigo: str, api: str) -> dict | None:
+    """Passada 3: chamada ou atributo de módulo cujo caminho público equivale ao canônico da chave."""
+    try:
+        arvore = ast.parse(codigo)
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    mapa = mapa_imports(arvore)
+    desloc = _deslocamentos(codigo)
+    for no in ast.walk(arvore):
+        if not isinstance(no, ast.Call | ast.Attribute | ast.Name):
+            continue
+        base = no.func if isinstance(no, ast.Call) else no
+        nome = (
+            nome_pontilhado(base, mapa)
+            if isinstance(base, ast.Attribute)
+            else mapa.get(getattr(base, "id", ""))
+        )
+        if (
+            not nome
+            or not _equivale(nome, api)
+            or no.end_lineno is None
+            or no.end_col_offset is None
+        ):
+            continue
+        ini = _offset(codigo, desloc, no.lineno, no.col_offset)
+        fim = _offset(codigo, desloc, no.end_lineno, no.end_col_offset)
+        alvo = codigo[ini:fim]
+        if not 4 <= len(alvo) <= 200 or alvo.count("\n") > 2:
+            continue
+        return {
+            "left_context": codigo[:ini],
+            "target": alvo,
+            "right_context": codigo[fim:],
+            "api": api,
+        }
+    return None
+
+
 def eh_metodo(api: str) -> bool:
     p = api.split(".")
     return len(p) >= 3 and (p[1] == "Tensor" or p[-2][:1].isupper())
@@ -144,7 +188,7 @@ def main() -> None:
     for versao in VERSOES:
         docs = carregar_docs(CACHE, versao)
         nome = versao.replace(".", "_")
-        pre = "" if args.passe == 1 else "p2_"
+        pre = {1: "", 2: "p2_", 3: "p3_"}[args.passe]
         saida, rej = SAIDA / f"sintetico_{pre}{nome}.jsonl", SAIDA / f"rejeicoes_{pre}{nome}.json"
         feitos: set[tuple[str, int]] = set()
         if saida.exists():
@@ -158,10 +202,14 @@ def main() -> None:
         motivos: dict[str, int] = json.loads(rej.read_text()) if rej.exists() else {}
         if args.passe == 1:
             trabalho = [(a, i) for a in docs for i in range(POR_DOC) if (a, i) not in tentados]
-        else:  # passada 2: só documentos sem trecho aceito na passada 1, até 3 tentativas
+        else:  # passadas 2 e 3: só documentos sem trecho aceito nas anteriores, até 3 tentativas
+            anteriores = [f"sintetico_{nome}.jsonl"] + (
+                [f"sintetico_p2_{nome}.jsonl"] if args.passe == 3 else []
+            )
             aceitos1 = {
                 json.loads(x)["api"]
-                for x in (SAIDA / f"sintetico_{nome}.jsonl").read_text().splitlines()
+                for f in anteriores
+                for x in (SAIDA / f).read_text().splitlines()
             }
             trabalho = [
                 (a, i)
@@ -183,7 +231,7 @@ def main() -> None:
                 )
                 for a, _ in lote
             ]
-            torch.manual_seed(hash((versao, ini)) % (2**31))
+            torch.manual_seed(hash((versao, ini, args.passe)) % (2**31))
             ent = tok(prompts, return_tensors="pt", padding=True).to("cuda")
             with torch.inference_mode():
                 out = modelo.generate(
@@ -200,7 +248,10 @@ def main() -> None:
             with saida.open("a") as f, tentados_path.open("a") as ft:
                 for (a, i), t in zip(lote, textos, strict=True):
                     ft.write(json.dumps([a, i]) + "\n")
-                    c = (candidato_metodo if eh_metodo(a) else candidato)(extrair_codigo(t), a)
+                    codigo = extrair_codigo(t)
+                    c = (candidato_metodo if eh_metodo(a) else candidato)(codigo, a)
+                    if c is None and args.passe == 3:
+                        c = candidato_flex(codigo, a)
                     motivo = "sem_chamada_valida" if c is None else contaminado(c, g30, g15, alvos)
                     if motivo:
                         motivos[motivo] = motivos.get(motivo, 0) + 1

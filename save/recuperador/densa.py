@@ -141,6 +141,8 @@ class Codificador:
             [p for p in self.modelo.parameters() if p.requires_grad], lr=lr, weight_decay=0.01
         )
         perdas = []
+        total = epocas * (len(pares) // lote)
+        feitos = 0
         for _ in range(epocas):
             self.modelo.train()
             random.shuffle(pares)
@@ -171,6 +173,9 @@ class Codificador:
                 otim.step()
                 soma += float(perda)
                 n += 1
+                feitos += 1
+                if feitos % 25 == 0:
+                    print(f"passo {feitos}/{total} perda {soma / n:.4f}", flush=True)
             perdas.append(round(soma / max(n, 1), 4))
         return perdas
 

@@ -50,23 +50,77 @@ def consulta(left: str, right: str) -> str:
 class Codificador:
     """Encoder + tokenizador, com pooling [CLS] e normalização L2."""
 
-    def __init__(self, caminho: str, device: str = "cuda") -> None:
+    def __init__(
+        self,
+        caminho: str,
+        device: str = "cuda",
+        *,
+        ultimo_token: bool = False,
+        prefixo_consulta: str = "",
+        lora: bool = False,
+    ) -> None:
+        """``ultimo_token``: pooling do último token (Qwen3-Embedding) em vez de [CLS];
+        ``prefixo_consulta``: instrução prefixada só às consultas; ``lora``: r=16, alpha 32."""
         self.device = device
+        self.ultimo = ultimo_token
+        self.prefixo = prefixo_consulta
         self.tok = AutoTokenizer.from_pretrained(caminho)
-        self.modelo = AutoModel.from_pretrained(caminho).to(device)
+        if ultimo_token:
+            self.tok.padding_side = "left"
+            self.modelo = AutoModel.from_pretrained(caminho, dtype=torch.bfloat16).to(device)
+        else:
+            self.modelo = AutoModel.from_pretrained(caminho).to(device)
+        if lora:
+            from peft import LoraConfig, get_peft_model
 
-    def _forward(self, textos: Sequence[str]) -> torch.Tensor:
-        lote = self.tok(
-            list(textos), padding=True, truncation=True, max_length=MAX_TOKENS, return_tensors="pt"
-        ).to(self.device)
+            cfg = LoraConfig(
+                r=16,
+                lora_alpha=32,
+                lora_dropout=0.05,
+                target_modules=[
+                    "q_proj",
+                    "k_proj",
+                    "v_proj",
+                    "o_proj",
+                    "gate_proj",
+                    "up_proj",
+                    "down_proj",
+                ],
+            )
+            self.modelo = get_peft_model(self.modelo, cfg)
+
+    def _forward(self, textos: Sequence[str], consulta: bool = False) -> torch.Tensor:
+        textos = [(self.prefixo + t) if consulta else t for t in textos]
+        if (
+            self.ultimo
+        ):  # trunca em MAX_TOKENS - 1 e termina com <|endoftext|>, como o modelo original
+            ids = self.tok(
+                textos, truncation=True, max_length=MAX_TOKENS - 1, add_special_tokens=False
+            )["input_ids"]
+            lote = self.tok.pad(
+                {"input_ids": [x + [self.tok.eos_token_id] for x in ids]}, return_tensors="pt"
+            ).to(self.device)
+        else:
+            lote = self.tok(
+                list(textos),
+                padding=True,
+                truncation=True,
+                max_length=MAX_TOKENS,
+                return_tensors="pt",
+            ).to(self.device)
         with torch.autocast(self.device, dtype=torch.bfloat16):
-            saida = self.modelo(**lote).last_hidden_state[:, 0]
+            oculto = self.modelo(**lote).last_hidden_state
+        saida = oculto[:, -1] if self.ultimo else oculto[:, 0]
         return F.normalize(saida.float(), dim=-1)
 
     @torch.inference_mode()
-    def codificar(self, textos: Sequence[str], lote: int = 32) -> torch.Tensor:
+    def codificar(
+        self, textos: Sequence[str], lote: int = 32, consulta: bool = False
+    ) -> torch.Tensor:
         self.modelo.eval()
-        return torch.cat([self._forward(textos[i : i + lote]) for i in range(0, len(textos), lote)])
+        return torch.cat(
+            [self._forward(textos[i : i + lote], consulta) for i in range(0, len(textos), lote)]
+        )
 
     def treinar(
         self,
@@ -83,7 +137,9 @@ class Codificador:
         """InfoNCE com negativos intra-lote e um negativo difícil; devolve a perda por época."""
         random.seed(semente)
         torch.manual_seed(semente)
-        otim = torch.optim.AdamW(self.modelo.parameters(), lr=lr, weight_decay=0.01)
+        otim = torch.optim.AdamW(
+            [p for p in self.modelo.parameters() if p.requires_grad], lr=lr, weight_decay=0.01
+        )
         perdas = []
         for _ in range(epocas):
             self.modelo.train()
@@ -101,7 +157,7 @@ class Codificador:
                     api_n = cand[0] if cand else random.choice(list(docs[p["versao"]]))
                     negativos.append(docs[p["versao"]][api_n])
                     apis_neg.append(api_n)
-                q = self._forward(consultas)
+                q = self._forward(consultas, True)
                 d = self._forward(positivos + negativos)
                 score = q @ d.T / temperatura
                 apis_doc = [p["api"] for p in grupo] + apis_neg
@@ -122,7 +178,7 @@ class Codificador:
 def ranking(cod: Codificador, consultas: Sequence[str], chaves: list[str], textos: list[str]):
     """Ranking completo das chaves por similaridade de cosseno para cada consulta."""
     d = cod.codificar(textos)
-    q = cod.codificar(list(consultas))
+    q = cod.codificar(list(consultas), consulta=True)
     ordem = (q @ d.T).argsort(dim=-1, descending=True).cpu().tolist()
     return [[chaves[j] for j in linha] for linha in ordem]
 

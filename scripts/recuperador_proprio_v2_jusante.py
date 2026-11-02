@@ -16,7 +16,9 @@ from save.tarefas.libevolution import carregar_tarefas_libevolution
 
 LOGS = Path.home() / "Projetos/TRM-Experimentos/logs"
 ADAPT = Path.home() / "models/adaptadores"
-R = Path("resultados/recuperador_2026-10")
+R = Path("resultados/recuperador_proprio_2026-10")
+ESC = json.loads((R / "v2_escolha.json").read_text())
+TOP = json.loads((R / "v2_top10_final.json").read_text())
 RECUPERADORES = ("k3", "k5")
 
 

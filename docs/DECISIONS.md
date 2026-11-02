@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 02/11/2026 16:05 — Recuperador próprio v2 (4 épocas): jusante k=3 soma 71 (limiar 'recupera' atingido no limite), k=5 70; negativo irmão não ajuda; ruído de ~3 tarefas entre réplicas no dev
+**Por quê:** regra pré-registrada: soma ≥71 e mais ganhas que perdidas; ressalva de ruído e limiar exato
+**Refs:** docs/PLANO-recuperador-proprio-v2-2026-11-01.md
+
 ## 01/11/2026 23:50 — Recuperador próprio (Qwen3-Embedding-0.6B + LoRA, dados sintéticos com 98% de cobertura) dobra o recall@3 (0,258→0,548) mas recupera só 4 das 19 tarefas a jusante (67 contra BM25 63 e exata 82)
 **Por quê:** regra a jusante exigia +8 sobre o BM25; hipótese de cobertura confirmada para o recall, não para o desempenho final
 **Refs:** docs/PLANO-recuperador-proprio-2026-10-31.md

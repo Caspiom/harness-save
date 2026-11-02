@@ -1,0 +1,109 @@
+{
+ "metricas": {
+  "P0/dev": {
+   "recall@3": 0.233,
+   "recall@5": 0.233,
+   "mrr": 0.202,
+   "acertos@3": 10,
+   "n": 43
+  },
+  "P0/final": {
+   "recall@3": 0.258,
+   "recall@5": 0.355,
+   "mrr": 0.277,
+   "acertos@3": 8,
+   "n": 31
+  },
+  "P2/dev": {
+   "recall@3": 0.116,
+   "recall@5": 0.163,
+   "mrr": 0.121,
+   "acertos@3": 5,
+   "n": 43
+  },
+  "P2/final": {
+   "recall@3": 0.194,
+   "recall@5": 0.258,
+   "mrr": 0.203,
+   "acertos@3": 6,
+   "n": 31
+  },
+  "P1/dev": {
+   "recall@3": 0.07,
+   "recall@5": 0.14,
+   "mrr": 0.111,
+   "acertos@3": 3,
+   "n": 43,
+   "perdas_por_epoca": [
+    0.7464,
+    0.4448,
+    0.3278
+   ]
+  },
+  "P3/dev": {
+   "recall@3": 0.488,
+   "recall@5": 0.581,
+   "mrr": 0.436,
+   "acertos@3": 21,
+   "n": 43,
+   "perdas_por_epoca": [
+    0.2515,
+    0.0841,
+    0.0454
+   ]
+  },
+  "P1/final": {
+   "recall@3": 0.323,
+   "recall@5": 0.387,
+   "mrr": 0.284,
+   "acertos@3": 10,
+   "n": 31,
+   "perdas_por_epoca": [
+    0.7181,
+    0.4264,
+    0.3213
+   ]
+  },
+  "P3/final": {
+   "recall@3": 0.548,
+   "recall@5": 0.613,
+   "mrr": 0.485,
+   "acertos@3": 17,
+   "n": 31,
+   "perdas_por_epoca": [
+    0.2412,
+    0.0844,
+    0.05
+   ]
+  },
+  "P4/dev": {
+   "recall@3": 0.326,
+   "recall@5": 0.488,
+   "mrr": 0.305,
+   "acertos@3": 14,
+   "n": 43
+  },
+  "P4/final": {
+   "recall@3": 0.516,
+   "recall@5": 0.548,
+   "mrr": 0.485,
+   "acertos@3": 16,
+   "n": 31
+  }
+ },
+ "cobertura": {
+  "dev": {
+   "pares": 8900,
+   "apis_distintas": 2936,
+   "apis_do_conjunto_cobertas": 31,
+   "apis_do_conjunto": 32
+  },
+  "final": {
+   "pares": 10263,
+   "apis_distintas": 3506,
+   "apis_do_conjunto_cobertas": 23,
+   "apis_do_conjunto": 23
+  }
+ },
+ "melhor_treinado_no_dev": "P3"
+}

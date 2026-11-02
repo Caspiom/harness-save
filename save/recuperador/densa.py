@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import random
 import tarfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import torch
@@ -133,6 +133,8 @@ class Codificador:
         lr: float = 2e-5,
         temperatura: float = 0.05,
         semente: int = 0,
+        irmaos: bool = False,
+        apos_epoca: Callable[[int], None] | None = None,
     ) -> list[float]:
         """InfoNCE com negativos intra-lote e um negativo difícil; devolve a perda por época."""
         random.seed(semente)
@@ -141,9 +143,16 @@ class Codificador:
             [p for p in self.modelo.parameters() if p.requires_grad], lr=lr, weight_decay=0.01
         )
         perdas = []
+        prefixo = (
+            {  # pacote (três primeiros segmentos) -> chaves, por versão, para o negativo irmão
+                v: _por_pacote(d) for v, d in docs.items()
+            }
+            if irmaos
+            else {}
+        )
         total = epocas * (len(pares) // lote)
         feitos = 0
-        for _ in range(epocas):
+        for ep in range(epocas):
             self.modelo.train()
             random.shuffle(pares)
             soma, n = 0.0, 0
@@ -159,6 +168,17 @@ class Codificador:
                     api_n = cand[0] if cand else random.choice(list(docs[p["versao"]]))
                     negativos.append(docs[p["versao"]][api_n])
                     apis_neg.append(api_n)
+                    if irmaos:
+                        viz = [
+                            a
+                            for a in prefixo[p["versao"]].get(_pacote(p["api"]), [])
+                            if a not in (p["api"], api_n)
+                        ]
+                        api_i = (
+                            random.choice(viz) if viz else random.choice(list(docs[p["versao"]]))
+                        )
+                        negativos.append(docs[p["versao"]][api_i])
+                        apis_neg.append(api_i)
                 q = self._forward(consultas, True)
                 d = self._forward(positivos + negativos)
                 score = q @ d.T / temperatura
@@ -177,7 +197,20 @@ class Codificador:
                 if feitos % 25 == 0:
                     print(f"passo {feitos}/{total} perda {soma / n:.4f}", flush=True)
             perdas.append(round(soma / max(n, 1), 4))
+            if apos_epoca is not None:
+                apos_epoca(ep + 1)
         return perdas
+
+
+def _pacote(api: str) -> str:
+    return ".".join(api.split(".")[:3])
+
+
+def _por_pacote(docs: dict[str, str]) -> dict[str, list[str]]:
+    grupos: dict[str, list[str]] = {}
+    for a in docs:
+        grupos.setdefault(_pacote(a), []).append(a)
+    return grupos
 
 
 def ranking(cod: Codificador, consultas: Sequence[str], chaves: list[str], textos: list[str]):

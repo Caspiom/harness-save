@@ -116,9 +116,9 @@ def main() -> None:
     ok1 = np.array([r1[i] for i in ids])
     ok2 = np.array([r2[i] for i in ids])
     val = np.array([e["split"] == "val" for e in amostra])
-    txt = [consulta(e["left_context"], e["right_context"]) for e in amostra]
+    txt = [consulta(e["left_context"], e["right_context"]) or "#" for e in amostra]  # 19 exemplos sem contexto: marcador, para não gerar zero tokens
     tarefas = carregar_tarefas_libevolution(versao="2_0_0", baixar=False, limite_observacao=500)
-    txt31 = [consulta(t.left_context, t.right_context) for t in tarefas]
+    txt31 = [consulta(t.left_context, t.right_context) or "#" for t in tarefas]
     o1 = ok_de(M / "2026-10-30_melhoria_prompt_23.jsonl")
     o2 = ok_de(M / "2026-10-31_melhoria_prompt_20.jsonl")
     k1 = np.array([o1[t.id_tarefa] for t in tarefas])

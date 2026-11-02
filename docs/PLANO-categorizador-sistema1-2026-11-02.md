@@ -53,3 +53,5 @@ Escolhe-se o de maior **AUROC** na validação interna para prever "S1 basta" (e
 ## 8. Registro de desvios
 
 (vazio)
+- **02/11/2026, rotulagem (800 exemplos; `rotulos_S1.json`, `rotulos_S2.json`):** no corpus, S1 (1,5B) acerta **322** (40%), S2 (14B) **513** (64%), **só S2 207** (26%) e **nenhum 271** (34%); nas 31 tarefas, 19, 22 e união 23 (só S2: 4). Amostra: 231 exemplos do corpus removidos por sobreposição de 30 *tokens* com o treino real; 591 de treino e 209 de validação (divisão por API).
+  **Desvio de código (antes de qualquer AUROC ou resultado nas 31):** a primeira execução da avaliação falhou no C3 porque 19 exemplos da amostra têm contexto vazio dos dois lados (texto vazio dá zero *tokens*). Corrigido com o marcador `#` em todos os candidatos e relançado; não houve falha de recurso.

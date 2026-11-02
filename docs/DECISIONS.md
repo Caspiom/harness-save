@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 01/11/2026 23:50 — Recuperador próprio (Qwen3-Embedding-0.6B + LoRA, dados sintéticos com 98% de cobertura) dobra o recall@3 (0,258→0,548) mas recupera só 4 das 19 tarefas a jusante (67 contra BM25 63 e exata 82)
+**Por quê:** regra a jusante exigia +8 sobre o BM25; hipótese de cobertura confirmada para o recall, não para o desempenho final
+**Refs:** docs/PLANO-recuperador-proprio-2026-10-31.md
+
 ## 31/10/2026 22:49 — Recuperador treinado (bge-small, InfoNCE): nenhum recuperador é melhor que o BM25 pela regra de recall; a jusante a soma dos 4 adaptadores fica em 58 a 65 contra 82 com documento exato; único atendimento da regra (R2 com 7B base) é artefato
 **Por quê:** Regras pré-registradas aplicadas; pipeline modular com recuperador próprio vira trabalho futuro
 **Refs:** resultados/recuperador_2026-10/, docs/PLANO-recuperador-treinado-2026-10-31.md

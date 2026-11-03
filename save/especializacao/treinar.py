@@ -93,14 +93,14 @@ def _subconjunto_estratificado(tarefas: list, fracao: float, semente: int = 0) -
     return escolhidas
 
 
-def _tokenizar_fim(tok, tarefa, max_chars: int) -> dict:
+def _tokenizar_fim(tok, tarefa, max_chars: int, limite_direita: int = 1500) -> dict:
     """Exemplo no formato FIM com documentação (variante A4 do plano): perda só na resposta."""
     from dataclasses import replace
 
     from save.bracos.variantes import prompt_fim
 
     t = replace(tarefa, left_context=tarefa.left_context[-max_chars:])
-    ids_prompt = tok(prompt_fim(t), add_special_tokens=False)["input_ids"]
+    ids_prompt = tok(prompt_fim(t, limite_direita), add_special_tokens=False)["input_ids"]
     ids_resp = tok(tarefa.target + FIM_FIM_DE_TEXTO, add_special_tokens=False)["input_ids"]
     return {"input_ids": ids_prompt + ids_resp, "labels": [-100] * len(ids_prompt) + ids_resp}
 
@@ -153,12 +153,17 @@ def main(
     fracao: str | None = None,
     corpus: str | None = None,
     repete: str | None = None,
+    contexto_esq: str | None = None,
+    contexto_dir: str | None = None,
 ) -> None:
     # ``epocas`` e ``posto`` só existem para as sensibilidades (épocas; posto do LoRA, com
     # alpha = 2 * posto, como no padrão r=16/alpha=32); os valores padrão são os fixados a priori.
     hp = {**HIPERPARAMETROS, **({"epocas": int(epocas)} if epocas else {})}
     if posto:
         hp = {**hp, "r": int(posto), "alpha": 2 * int(posto)}
+    if contexto_esq:  # plano do contexto longo: janelas de entrada maiores (formato FIM)
+        hp = {**hp, "max_chars_contexto": int(contexto_esq)}
+    hp = {**hp, "max_chars_direita": int(contexto_dir) if contexto_dir else 1500}
     random.seed(hp["semente"])
     torch.manual_seed(hp["semente"])
     tok = AutoTokenizer.from_pretrained(modelo_id)
@@ -186,7 +191,10 @@ def main(
                 for t, d in zip(tarefas, docs_rec, strict=True)
             ]
         else:
-            dados = [_tokenizar_fim(tok, t, hp["max_chars_contexto"]) for t in tarefas]
+            dados = [
+                _tokenizar_fim(tok, t, hp["max_chars_contexto"], hp["max_chars_direita"])
+                for t in tarefas
+            ]
     else:
         dados = [_tokenizar(tok, e, hp["max_chars_contexto"]) for e in exemplos]
     hash_dados = hashlib.sha256(

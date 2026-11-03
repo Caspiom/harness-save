@@ -28,6 +28,12 @@ CORPUS_FIXADO = {
 VERSAO = {"dev": "1.10.0", "final": "2.0.0"}
 
 
+def caminho_modelo_14b() -> str:
+    return re.search(
+        r"PRONTO 14B (\S+)", (LOGS / "baixar_novos.log").read_text(errors="ignore")
+    ).group(1)  # type: ignore[union-attr]
+
+
 def tarefas_e_apis(conjunto: str):
     v = VERSAO[conjunto]
     docs = carregar_docs(CACHE, v)

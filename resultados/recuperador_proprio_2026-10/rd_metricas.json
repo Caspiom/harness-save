@@ -1,0 +1,48 @@
+{
+ "dev": {
+  "rascunho_acha_api": 38,
+  "rascunho_api_correta": 29,
+  "n": 43,
+  "D1": {
+   "recall@1": 0.698,
+   "recall@3": 0.744,
+   "recall@5": 0.744,
+   "recall@10": 0.744,
+   "mrr": 0.717,
+   "acertos@3": 32,
+   "n": 43
+  },
+  "D2": {
+   "recall@1": 0.674,
+   "recall@3": 0.721,
+   "recall@5": 0.721,
+   "recall@10": 0.721,
+   "mrr": 0.698,
+   "acertos@3": 31,
+   "n": 43
+  }
+ },
+ "final": {
+  "rascunho_acha_api": 22,
+  "rascunho_api_correta": 16,
+  "n": 31,
+  "D1": {
+   "recall@1": 0.613,
+   "recall@3": 0.645,
+   "recall@5": 0.645,
+   "recall@10": 0.645,
+   "mrr": 0.629,
+   "acertos@3": 20,
+   "n": 31
+  },
+  "D2": {
+   "recall@1": 0.613,
+   "recall@3": 0.645,
+   "recall@5": 0.645,
+   "recall@10": 0.645,
+   "mrr": 0.629,
+   "acertos@3": 20,
+   "n": 31
+  }
+ }
+}

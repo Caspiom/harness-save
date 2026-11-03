@@ -1,0 +1,69 @@
+{
+ "V1@4": {
+  "dev": {
+   "recall@1": 0.302,
+   "recall@3": 0.488,
+   "recall@5": 0.558,
+   "recall@10": 0.674,
+   "mrr": 0.421,
+   "acertos@3": 21,
+   "n": 43
+  },
+  "final": {
+   "recall@1": 0.484,
+   "recall@3": 0.548,
+   "recall@5": 0.613,
+   "recall@10": 0.677,
+   "mrr": 0.535,
+   "acertos@3": 17,
+   "n": 31
+  }
+ },
+ "R1": {
+  "dev": {
+   "recall@1": 0.14,
+   "recall@3": 0.442,
+   "recall@5": 0.605,
+   "recall@10": 0.674,
+   "mrr": 0.332,
+   "acertos@3": 19,
+   "n": 43
+  },
+  "final": {
+   "recall@1": 0.419,
+   "recall@3": 0.516,
+   "recall@5": 0.581,
+   "recall@10": 0.677,
+   "mrr": 0.494,
+   "acertos@3": 16,
+   "n": 31
+  }
+ },
+ "R2": {
+  "perdas_dev": [
+   0.1801
+  ],
+  "perdas_final": [
+   0.1887
+  ],
+  "dev": {
+   "recall@1": 0.186,
+   "recall@3": 0.326,
+   "recall@5": 0.419,
+   "recall@10": 0.674,
+   "mrr": 0.306,
+   "acertos@3": 14,
+   "n": 43
+  },
+  "final": {
+   "recall@1": 0.129,
+   "recall@3": 0.355,
+   "recall@5": 0.419,
+   "recall@10": 0.677,
+   "mrr": 0.273,
+   "acertos@3": 11,
+   "n": 31
+  }
+ },
+ "escolhido": "R1"
+}

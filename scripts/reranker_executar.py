@@ -188,7 +188,8 @@ def main() -> None:
                 if a != e["api"] and a not in neg
             ]
             neg.append(rnd.choice(viz) if viz else rnd.choice(list(dv)))
-            grupos.append((q, [dv[e["api"]]] + [dv[a] for a in neg], [1, 0, 0, 0]))
+            docs_g = [dv[e["api"]]] + [dv[a] for a in neg]
+            grupos.append((q, docs_g, [1] + [0] * (len(docs_g) - 1)))
         rr = Reranker(lora=True)
         perdas = rr.treinar(grupos)
         saidas.setdefault("R2", {})[c] = reordenar(rr, c)

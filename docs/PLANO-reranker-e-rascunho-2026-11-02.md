@@ -39,3 +39,4 @@ Uma semente e uma execução por candidato; 31 tarefas e a variação de ≈ 3 t
 ## 7. Registro de desvios
 
 (vazio)
+- **02/11/2026, desvio de código (antes de qualquer resultado de R2, rascunho ou jusante):** a primeira execução do R2 falhou no passo ≈ 300: alguns exemplos têm menos de três negativos (o BM25 devolveu menos candidatos) e o vetor de rótulos assumia sempre quatro documentos por grupo (`Target size [8]` contra `input [6]`). Corrigido para `[1] + [0] * (n − 1)` e relançado; falha de código, e não de recurso. Resultado do R1 (zero-shot) já visto, antes da correção: *recall*@3 **0,442 no dev e 0,516 nas 31** contra 0,488 e 0,548 do V1@4; MRR 0,332 e 0,494 contra 0,421 e 0,535. O R1 não melhora a recuperação (o formato genérico não conhece a tarefa).

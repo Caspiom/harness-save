@@ -1,0 +1,210 @@
+{
+ "corpus": {
+  "S1": 322,
+  "S2": 513,
+  "n": 800,
+  "so_S2": 207,
+  "nenhum": 271,
+  "val_n": 209
+ },
+ "tarefas31": {
+  "S1": 19,
+  "S2": 22,
+  "uniao": 23,
+  "politica": 21,
+  "fracao_S2": 0.935,
+  "custo_B": 14.6,
+  "aleatorio_mesma_fracao": 21.81,
+  "auroc_31": 0.439,
+  "curva": [
+   {
+    "tau": 0.0,
+    "resolvidas": 19,
+    "fracao_S2": 0.0
+   },
+   {
+    "tau": 0.332,
+    "resolvidas": 19,
+    "fracao_S2": 0.0
+   },
+   {
+    "tau": 0.37,
+    "resolvidas": 20,
+    "fracao_S2": 0.032
+   },
+   {
+    "tau": 0.387,
+    "resolvidas": 20,
+    "fracao_S2": 0.065
+   },
+   {
+    "tau": 0.389,
+    "resolvidas": 20,
+    "fracao_S2": 0.097
+   },
+   {
+    "tau": 0.414,
+    "resolvidas": 19,
+    "fracao_S2": 0.129
+   },
+   {
+    "tau": 0.442,
+    "resolvidas": 19,
+    "fracao_S2": 0.161
+   },
+   {
+    "tau": 0.442,
+    "resolvidas": 19,
+    "fracao_S2": 0.194
+   },
+   {
+    "tau": 0.45,
+    "resolvidas": 19,
+    "fracao_S2": 0.226
+   },
+   {
+    "tau": 0.453,
+    "resolvidas": 19,
+    "fracao_S2": 0.258
+   },
+   {
+    "tau": 0.46,
+    "resolvidas": 19,
+    "fracao_S2": 0.29
+   },
+   {
+    "tau": 0.469,
+    "resolvidas": 19,
+    "fracao_S2": 0.323
+   },
+   {
+    "tau": 0.491,
+    "resolvidas": 19,
+    "fracao_S2": 0.355
+   },
+   {
+    "tau": 0.492,
+    "resolvidas": 19,
+    "fracao_S2": 0.387
+   },
+   {
+    "tau": 0.507,
+    "resolvidas": 19,
+    "fracao_S2": 0.419
+   },
+   {
+    "tau": 0.508,
+    "resolvidas": 19,
+    "fracao_S2": 0.452
+   },
+   {
+    "tau": 0.516,
+    "resolvidas": 19,
+    "fracao_S2": 0.484
+   },
+   {
+    "tau": 0.519,
+    "resolvidas": 19,
+    "fracao_S2": 0.516
+   },
+   {
+    "tau": 0.519,
+    "resolvidas": 19,
+    "fracao_S2": 0.548
+   },
+   {
+    "tau": 0.519,
+    "resolvidas": 19,
+    "fracao_S2": 0.581
+   },
+   {
+    "tau": 0.528,
+    "resolvidas": 19,
+    "fracao_S2": 0.613
+   },
+   {
+    "tau": 0.535,
+    "resolvidas": 19,
+    "fracao_S2": 0.645
+   },
+   {
+    "tau": 0.537,
+    "resolvidas": 19,
+    "fracao_S2": 0.677
+   },
+   {
+    "tau": 0.547,
+    "resolvidas": 19,
+    "fracao_S2": 0.71
+   },
+   {
+    "tau": 0.561,
+    "resolvidas": 20,
+    "fracao_S2": 0.742
+   },
+   {
+    "tau": 0.569,
+    "resolvidas": 20,
+    "fracao_S2": 0.774
+   },
+   {
+    "tau": 0.588,
+    "resolvidas": 20,
+    "fracao_S2": 0.806
+   },
+   {
+    "tau": 0.63,
+    "resolvidas": 21,
+    "fracao_S2": 0.839
+   },
+   {
+    "tau": 0.645,
+    "resolvidas": 21,
+    "fracao_S2": 0.871
+   },
+   {
+    "tau": 0.659,
+    "resolvidas": 21,
+    "fracao_S2": 0.903
+   },
+   {
+    "tau": 0.748,
+    "resolvidas": 21,
+    "fracao_S2": 0.935
+   },
+   {
+    "tau": 0.75,
+    "resolvidas": 22,
+    "fracao_S2": 0.968
+   },
+   {
+    "tau": 1.01,
+    "resolvidas": 22,
+    "fracao_S2": 1.0
+   }
+  ]
+ },
+ "candidatos": {
+  "C1": {
+   "auroc_val": 0.764
+  },
+  "C2": {
+   "auroc_val": 0.779
+  },
+  "C3": {
+   "auroc_val": 0.768
+  }
+ },
+ "escolhido": "C2",
+ "tau": {
+  "valor": 0.6619852185249329,
+  "fracao_S2_val": 0.937799043062201,
+  "meta_acerto_val": 0.596,
+  "acerto_S2_val": 0.608,
+  "acerto_S1_val": 0.344
+ },
+ "leitura": {
+  "funciona": false,
+  "economiza_sem_perder": false
+ }
+}

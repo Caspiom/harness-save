@@ -43,3 +43,6 @@ Mesmas dos planos anteriores (31 tarefas usadas em doze planos; uma execução p
 ## 7. Registro de desvios
 
 (vazio)
+- **03/11/2026, resultados (12 execuções `final-ex-<U1|U2|U3>-<adaptador>`; log `ex.log`; `scripts/rag_exemplos_jusante.py`; banco de 3.501 APIs com trecho, as 31 APIs-alvo todas cobertas):**
+  **U1 (descrição + trecho):** 1,5B 14, 7B Instruct 17, 7B base 19, 14B 19 = **69** (contra U0 = 71: 1 ganha e 3 perdidas, p = 0,62). **U2 (só o trecho):** 13, 17, 20, 19 = **69** (3 ganhas e 5 perdidas, p = 0,73). **U3 (exata + trecho):** 20, 20, 21, 21 = **82** (exata sozinha 82: 3 ganhas e 3 perdidas, p = 1,00).
+  **Leitura pelas regras registradas:** U1 e U2 **não melhoram** (soma 69 < 74; abaixo da referência 71); U3 **não sobe o teto** (82 < 85; igual a 82). **Resultado negativo: o trecho de uso não acrescenta nada à descrição, nem no cenário real nem no melhor caso.** Hipótese (não testada): os trechos foram escritos por um 7B a partir da mesma documentação e carregam pouca informação além da assinatura; o formato com trecho também é novo para os adaptadores, treinados só com a descrição.

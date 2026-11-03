@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 02/11/2026 22:08 — Categorizador 'Sistema 1' (Qwen3-Embedding + regressão logística) não roteia entre 1,5B e 14B: AUROC 0,78 na validação, 0,44 nas 31 tarefas, 21 tarefas com 93,5% a S2 (sem economia); linha encerrada
+**Por quê:** regra pré-registrada (≥21 com S2 ≤60%) não atendida; rótulos do corpus não transferem
+**Refs:** docs/PLANO-categorizador-sistema1-2026-11-02.md
+
 ## 02/11/2026 16:05 — Recuperador próprio v2 (4 épocas): jusante k=3 soma 71 (limiar 'recupera' atingido no limite), k=5 70; negativo irmão não ajuda; ruído de ~3 tarefas entre réplicas no dev
 **Por quê:** regra pré-registrada: soma ≥71 e mais ganhas que perdidas; ressalva de ruído e limiar exato
 **Refs:** docs/PLANO-recuperador-proprio-v2-2026-11-01.md

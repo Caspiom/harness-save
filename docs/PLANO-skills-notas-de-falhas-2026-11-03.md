@@ -1,0 +1,58 @@
+# Plano pré-registrado: "skills" (notas aprendidas das falhas), sem treinar pesos (03/11/2026)
+
+**Status:** registrado ANTES de qualquer execução deste plano; o hash do commit é a prova de que as regras precedem os resultados.
+Desvios entram em "Registro de desvios", em commits novos.
+
+## 1. Pergunta e motivação
+
+O artigo **WikiSkill** (arXiv:2608.27454, Tang *et al.*, 27/08/2026) melhora agentes **sem treino de pesos**: roda o agente em tarefas de treino, consolida os padrões de falha em uma base de conhecimento (a "wiki"), propõe *skills* (instruções em texto colocadas no *prompt*) e só aceita as que melhoram numa validação. Reporta ganhos médios de +12 a +24 pontos em cinco *benchmarks* (nenhum de código) com Qwen3.5/3.6, e que um 9B com *skills* supera um 27B sem elas. Li o resumo e partes do texto; os números são os do artigo, sem verificação independente.
+**Pergunta:** **notas curtas aprendidas das falhas do próprio modelo nas tarefas de treino**, postas no *prompt*, melhoram o desempenho nas 31 tarefas, **além de um texto de controle do mesmo tamanho** que não vem das falhas? É um terceiro modo de dar conhecimento ao modelo, entre os pesos (LoRA) e a documentação em contexto (RAG).
+Sugestão do usuário (03/11). Extensão exploratória, inferência apenas; não reabre a decisão do estudo de viabilidade.
+
+## 2. Modelos avaliados (sem adaptador, FIM, documentação exata de 500 caracteres)
+
+- **M14:** Qwen2.5-Coder-14B Instruct (referência: **21** nas 31; **26** no dev).
+- **M7:** Qwen2.5-Coder-7B base (referência: **12** nas 31; **9** no dev).
+Sem adaptador, porque os adaptadores foram treinados sem notas (formato novo). O 14B é o de menor espaço de ganho; o 7B base, o de maior.
+
+## 3. Evolução das notas (o "Skill Proposer", adaptado)
+
+- **Tarefas de treino:** os exemplos reais (≤ 1.10.0; **215** para o dev, sem a 1.10.0, e **258** para as 31 tarefas). Nenhuma tarefa de dev ou de avaliação entra. Divisão por API em **80% evolução** e **20% validação interna** (semente 0).
+- **Rastros:** o modelo (M14 ou M7) roda nas tarefas de evolução com o verificador; guardam-se as falhas (resposta gerada, alvo, motivo).
+- **Proposta:** o **próprio Qwen2.5-Coder-14B Instruct** (chat, determinístico, sem adaptador) lê as falhas em lotes de 20 e escreve notas gerais e curtas (cada nota: padrão de erro e como evitar); uma segunda chamada **funde** as notas em **no máximo 20 notas e 2.000 caracteres**, sem citar tarefas nem respostas literais.
+- **Porta (*gating*):** as notas só são aceitas se a acurácia **com notas** na validação interna for **≥ a sem notas + 1 tarefa**; senão, o resultado é "nenhuma nota encontrada" e não vai às 31 (registrado).
+- **Iterações:** K = 2 (a segunda reexecuta o modelo com as notas aceitas na evolução, recolhe as falhas restantes e propõe atualização, também com porta). Ao final, o texto aprovado é **fixado antes de qualquer execução no dev ou nas 31**.
+
+## 4. Condições avaliadas (todas pré-registradas)
+
+| Id | Notas no *prompt* (comentário antes da documentação) |
+|---|---|
+| K0 | sem notas (referências já medidas: M14 21; M7 12) |
+| K1 | **notas evoluídas do próprio modelo** (das falhas dele) |
+| K2 | **controle:** notas **gerais sobre PyTorch**, escritas pelo mesmo 14B **sem ver nenhuma falha**, mesmo tamanho (≤ 2.000 caracteres) |
+| K3 | **transferência:** as notas evoluídas **do outro modelo** (M7 usa as de M14 e vice-versa) |
+
+Execuções: no **dev** (43 tarefas), K1, K2 e K3 para M14 e M7 = **6**; nas **31 tarefas**, as mesmas **6**, para as notas fixadas (o dev serve para checar o descasamento e relatar, sem escolher: a configuração é única). Total de 12 execuções determinísticas. Implementação: `prompt_fim` ganha o parâmetro `notas` (comentário antes da documentação; padrão `None`, sem alterar execuções anteriores).
+
+## 5. Medidas e regras (fixadas antes)
+
+- Tarefas resolvidas por modelo e condição; ganhas/perdidas pareadas contra K0 e contra K2; teste dos sinais com Bonferroni para quatro comparações (K1 e K3 contra K0, K1 contra K2 e K3 contra K2).
+- **"As notas ajudam":** nas 31 tarefas, K1 ≥ K0 + 3 (M14 ≥ 24; M7 ≥ 15) **e** mais ganhas que perdidas. **"Além do controle":** K1 ≥ K2 + 2 e mais ganhas que perdidas contra K2 (separa notas aprendidas de texto extra no *prompt*). **"Transfere":** K3 ≥ K0 + 3 nos dois modelos.
+- Soma dentro de ±2 de K0: "dentro do ruído" (variação de ≈ 3 tarefas entre execuções).
+- Qualquer resultado, inclusive nulo ou "nenhuma nota encontrada". Nenhuma variante depois de ver as 31 tarefas.
+
+## 6. Orçamento e ordem
+
+Inferência apenas: rastros nas 215 e 258 tarefas para M14 e M7 (≈ 10 min cada), propostas (≈ 15 a 20 chamadas curtas do 14B), portas e 12 execuções de avaliação: **≈ 2 h de GPU**. Sequencial, `modellease`, **depois do contexto longo e da rodada dos modelos recentes** (fila: uma tarefa de GPU por vez), `nvidia-smi`/`docker ps` antes (se o Qwen3.8 estiver residente, pedir autorização), *heartbeat* de 5 min com porcentagem, sem repetição automática após falha de recurso.
+
+## 7. Ameaças à validade (declaradas)
+
+- **Transferência de versão:** as notas vêm de tarefas de versões ≤ 1.10.0 e são aplicadas a tarefas da 2.0.0 (API introduzida ou depreciada); regras sobre o passado podem enganar.
+- **Pouco material:** 215 a 258 tarefas, ~ 20% delas falhas do 14B (menos de 60 falhas); o 7B base falha mais (~ 60%), mas com notas de pior qualidade.
+- **Autoria das notas:** o 14B é também o modelo avaliado (M14), o que favorece K1; o controle K2 usa o mesmo autor.
+- **Ruído:** 31 tarefas usadas em dezesseis planos e ≈ 3 tarefas de variação entre execuções; formato de *prompt* novo para os modelos (sem adaptador).
+- O artigo não avalia código; o ganho lá pode não existir aqui.
+
+## 8. Registro de desvios
+
+(vazio)

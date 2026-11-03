@@ -85,6 +85,7 @@ def executar_fim_recuperado(
     diretorio: Path | str,
     execucao: str,
     max_tokens: int = 128,
+    limite: int = 350,
 ) -> Path:
     """FIM com documentos recuperados (tentativa única), mesma telemetria e verificador."""
     from save.bracos.variantes import prompt_fim_com_documentos
@@ -92,7 +93,7 @@ def executar_fim_recuperado(
     with Telemetria(EXPERIMENTO, diretorio=diretorio, execucao=execucao) as telemetria:
         for tarefa, docs in zip(tarefas, documentos, strict=True):
             resposta = backend.gerar_bruto(
-                prompt_fim_com_documentos(tarefa, docs), max_tokens=max_tokens
+                prompt_fim_com_documentos(tarefa, docs, limite), max_tokens=max_tokens
             )
             codigo = extrair_codigo(resposta.texto)
             resultado = verificar_correspondencia(codigo, tarefa.target)

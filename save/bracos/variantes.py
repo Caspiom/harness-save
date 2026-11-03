@@ -55,9 +55,9 @@ def prompt_fim(tarefa: Tarefa) -> str:
     return f"{FIM_PREFIXO}{prefixo}{FIM_SUFIXO}{tarefa.right_context[:LIMITE_DIREITA]}{FIM_MEIO}"
 
 
-def prompt_fim_com_documentos(tarefa: Tarefa, documentos: list[str]) -> str:
-    """Prompt FIM com documentação recuperada (350 caracteres por documento), sem a exata."""
-    corpo = "\n".join(d[:350] for d in documentos)
+def prompt_fim_com_documentos(tarefa: Tarefa, documentos: list[str], limite: int = 350) -> str:
+    """Prompt FIM com documentação recuperada (``limite`` caracteres por documento), sem a exata."""
+    corpo = "\n".join(d[:limite] for d in documentos)
     texto = f"Documentação recuperada da versão-alvo ({tarefa.versao_alvo}):\n{corpo}"
     comentario = "\n".join(f"# {linha}" for linha in texto.splitlines())
     prefixo = f"{comentario}\n{tarefa.left_context}"

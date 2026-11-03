@@ -33,6 +33,7 @@ def executar_variante(
     max_tokens: int = 512,
     teto_tentativas: int = 3,
     limite_direita: int = 1500,
+    notas: str | None = None,
 ) -> Path:
     """Roda uma variante em todas as tarefas e grava a telemetria (uma linha por tentativa)."""
     tentativas_max = 1 if variante == "A4" else teto_tentativas
@@ -42,7 +43,7 @@ def executar_variante(
             for tentativa in range(1, tentativas_max + 1):
                 if variante == "A4":
                     resposta = backend.gerar_bruto(
-                        prompt_fim(tarefa, limite_direita), max_tokens=min(max_tokens, 128)
+                        prompt_fim(tarefa, limite_direita, notas), max_tokens=min(max_tokens, 128)
                     )
                 else:
                     resposta = backend.gerar(

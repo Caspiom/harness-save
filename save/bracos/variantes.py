@@ -48,9 +48,16 @@ def mensagens_variante(
     return mensagens
 
 
-def prompt_fim(tarefa: Tarefa, limite_direita: int = LIMITE_DIREITA) -> str:
-    """Prompt FIM bruto (A4): documentação como comentário no início do prefixo."""
-    comentario = "\n".join(f"# {linha}" for linha in _documentacao(tarefa).splitlines())
+def prompt_fim(
+    tarefa: Tarefa, limite_direita: int = LIMITE_DIREITA, notas: str | None = None
+) -> str:
+    """Prompt FIM bruto (A4): documentação como comentário no início do prefixo.
+
+    ``notas`` (plano das *skills*): texto aprendido das falhas, comentado antes da documentação."""
+    texto = _documentacao(tarefa)
+    if notas:
+        texto = f"Notas aprendidas de erros anteriores:\n{notas}\n\n{texto}"
+    comentario = "\n".join(f"# {linha}" for linha in texto.splitlines())
     prefixo = f"{comentario}\n{tarefa.left_context}"
     return f"{FIM_PREFIXO}{prefixo}{FIM_SUFIXO}{tarefa.right_context[:limite_direita]}{FIM_MEIO}"
 

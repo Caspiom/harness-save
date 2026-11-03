@@ -47,11 +47,19 @@ class TransformersBackend:
         temperatura: float = 0.0,
         semente: int | None = None,
         adaptador: str | None = None,
+        chat_kwargs: dict | None = None,
+        classe_modelo: str | None = None,
+        remover_raciocinio: bool = False,
     ) -> None:
         self.modelo_id = modelo_id
         # Diretório de um adaptador LoRA (Etapa B), fundido ao modelo ao carregar. O
         # identificador do manifesto vai para a telemetria (campo ``adaptador``).
         self.adaptador = adaptador
+        # modelos novos: argumentos do gabarito de chat (ex.: enable_thinking), classe de carga
+        # (``image_text`` para checkpoints multimodais) e remoção do bloco de raciocínio da resposta
+        self.chat_kwargs = chat_kwargs or {}
+        self.classe_modelo = classe_modelo
+        self.remover_raciocinio = remover_raciocinio
         self.adaptador_id = self._ler_id_adaptador(adaptador)
         self.revisao = revisao
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -83,9 +91,15 @@ class TransformersBackend:
             return
         kwargs = {"revision": self.revisao} if self.revisao else {}
         self._tokenizer = AutoTokenizer.from_pretrained(self.modelo_id, **kwargs)
-        self._modelo = AutoModelForCausalLM.from_pretrained(
-            self.modelo_id, dtype=self.dtype, **kwargs
-        ).to(self.device)
+        if self.classe_modelo == "image_text":
+            from transformers import AutoModelForImageTextToText
+
+            classe = AutoModelForImageTextToText
+        else:
+            classe = AutoModelForCausalLM
+        self._modelo = classe.from_pretrained(self.modelo_id, dtype=self.dtype, **kwargs).to(
+            self.device
+        )
         if self.adaptador:
             from peft import PeftModel
 
@@ -182,8 +196,11 @@ class TransformersBackend:
 
         gerados = saida[0][n_entrada:]
         n_saida = int(gerados.shape[-1])
+        texto = self._tokenizer.decode(gerados, skip_special_tokens=True)
+        if self.remover_raciocinio:
+            texto = texto.split("</think>")[-1] if "</think>" in texto else ""
         return Resposta(
-            texto=self._tokenizer.decode(gerados, skip_special_tokens=True),
+            texto=texto,
             tokens_entrada=n_entrada,
             tokens_saida=n_saida,
             ms=ms,
@@ -198,7 +215,7 @@ class TransformersBackend:
         turnos = [{"role": PAPEL_PARA_CHAT[m.papel], "content": m.conteudo} for m in mensagens]
         if getattr(self._tokenizer, "chat_template", None):
             return self._tokenizer.apply_chat_template(
-                turnos, tokenize=False, add_generation_prompt=True
+                turnos, tokenize=False, add_generation_prompt=True, **self.chat_kwargs
             )
         corpo = "\n\n".join(f"{t['role']}: {t['content']}" for t in turnos)
         return f"{corpo}\n\nassistant:"

@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 03/11/2026 02:14 — Janela de contexto completa na inferência (8.000 caracteres à direita) sobe o RAG de 71 para 75 (4 ganhas/0 perdidas, não significativo); RAG com exemplos de uso não ajuda (69; 82 com exata)
+**Por quê:** regras pré-registradas: janela completa atinge 'melhora' (≥74); exemplos de uso não; documentos a 1000 não somam
+**Refs:** docs/PLANO-janela-completa-2026-11-03.md, docs/PLANO-rag-exemplos-de-uso-2026-11-03.md
+
 ## 03/11/2026 01:12 — Reranker (R1/R2) e rascunho (D1/D2) não melhoram o recuperador V1@4: jusante R 67, D1 72, D2 70 contra 71; D1 sobe o recall (0,64) mas é o 14B já adivinhando a API; resultado negativo
 **Por quê:** regra pré-registrada exigia soma ≥74 e mais ganhas que perdidas
 **Refs:** docs/PLANO-reranker-e-rascunho-2026-11-02.md

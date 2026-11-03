@@ -56,3 +56,4 @@ Inferência apenas: rastros nas 215 e 258 tarefas para M14 e M7 (≈ 10 min cada
 ## 8. Registro de desvios
 
 (vazio)
+- **03/11/2026, correção de orçamento e simplificação (antes de qualquer execução deste plano):** a medição das execuções existentes mostra **8,9 s por tarefa no 14B e 6,2 s no 7B base** sem adaptador (sem fim de texto, as 128 *tokens* são geradas), o que eleva o custo das evoluções a ≈ 85 e ≈ 60 min por modelo com K = 2. Para caber no tempo, **cada modelo evolui um único conjunto de notas**, a partir dos **215 exemplos sem a 1.10.0** (o mesmo conjunto serve ao dev e às 31 tarefas; não contém nenhuma tarefa de dev nem de avaliação), em vez de dois conjuntos (215 e 258). Nova estimativa: ≈ 2,5 h de evolução + ≈ 1 h de avaliação = **≈ 3,5 h de GPU**. A chave de API usada na divisão 80/20 é extraída do alvo (nome pontilhado antes do primeiro parêntese). As regras da seção 5 não mudam.

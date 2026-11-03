@@ -111,3 +111,25 @@ def test_main_do_treino_nao_sombreia_nomes_do_modulo() -> None:
         for a in n.names
     }
     assert "Path" not in importados
+
+
+def test_limite_direita_parametrizado_nao_muda_o_padrao():
+    from save.bracos.variantes import prompt_fim, prompt_fim_com_documentos
+    from save.experimentos.passo_zero_versao import Tarefa
+
+    t = Tarefa(
+        id_tarefa="x",
+        biblioteca="torch",
+        versao_alvo="2.0.0",
+        enunciado="",
+        observacao="doc",
+        left_context="a = ",
+        right_context="z" * 4000,
+        target="f()",
+    )
+    assert prompt_fim(t) == prompt_fim(t, 1500)
+    assert len(prompt_fim(t, 8000)) > len(prompt_fim(t)) + 2000
+    assert prompt_fim_com_documentos(t, ["d"]) == prompt_fim_com_documentos(t, ["d"], 350, 1500)
+    assert len(prompt_fim_com_documentos(t, ["d"], 350, 8000)) > len(
+        prompt_fim_com_documentos(t, ["d"])
+    )

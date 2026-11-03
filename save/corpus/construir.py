@@ -35,7 +35,7 @@ def tokens(texto: str) -> list[str]:
     return _TOKEN.findall(texto)
 
 
-def carregar_docs(cache: Path, versao: str) -> dict[str, str]:
+def carregar_docs(cache: Path, versao: str, limite: int = LIMITE_DOC) -> dict[str, str]:
     """API -> documentação (assinatura + descrição, truncada), da versão."""
     nome = f"torch/v_{versao.replace('.', '_')}.jsonl"
     with tarfile.open(cache / "package_apis.tar.gz") as tar:
@@ -50,7 +50,7 @@ def carregar_docs(cache: Path, versao: str) -> dict[str, str]:
         chave = d.get("API_Usage") or d.get("API_Call")
         if chave:
             texto = f"{d.get('Signature', '')}\n\n{d.get('Detailed_Description', '')}"
-            docs[chave] = texto[:LIMITE_DOC]
+            docs[chave] = texto[:limite]
     return docs
 
 

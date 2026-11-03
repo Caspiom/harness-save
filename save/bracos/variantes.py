@@ -48,17 +48,22 @@ def mensagens_variante(
     return mensagens
 
 
-def prompt_fim(tarefa: Tarefa) -> str:
+def prompt_fim(tarefa: Tarefa, limite_direita: int = LIMITE_DIREITA) -> str:
     """Prompt FIM bruto (A4): documentação como comentário no início do prefixo."""
     comentario = "\n".join(f"# {linha}" for linha in _documentacao(tarefa).splitlines())
     prefixo = f"{comentario}\n{tarefa.left_context}"
-    return f"{FIM_PREFIXO}{prefixo}{FIM_SUFIXO}{tarefa.right_context[:LIMITE_DIREITA]}{FIM_MEIO}"
+    return f"{FIM_PREFIXO}{prefixo}{FIM_SUFIXO}{tarefa.right_context[:limite_direita]}{FIM_MEIO}"
 
 
-def prompt_fim_com_documentos(tarefa: Tarefa, documentos: list[str], limite: int = 350) -> str:
+def prompt_fim_com_documentos(
+    tarefa: Tarefa,
+    documentos: list[str],
+    limite: int = 350,
+    limite_direita: int = LIMITE_DIREITA,
+) -> str:
     """Prompt FIM com documentação recuperada (``limite`` caracteres por documento), sem a exata."""
     corpo = "\n".join(d[:limite] for d in documentos)
     texto = f"Documentação recuperada da versão-alvo ({tarefa.versao_alvo}):\n{corpo}"
     comentario = "\n".join(f"# {linha}" for linha in texto.splitlines())
     prefixo = f"{comentario}\n{tarefa.left_context}"
-    return f"{FIM_PREFIXO}{prefixo}{FIM_SUFIXO}{tarefa.right_context[:LIMITE_DIREITA]}{FIM_MEIO}"
+    return f"{FIM_PREFIXO}{prefixo}{FIM_SUFIXO}{tarefa.right_context[:limite_direita]}{FIM_MEIO}"

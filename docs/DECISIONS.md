@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 04/11/2026 16:18 — Variação entre sementes de treino (1,5B e 7B base): amplitude de até 4 tarefas nas 31; diferenças de até 4 num único treino (71→75, 84 vs 82) não são distinguíveis; 7B base mais estável
+**Por quê:** regra pré-registrada (amplitude ≥3) atendida; números da semente 0 tendem a ser otimistas no cenário real
+**Refs:** docs/PLANO-variacao-entre-sementes-2026-11-04.md
+
 ## 04/11/2026 13:29 — Skills: nenhuma nota aceita pela porta (controle +2 nas 31, -4 no dev); Qwen3.5-9B com recuperação 13/31 (exata 24); ajuste fino do 9B inviável (OOM, 104 s/passo)
 **Por quê:** regras pré-registradas; 9B depende da documentação exata; kernel OOM mata treino e executor
 **Refs:** docs/PLANO-skills-notas-de-falhas-2026-11-03.md, docs/PLANO-qwen35-9b-rag-e-ajuste-2026-11-04.md

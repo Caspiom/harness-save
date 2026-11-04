@@ -615,6 +615,49 @@ def rel_distratores() -> str:
     return txt
 
 
+def rel_recuperador2() -> str:
+    txt = "## Recuperador-2: negativos difíceis minerados pelo Qwen3-Embedding sem treino\n"
+    rb = {}
+    for c in ("dev", "final"):
+        p = Path(f"resultados/recuperador_proprio_2026-10/rn_{c}.json")
+        if p.exists():
+            rb[c] = json.loads(p.read_text())["4"]
+    refs = {"dev": 0.488, "final": 0.548}
+    if rb:
+        txt += tabela(
+            ["Conjunto", "recall@3", "recall@5", "MRR", "referência V1@4 (recall@3)"],
+            [
+                [c, r["recall@3"], r.get("recall@5", "-"), r.get("mrr", "-"), refs[c]]
+                for c, r in rb.items()
+            ],
+        )
+        if len(rb) == 2:
+            melhor = rb["final"]["recall@3"] >= 0.613 and rb["dev"]["recall@3"] >= 0.535
+            txt += f"\n- Regra de recuperação ('melhor': 31 >= 0,613 e dev >= 0,535): **{'ATENDE' if melhor else 'não atende'}** (dev {rb['dev']['recall@3']}; 31: {rb['final']['recall@3']}).\n"
+    else:
+        txt += "\n- Treino ainda não concluído.\n"
+    w1r = log_resultados(LOGS / "jan.log", "final-jan-W1r-")
+    arq = Path("/home/mavigo/Projetos/TRM-Experimentos/fila/logs/recuperador-2.log")
+    jus = log_resultados(arq, "final-rn-")
+    if jus:
+        sj, g, p_ = sum(v[0] for v in jus.values()), 0, 0
+        for n in jus:
+            x, y = par(ok_de(jus[n][1]), ok_de(w1r[n][1]))
+            g, p_ = g + x, p_ + y
+        txt += (
+            f"\n**Jusante (4 adaptadores antigos, direita 8.000):** "
+            + ", ".join(f"{n} {v[0]}" for n, v in jus.items())
+            + f" → soma **{sj}** (referência 75; regra: >= 79 e mais ganhas que perdidas) · ganhas/perdidas {g}/{p_} (p = {sinais(g, p_):.2f}) → **{'MELHORA' if sj >= 79 and g > p_ else 'sem melhora'}**.\n"
+        )
+    return txt
+
+
+def rel_qwen35_fla() -> str:
+    if Path("resultados/qwen35_2026-11/p2_INVIAVEL_fla.json").exists():
+        return "## Qwen3.5-9B com fla\n\n**Inviável:** o treino não atingiu o passo 5 no tempo da guarda (ou estourou a memória) mesmo com o `flash-linear-attention`. Encerrado sem resultado, como previsto no plano.\n"
+    return rel_qwen35_lora()
+
+
 RELS = {
     "contexto-longo": rel_contexto_longo,
     "modelos-recentes": rel_modelos_recentes,
@@ -624,6 +667,8 @@ RELS = {
     "variacao-sementes": rel_sementes,
     "sementes-2": rel_sementes2,
     "distratores": rel_distratores,
+    "recuperador-2": rel_recuperador2,
+    "qwen35-fla": rel_qwen35_fla,
 }
 
 

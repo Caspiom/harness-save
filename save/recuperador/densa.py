@@ -179,6 +179,9 @@ class Codificador:
                         )
                         negativos.append(docs[p["versao"]][api_i])
                         apis_neg.append(api_i)
+                    for api_m in p.get("neg_minerados", ()):  # negativos difíceis minerados
+                        negativos.append(docs[p["versao"]][api_m])
+                        apis_neg.append(api_m)
                 q = self._forward(consultas, True)
                 d = self._forward(positivos + negativos)
                 score = q @ d.T / temperatura

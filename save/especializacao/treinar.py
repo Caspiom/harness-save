@@ -105,6 +105,23 @@ def _tokenizar_fim(tok, tarefa, max_chars: int, limite_direita: int = 1500) -> d
     return {"input_ids": ids_prompt + ids_resp, "labels": [-100] * len(ids_prompt) + ids_resp}
 
 
+def _tokenizar_chat_a1(tok, tarefa, max_chars: int, chat_kwargs: dict | None = None) -> dict:
+    """Exemplo no formato de chat da variante A1 (direita + documentação); perda só na resposta."""
+    from dataclasses import replace
+
+    from save.bracos.variantes import mensagens_variante
+
+    t = replace(tarefa, left_context=tarefa.left_context[-max_chars:])
+    turnos = [{"role": PAPEL[m.papel], "content": m.conteudo} for m in mensagens_variante(t, "A1")]
+    prompt = tok.apply_chat_template(
+        turnos, tokenize=False, add_generation_prompt=True, **(chat_kwargs or {})
+    )
+    resposta = f"```python\n{tarefa.target}\n```<|im_end|>"
+    ids_prompt = tok(prompt, add_special_tokens=False)["input_ids"]
+    ids_resp = tok(resposta, add_special_tokens=False)["input_ids"]
+    return {"input_ids": ids_prompt + ids_resp, "labels": [-100] * len(ids_prompt) + ids_resp}
+
+
 CHECKPOINT_A_CADA = 5  # passos de otimização (~2 min); limita a perda se a máquina cair
 
 
@@ -155,6 +172,8 @@ def main(
     repete: str | None = None,
     contexto_esq: str | None = None,
     contexto_dir: str | None = None,
+    classe_modelo: str | None = None,
+    sem_raciocinio: str | None = None,
 ) -> None:
     # ``epocas`` e ``posto`` só existem para as sensibilidades (épocas; posto do LoRA, com
     # alpha = 2 * posto, como no padrão r=16/alpha=32); os valores padrão são os fixados a priori.
@@ -164,13 +183,25 @@ def main(
     if contexto_esq:  # plano do contexto longo: janelas de entrada maiores (formato FIM)
         hp = {**hp, "max_chars_contexto": int(contexto_esq)}
     hp = {**hp, "max_chars_direita": int(contexto_dir) if contexto_dir else 1500}
+    chat_kwargs = {"enable_thinking": False} if sem_raciocinio else {}
+    if (
+        classe_modelo == "image_text"
+    ):  # modelo híbrido (atenção linear): inclui as projeções dessas camadas
+        hp = {**hp, "alvos": [*hp["alvos"], "in_proj_qkv", "in_proj_z", "out_proj"]}
     random.seed(hp["semente"])
     torch.manual_seed(hp["semente"])
     tok = AutoTokenizer.from_pretrained(modelo_id)
     exemplos = carregar_exemplos_treino()
     if reter:
         exemplos = [e for e in exemplos if e["versao"] != reter]
-    if formato in ("fim", "fimrec"):
+    if formato == "chata1":
+        tarefas = carregar_tarefas_treino(reter=reter or None)
+        exemplos = [
+            {"versao": t.versao_alvo, "left_context": t.left_context, "target": t.target}
+            for t in tarefas
+        ]
+        dados = [_tokenizar_chat_a1(tok, t, hp["max_chars_contexto"], chat_kwargs) for t in tarefas]
+    elif formato in ("fim", "fimrec"):
         tarefas = carregar_tarefas_treino(reter=reter or None)
         if fracao:
             tarefas = _subconjunto_estratificado(tarefas, float(fracao))
@@ -207,7 +238,13 @@ def main(
         flush=True,
     )
 
-    modelo = AutoModelForCausalLM.from_pretrained(modelo_id, dtype=torch.bfloat16).to("cuda")
+    if classe_modelo == "image_text":
+        from transformers import AutoModelForImageTextToText
+
+        classe = AutoModelForImageTextToText
+    else:
+        classe = AutoModelForCausalLM
+    modelo = classe.from_pretrained(modelo_id, dtype=torch.bfloat16).to("cuda")
     modelo.gradient_checkpointing_enable()
     modelo.enable_input_require_grads()
     modelo = get_peft_model(

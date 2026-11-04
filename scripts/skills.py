@@ -47,7 +47,7 @@ def rodar(backend, tarefas, nome: str, notas: str | None) -> dict[str, dict]:
     res: dict[str, dict] = {}
     for linha in caminho_t.read_text().splitlines():
         x = json.loads(linha)
-        res[x["id_tarefa"]] = {
+        res[f"{x.get('versao_alvo')}|{x['id_tarefa']}"] = {
             "ok": bool(x["ok"]),
             "gerado": x.get("texto_gerado") or "",
             "motivo": x.get("motivo_falha") or "",
@@ -101,7 +101,7 @@ def evoluir(m: str) -> None:
     print(f"EVOLUCAO {m}: {len(evo)} tarefas de evolução, {len(val)} de validação", flush=True)
     alvo = backend_de(m)
     proposer = alvo if m == "M14" else TransformersBackend(MODELOS["M14"](), semente=0)
-    por_id = {t.id_tarefa: t for t in tarefas}
+    por_id = {f"{t.versao_alvo}|{t.id_tarefa}": t for t in tarefas}  # ids se repetem entre versões
     notas = ""
     log: list[dict] = []
     acc_val = sum(r["ok"] for r in rodar(alvo, val, f"ev-{m}-val0", None).values())
@@ -202,7 +202,7 @@ def avaliar(m: str, cond: str, conj: str) -> None:
             {
                 "acertos": ac,
                 "n": len(res),
-                "por_tarefa": {i: r["ok"] for i, r in res.items()},
+                "por_tarefa": {i.split("|")[-1]: r["ok"] for i, r in res.items()},
                 "notas_chars": len(notas),
             }
         )

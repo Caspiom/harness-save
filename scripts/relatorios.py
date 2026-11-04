@@ -549,6 +549,72 @@ def rel_sementes2() -> str:
     return txt + "\n"
 
 
+def _valores_sementes(n: str, c: str) -> list[int]:
+    """Valores (31 tarefas) do adaptador padrão por semente: semente 0 (execução original) e as medidas."""
+    S = Path("resultados/sementes_2026-11")
+    w2, w1r = (
+        log_resultados(LOGS / "jan.log", "final-jan-W2-"),
+        log_resultados(LOGS / "jan.log", "final-jan-W1r-"),
+    )
+    ref0 = {
+        ("1_5b", "A"): M / "2026-10-30_melhoria_prompt_23.jsonl",
+        ("7b-base", "A"): M / "2026-10-31_melhoria_prompt_16.jsonl",
+        ("14b", "A"): M / "2026-10-31_melhoria_prompt_20.jsonl",
+        (n, "B"): Path(w2[n][1]),
+        (n, "C"): Path(w1r[n][1]),
+    }
+    vals = [sum(ok_de(ref0[(n, c)]).values())]
+    for sem in range(1, 5):
+        p = S / f"{n}_s{sem}_{c}.json"
+        if p.exists():
+            vals.append(json.loads(p.read_text())["acertos"])
+    return vals
+
+
+def rel_distratores() -> str:
+    import statistics as st
+
+    D = Path("resultados/distratores_2026-11")
+    linhas, regra = [], []
+    for n in ("1_5b", "7b-base"):
+        for c, nome in (("A", "exata, direita 1.500"), ("C", "recuperador V1@4, direita 8.000")):
+            base = _valores_sementes(n, c)
+            novos = []
+            for sem in (0, 1):
+                p = D / f"{n}_s{sem}_{c}.json"
+                if p.exists():
+                    novos.append(json.loads(p.read_text())["acertos"])
+            mb = st.mean(base)
+            mn = st.mean(novos) if novos else None
+            linhas.append(
+                [
+                    n,
+                    nome,
+                    f"{mb:.1f} ({len(base)} sem.: {base})",
+                    f"{mn:.1f} ({novos})" if novos else "pendente",
+                    f"{mn - mb:+.1f}" if novos else "-",
+                ]
+            )
+            regra.append((n, c, mb, mn, len(novos)))
+    txt = "## Adaptadores treinados com listas simuladas de documentos (distratores)\n" + tabela(
+        [
+            "Modelo",
+            "Cenário",
+            "Padrão (média das sementes)",
+            "Distratores (sementes 0, 1)",
+            "Diferença das médias",
+        ],
+        linhas,
+    )
+    ok = all(r[4] == 2 for r in regra)
+    if ok:
+        melhora = all(r[3] >= r[2] + 3 for r in regra if r[1] == "C") and all(
+            r[3] >= r[2] - 2 for r in regra if r[1] == "A"
+        )
+        txt += f"\n- **Regra** (média das duas sementes no cenário C >= padrão + 3 nos dois modelos, e cenário A sem piorar mais que 2): **{'MELHORA no cenário real' if melhora else 'sem melhora'}**.\n"
+    return txt
+
+
 RELS = {
     "contexto-longo": rel_contexto_longo,
     "modelos-recentes": rel_modelos_recentes,
@@ -557,6 +623,7 @@ RELS = {
     "qwen35-lora": rel_qwen35_lora,
     "variacao-sementes": rel_sementes,
     "sementes-2": rel_sementes2,
+    "distratores": rel_distratores,
 }
 
 

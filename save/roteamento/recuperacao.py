@@ -87,3 +87,38 @@ def documentos_recuperados(tarefas: list, cache, cfg_nome: str = CONFIGURACAO_ES
         consulta = consulta_da_configuracao(t.left_context, t.right_context, cfg)
         saida.append([docs[a][:350] for a in indice.melhores(consulta, cfg["k"])])
     return saida
+
+
+def documentos_simulados(
+    tarefas: list, cache, p_exato: float = 0.55, k: int = 3, semente: int = 0
+) -> list:
+    """Listas de ``k`` documentos (350 caracteres) que **simulam** uma recuperação imperfeita.
+
+    Plano dos distratores: o documento exato da tarefa entra com probabilidade ``p_exato`` (em
+    posição aleatória); os demais são os vizinhos do BM25 (consulta b) sem o exato. Não usa
+    nenhum recuperador treinado."""
+    import random
+
+    from save.corpus.construir import carregar_docs
+
+    cfg = CONFIGURACOES[CONFIGURACAO_ESCOLHIDA]
+    indices: dict[str, tuple[BM25, dict[str, str]]] = {}
+    saida = []
+    for i, t in enumerate(tarefas):
+        if t.versao_alvo not in indices:
+            docs = carregar_docs(cache, t.versao_alvo)
+            indices[t.versao_alvo] = (BM25({a: f"{a} {x}" for a, x in docs.items()}), docs)
+        indice, docs = indices[t.versao_alvo]
+        consulta = consulta_da_configuracao(t.left_context, t.right_context, cfg)
+        exato = t.observacao[:350]
+        vizinhos = [
+            docs[a][:350] for a in indice.melhores(consulta, k + 6) if docs[a][:350] != exato
+        ]
+        rng = random.Random(semente * 100003 + i)
+        if rng.random() < p_exato:
+            lista = vizinhos[: k - 1]
+            lista.insert(rng.randrange(len(lista) + 1), exato)
+        else:
+            lista = vizinhos[:k]
+        saida.append(lista)
+    return saida

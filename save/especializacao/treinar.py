@@ -204,7 +204,7 @@ def main(
             for t in tarefas
         ]
         dados = [_tokenizar_chat_a1(tok, t, hp["max_chars_contexto"], chat_kwargs) for t in tarefas]
-    elif formato in ("fim", "fimrec"):
+    elif formato in ("fim", "fimrec", "fimsim"):
         tarefas = carregar_tarefas_treino(reter=reter or None)
         if fracao:
             tarefas = _subconjunto_estratificado(tarefas, float(fracao))
@@ -216,7 +216,17 @@ def main(
             {"versao": t.versao_alvo, "left_context": t.left_context, "target": t.target}
             for t in tarefas
         ]
-        if formato == "fimrec":
+        if (
+            formato == "fimsim"
+        ):  # plano dos distratores: listas que simulam a recuperação imperfeita
+            from save.roteamento.recuperacao import documentos_simulados
+
+            docs_sim = documentos_simulados(tarefas, Path("dados/tarefas"), semente=hp["semente"])
+            dados = [
+                _tokenizar_fim_rec(tok, t, d, hp["max_chars_contexto"])
+                for t, d in zip(tarefas, docs_sim, strict=True)
+            ]
+        elif formato == "fimrec":
             from save.roteamento.recuperacao import documentos_recuperados
 
             docs_rec = documentos_recuperados(tarefas, Path("dados/tarefas"))

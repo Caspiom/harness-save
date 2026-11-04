@@ -309,10 +309,121 @@ def rel_skills() -> str:
     return txt
 
 
+def _n1(conj: str) -> tuple[dict[str, bool], int]:
+    d = json.loads(Path(f"resultados/modelos_recentes_2026-11/N1_{conj}.json").read_text())
+    return d["por_tarefa"], d["acertos"]
+
+
+def _carrega_q35(chave: str) -> dict | None:
+    p = Path(f"resultados/qwen35_2026-11/{chave}.json")
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def rel_qwen35_rag() -> str:
+    linhas, leitura = [], []
+    for conj, ref_exata, ref_loc in (
+        ("dev", 18, "n/a"),
+        ("final", 24, "14B e 7B base: 20 cada (W1r)"),
+    ):
+        r = _carrega_q35(f"p1_{conj}")
+        base, _ = _n1(conj)
+        if r:
+            g, p = par(r["por_tarefa"], base)
+            linhas.append(
+                [
+                    conj,
+                    f"{r['acertos']}/{r['n']}",
+                    r["primeira_tentativa"],
+                    r["truncadas"],
+                    r["maior_prompt"],
+                    f"{ref_exata} (g/p {g}/{p})",
+                    ref_loc,
+                ]
+            )
+            if conj == "final":
+                leitura.append(
+                    f"- Regra: ≥ 22 nas 31 = iguala ou supera os melhores locais com recuperação (20) → **{'ATENDE' if r['acertos'] >= 22 else 'não atende'}** ({r['acertos']})."
+                )
+        else:
+            linhas.append([conj, "pendente", "-", "-", "-", ref_exata, ref_loc])
+    return (
+        "## P1: Qwen3.5-9B sem treino com documentos recuperados (V1@4, top 3)\n"
+        + tabela(
+            [
+                "Conjunto",
+                "Resolvidas",
+                "1ª tentativa",
+                "Truncadas",
+                "Maior prompt",
+                "N1 exata (g/p)",
+                "Melhores locais com recuperação",
+            ],
+            linhas,
+        )
+        + "\n"
+        + "\n".join(leitura)
+        + "\n"
+    )
+
+
+def rel_qwen35_lora() -> str:
+    b_dev, a_dev = _n1("dev")
+    b_fin, a_fin = _n1("final")
+    linhas = []
+    res = {}
+    for conj, base, ref in (("dev", b_dev, a_dev), ("final", b_fin, a_fin)):
+        for s in ("exata", "rag"):
+            r = _carrega_q35(f"p2_{conj}_{s}")
+            res[(conj, s)] = r
+            if r:
+                refv = (
+                    ref if s == "exata" else (_carrega_q35(f"p1_{conj}") or {}).get("acertos", "?")
+                )
+                refb = (
+                    base if s == "exata" else (_carrega_q35(f"p1_{conj}") or {}).get("por_tarefa")
+                )
+                g, p = par(r["por_tarefa"], refb) if refb else ("?", "?")
+                linhas.append(
+                    [
+                        conj,
+                        s,
+                        f"{r['acertos']}/{r['n']}",
+                        r["primeira_tentativa"],
+                        r["truncadas"],
+                        f"{refv} ({'N1 exata' if s == 'exata' else 'P1'}; g/p {g}/{p})",
+                    ]
+                )
+            else:
+                linhas.append([conj, s, "pendente", "-", "-", "-"])
+    txt = "## P2: Qwen3.5-9B + LoRA (chat A1)\n" + tabela(
+        ["Conjunto", "Documentação", "Resolvidas", "1ª tentativa", "Truncadas", "Referência"],
+        linhas,
+    )
+    leit = []
+    f, d = res[("final", "exata")], res[("dev", "exata")]
+    if f and d:
+        g, p = par(f["por_tarefa"], b_fin)
+        conf = f["acertos"] >= 27 and g > p and d["acertos"] >= 21
+        leit.append(
+            f"- **Melhora confirmada** (31 ≥ 27 e mais ganhas que perdidas contra o N1 e dev ≥ 21): **{'SIM' if conf else 'NÃO'}** (31: {f['acertos']}, g/p {g}/{p}; dev: {d['acertos']})."
+        )
+        if f["acertos"] >= 27 and not d["acertos"] >= 21:
+            leit.append("- Melhorou nas 31, mas **não se reproduziu no dev**.")
+    fr, p1 = res[("final", "rag")], _carrega_q35("p1_final")
+    if fr and p1:
+        g, p = par(fr["por_tarefa"], p1["por_tarefa"])
+        leit.append(
+            f"- Cenário real: (d) = {fr['acertos']} contra P1 {p1['acertos']} (regra ≥ P1 + 3 e mais ganhas que perdidas, g/p {g}/{p}) → **{'MELHORA' if fr['acertos'] >= p1['acertos'] + 3 and g > p else 'sem melhora'}**."
+        )
+    return txt + "\n" + "\n".join(leit) + "\n"
+
+
 RELS = {
     "contexto-longo": rel_contexto_longo,
     "modelos-recentes": rel_modelos_recentes,
     "skills": rel_skills,
+    "qwen35-rag": rel_qwen35_rag,
+    "qwen35-lora": rel_qwen35_lora,
 }
 
 

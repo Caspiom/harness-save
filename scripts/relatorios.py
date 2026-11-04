@@ -645,7 +645,7 @@ def rel_recuperador2() -> str:
             x, y = par(ok_de(jus[n][1]), ok_de(w1r[n][1]))
             g, p_ = g + x, p_ + y
         txt += (
-            f"\n**Jusante (4 adaptadores antigos, direita 8.000):** "
+            "\n**Jusante (4 adaptadores antigos, direita 8.000):** "
             + ", ".join(f"{n} {v[0]}" for n, v in jus.items())
             + f" → soma **{sj}** (referência 75; regra: >= 79 e mais ganhas que perdidas) · ganhas/perdidas {g}/{p_} (p = {sinais(g, p_):.2f}) → **{'MELHORA' if sj >= 79 and g > p_ else 'sem melhora'}**.\n"
         )

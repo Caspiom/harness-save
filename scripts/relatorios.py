@@ -125,9 +125,9 @@ def rel_contexto_longo() -> str:
                     c,
                     r.get("recall@1"),
                     r["recall@3"],
-                    r["recall@5"],
-                    r["recall@10"],
-                    r["mrr"],
+                    r.get("recall@5", "-"),
+                    r.get("recall@10", "-"),
+                    r.get("mrr", "-"),
                     "0,488" if c == "dev" else "0,548",
                 ]
                 for c, r in rb.items()

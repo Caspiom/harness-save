@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 04/11/2026 13:29 — Skills: nenhuma nota aceita pela porta (controle +2 nas 31, -4 no dev); Qwen3.5-9B com recuperação 13/31 (exata 24); ajuste fino do 9B inviável (OOM, 104 s/passo)
+**Por quê:** regras pré-registradas; 9B depende da documentação exata; kernel OOM mata treino e executor
+**Refs:** docs/PLANO-skills-notas-de-falhas-2026-11-03.md, docs/PLANO-qwen35-9b-rag-e-ajuste-2026-11-04.md
+
 ## 04/11/2026 09:17 — Qwen3.5-9B sem treino resolve 24/31 em chat (dev 18/43 não reproduz); retreino com contexto longo e imports na consulta não melhoram (Fase A 86/71; Fase B jusante 62)
 **Por quê:** regras pré-registradas: contexto longo sem melhora; N1 supera os locais nas 31 mas não no dev
 **Refs:** docs/relatorios/contexto-longo.md, docs/relatorios/modelos-recentes.md

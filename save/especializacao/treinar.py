@@ -174,6 +174,7 @@ def main(
     contexto_dir: str | None = None,
     classe_modelo: str | None = None,
     sem_raciocinio: str | None = None,
+    semente: str | None = None,
 ) -> None:
     # ``epocas`` e ``posto`` só existem para as sensibilidades (épocas; posto do LoRA, com
     # alpha = 2 * posto, como no padrão r=16/alpha=32); os valores padrão são os fixados a priori.
@@ -183,6 +184,8 @@ def main(
     if contexto_esq:  # plano do contexto longo: janelas de entrada maiores (formato FIM)
         hp = {**hp, "max_chars_contexto": int(contexto_esq)}
     hp = {**hp, "max_chars_direita": int(contexto_dir) if contexto_dir else 1500}
+    if semente:  # plano da variação entre sementes: só a semente do treino muda
+        hp = {**hp, "semente": int(semente)}
     chat_kwargs = {"enable_thinking": False} if sem_raciocinio else {}
     if (
         classe_modelo == "image_text"

@@ -418,12 +418,91 @@ def rel_qwen35_lora() -> str:
     return txt + "\n" + "\n".join(leit) + "\n"
 
 
+def rel_sementes() -> str:
+    S = Path("resultados/sementes_2026-11")
+    ref0 = {
+        ("1_5b", "A"): M / "2026-10-30_melhoria_prompt_23.jsonl",
+        ("7b-base", "A"): M / "2026-10-31_melhoria_prompt_16.jsonl",
+    }
+    w2, w1r = (
+        log_resultados(LOGS / "jan.log", "final-jan-W2-"),
+        log_resultados(LOGS / "jan.log", "final-jan-W1r-"),
+    )
+    for n in ("1_5b", "7b-base"):
+        ref0[(n, "B")] = Path(w2[n][1])
+        ref0[(n, "C")] = Path(w1r[n][1])
+    nomes = {
+        "A": "exata, direita 1.500",
+        "B": "exata, direita 8.000",
+        "C": "recuperador V1@4, direita 8.000",
+    }
+    linhas, amps = [], []
+    for n in ("1_5b", "7b-base"):
+        for c in ("A", "B", "C"):
+            base = ok_de(ref0[(n, c)])
+            vals, por = [sum(base.values())], [base]
+            for sem in (1, 2):
+                p = S / f"{n}_s{sem}_{c}.json"
+                if p.exists():
+                    r = json.loads(p.read_text())
+                    vals.append(r["acertos"])
+                    por.append(r["por_tarefa"])
+            if len(vals) == 3:
+                g1, p1 = par(por[1], por[0])
+                g2, p2 = par(por[2], por[0])
+                amp = max(vals) - min(vals)
+                amps.append(amp)
+                linhas.append(
+                    [
+                        n,
+                        nomes[c],
+                        vals[0],
+                        vals[1],
+                        vals[2],
+                        f"{sum(vals) / 3:.1f}",
+                        amp,
+                        f"{g1}/{p1} e {g2}/{p2}",
+                    ]
+                )
+            else:
+                linhas.append([n, nomes[c], vals[0], "pendente", "pendente", "-", "-", "-"])
+    txt = "## Tarefas resolvidas (31) por semente de treino\n" + tabela(
+        [
+            "Modelo",
+            "Cenário",
+            "semente 0",
+            "semente 1",
+            "semente 2",
+            "média",
+            "amplitude",
+            "g/p das sementes 1 e 2 contra a 0",
+        ],
+        linhas,
+    )
+    if len(amps) == 6:
+        txt += f"\n- **Maior amplitude observada: {max(amps)} tarefas**; amplitudes: {amps}. Regra: variação 'ocorre ≥ 3' se alguma amplitude ≥ 3 → **{'SIM' if max(amps) >= 3 else 'NÃO'}**.\n"
+        for c in ("A", "B", "C"):
+            tot = []
+            for sem in (0, 1, 2):
+                v = 0
+                for n in ("1_5b", "7b-base"):
+                    v += (
+                        sum(ok_de(ref0[(n, c)]).values())
+                        if sem == 0
+                        else json.loads((S / f"{n}_s{sem}_{c}.json").read_text())["acertos"]
+                    )
+                tot.append(v)
+            txt += f"- Soma dos dois modelos no cenário {c} por semente: {tot} (amplitude {max(tot) - min(tot)}).\n"
+    return txt
+
+
 RELS = {
     "contexto-longo": rel_contexto_longo,
     "modelos-recentes": rel_modelos_recentes,
     "skills": rel_skills,
     "qwen35-rag": rel_qwen35_rag,
     "qwen35-lora": rel_qwen35_lora,
+    "variacao-sementes": rel_sementes,
 }
 
 

@@ -496,6 +496,59 @@ def rel_sementes() -> str:
     return txt
 
 
+def rel_sementes2() -> str:
+    import statistics as st
+
+    S = Path("resultados/sementes_2026-11")
+    w2, w1r = (
+        log_resultados(LOGS / "jan.log", "final-jan-W2-"),
+        log_resultados(LOGS / "jan.log", "final-jan-W1r-"),
+    )
+    ref0 = {
+        ("1_5b", "A"): M / "2026-10-30_melhoria_prompt_23.jsonl",
+        ("7b-base", "A"): M / "2026-10-31_melhoria_prompt_16.jsonl",
+        ("14b", "A"): M / "2026-10-31_melhoria_prompt_20.jsonl",
+    }
+    for n in ("1_5b", "7b-base", "14b"):
+        ref0[(n, "B")] = Path(w2[n][1])
+        ref0[(n, "C")] = Path(w1r[n][1])
+    nomes = {
+        "A": "exata, direita 1.500",
+        "B": "exata, direita 8.000",
+        "C": "recuperador V1@4, direita 8.000",
+    }
+    linhas, medias = [], {}
+    for n in ("1_5b", "7b-base", "14b"):
+        for c in ("A", "B", "C"):
+            vals = {0: sum(ok_de(ref0[(n, c)]).values())}
+            for sem in range(1, 5):
+                p = S / f"{n}_s{sem}_{c}.json"
+                if p.exists():
+                    vals[sem] = json.loads(p.read_text())["acertos"]
+            v = list(vals.values())
+            sd = st.stdev(v) if len(v) > 1 else 0.0
+            medias[(n, c)] = st.mean(v)
+            linhas.append(
+                [
+                    n,
+                    nomes[c],
+                    " ".join(f"{k}:{x}" for k, x in vals.items()),
+                    len(v),
+                    f"{st.mean(v):.1f}",
+                    f"{sd:.1f}",
+                    min(v),
+                    max(v),
+                    max(v) - min(v),
+                ]
+            )
+    txt = "## Tarefas resolvidas (31) por semente de treino (semente:valor)\n" + tabela(
+        ["Modelo", "Cenário", "Valores", "n", "média", "dp", "mín", "máx", "amplitude"], linhas
+    )
+    for c in ("A", "B", "C"):
+        txt += f"\n- Soma das médias dos três modelos, cenário {c}: **{sum(medias[(n, c)] for n in ('1_5b', '7b-base', '14b')):.1f}**."
+    return txt + "\n"
+
+
 RELS = {
     "contexto-longo": rel_contexto_longo,
     "modelos-recentes": rel_modelos_recentes,
@@ -503,6 +556,7 @@ RELS = {
     "qwen35-rag": rel_qwen35_rag,
     "qwen35-lora": rel_qwen35_lora,
     "variacao-sementes": rel_sementes,
+    "sementes-2": rel_sementes2,
 }
 
 

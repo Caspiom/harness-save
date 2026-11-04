@@ -1,0 +1,23 @@
+{
+ "modelo": "M7",
+ "n_evolucao": 176,
+ "n_validacao": 39,
+ "log": [
+  {
+   "iteracao": 1,
+   "falhas": 137,
+   "val_antes": 9,
+   "val_com_notas": 9,
+   "aceita": false,
+   "notas_propostas": ""
+  },
+  {
+   "iteracao": 2,
+   "falhas": 137,
+   "val_antes": 9,
+   "val_com_notas": 9,
+   "aceita": false,
+   "notas_propostas": ""
+  }
+ ]
+}

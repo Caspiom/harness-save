@@ -1,0 +1,23 @@
+{
+ "modelo": "M14",
+ "n_evolucao": 176,
+ "n_validacao": 39,
+ "log": [
+  {
+   "iteracao": 1,
+   "falhas": 95,
+   "val_antes": 18,
+   "val_com_notas": 18,
+   "aceita": false,
+   "notas_propostas": "- Ensure correct order of arguments in PyTorch functions.\n- Use `torch.repeat_interleave` for specific dimension repetition.\n- Correctly apply `torch.flip` without slicing.\n- Use `torch.tril_indices` for lower triangular indices.\n- Convert lists to numpy arrays before `torch.ByteTensor`.\n- Use `torch.allclose` correctly with parameters.\n- Adjust indices when using `torch.nn.functional.one_hot`.\n- Use `torch.diag_embed` for embedding diagonals.\n- Ensure correct order of arguments in `torch.allclose`.\n- Use `torch.quasirandom.SobolEngine` with correct dimensions.\n- Use `torch.erfc` correctly for the complementary error function.\n- Use `torch.as_tensor` for conversion, especially with dtype.\n- Pay attention to tensor dimensions and shapes in operations.\n- Ensure correct sampler class usage in sampling.\n- Verify all required parameters in function calls.\n- Check for correct data types and shapes in operations.\n- Use correct syntax for decorators and annotations.\n- Ensure consistent naming conventions for variables and functions.\n- Check for missing commas and parentheses.\n- Verify tensor operations and their application."
+  },
+  {
+   "iteracao": 2,
+   "falhas": 95,
+   "val_antes": 18,
+   "val_com_notas": 18,
+   "aceita": false,
+   "notas_propostas": "- Ensure correct order of arguments in PyTorch functions.\n- Use `torch.repeat_interleave` for specific dimension repetition.\n- Correctly apply `torch.flip` without slicing.\n- Use `torch.tril_indices` for lower triangular indices.\n- Convert lists to numpy arrays before `torch.ByteTensor`.\n- Use `torch.allclose` correctly with parameters.\n- Adjust indices when using `torch.nn.functional.one_hot`.\n- Use `torch.diag_embed` for embedding diagonals.\n- Ensure correct order of arguments in `torch.allclose`.\n- Use `torch.quasirandom.SobolEngine` with correct dimensions.\n- Use `torch.erfc` correctly for the complementary error function.\n- Use `torch.as_tensor` for conversion, especially with dtype.\n- Pay attention to tensor dimensions and shapes in operations.\n- Ensure correct sampler class usage in sampling.\n- Verify all required parameters in function calls.\n- Check for correct data types and shapes in operations.\n- Use correct syntax for decorators and annotations.\n- Ensure consistent naming conventions for variables and functions.\n- Check for missing commas and parentheses.\n- Verify tensor operations and their application."
+  }
+ ]
+}

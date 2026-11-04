@@ -1,0 +1,20 @@
+- Use descriptive and consistent variable names.
+- Check PyTorch documentation for the latest API changes.
+- Avoid using deprecated APIs; refer to the migration guide.
+- Ensure tensors are on the correct device (CPU/GPU).
+- Use `torch.no_grad()` for inference to save memory.
+- Properly manage tensor shapes and dimensions.
+- Initialize models and optimizers before training.
+- Use `requires_grad=True` for trainable parameters.
+- Save and load models using `torch.save()` and `torch.load()`.
+- Handle data types carefully, especially when mixing float and integer tensors.
+- Use `nn.Module` for defining custom models.
+- Implement forward pass in the `forward()` method of `nn.Module`.
+- Use `DataLoader` for batching and shuffling data.
+- Apply loss functions correctly, matching the output shape.
+- Use `optimizer.zero_grad()` before backpropagation.
+- Call `loss.backward()` to compute gradients.
+- Update model parameters with `optimizer.step()`.
+- Monitor GPU memory usage to avoid out-of-memory errors.
+- Use `torch.autograd.set_detect_anomaly(True)` for debugging.
+- Keep your PyTorch version updated for performance improvements and new features.

@@ -1,0 +1,58 @@
+# Auditoria do verificador e da leitura das respostas — 05/11/2026
+
+Pergunta do usuário: usar uma árvore sintática (AST) cimenta os resultados? Pode haver leitura errada dos tokens de resposta? Avaliar todas as execuções.
+
+Script: `scripts/auditoria_verificador.py`. Saídas: `resultados/auditoria_2026-11/auditoria_por_execucao.csv` e `auditoria_resumo.json` (211 grupos por braço/adaptador/conjunto; 199 com texto gerado).
+
+## Veredito curto
+
+1. **O verificador não é frouxo e é reprodutível.** Reverificando todas as respostas gravadas: 0 discordâncias em 199 grupos. Só 15 de 3.267 acertos (0,5%) vieram de uma subexpressão fora da primeira instrução gerada.
+2. **Não há erro material de leitura de tokens.** A extração do código (primeiro bloco cercado, senão o texto todo) perde o alvo em 0 de 8.069 respostas. Em modelos base sem EOS no FIM, a resposta é truncada em 128 tokens; isso só pode subestimar (limite inferior), nunca inflar.
+3. **O AST cimenta comparações dentro do mesmo protocolo, não os níveis absolutos.** Ele mede *reprodução exata da chamada-alvo* (mesmo nome, argumentos e ordem), não correção funcional. Cerca de 15% das falhas (742 casos) usam a API certa com argumentos diferentes e talvez funcionassem. Nada foi executado.
+4. **Há ressalvas reais**, listadas abaixo. Elas mudam como se lê a tabela principal, não as conclusões qualitativas.
+
+## Ressalvas reais
+
+### R1. Tarefas copiáveis do contexto
+6 das 31 tarefas finais (8 das 43 de desenvolvimento) têm o alvo literalmente presente no contexto (esquerdo+direito). Acertar essas exige pouco. Sem elas:
+
+| Execução (31 tarefas) | Total | Sem as 6 copiáveis |
+|---|---|---|
+| B1 (3 rodadas, qualquer tentativa) | 22 / 24 / 23 | 18 / 19 / 18 |
+| B2 (3 rodadas, qualquer tentativa) | 25 / 25 / 25 | 20 / 21 / 20 |
+| 7B base+LoRA, FIM, tentativa única | 22 | 16 |
+| 14B+LoRA, FIM, tentativa única | 22 | 16 |
+| Qwen3.5-9B, 1ª tentativa | 24 | 18 |
+| Qwen3.8-27B, 1ª tentativa | 22 | 16 |
+
+A ordem relativa se mantém: o modelo de fronteira (B2) fica ~2–4 tarefas acima dos locais, e todos perdem a mesma quantidade de tarefas “fáceis”.
+
+### R2. Incompatibilidade de protocolo: B1/B2 usam até 3 tentativas
+B1/B2 recebem feedback “Isso falhou: correspondencia_falhou” e tentam de novo (média ≈1,5–2,1 tentativas). Os locais FIM são tentativa única. Comparação justa é a 1ª tentativa:
+
+| Rodada | B1 qualquer → 1ª | B2 qualquer → 1ª |
+|---|---|---|
+| passo zero 04 | 22 → 22 | 25 → 22 |
+| passo zero 22-01 | 24 → 22 | 25 → 21 |
+| passo zero 22-02 | 23 → 21 | 25 → 22 |
+
+Na 1ª tentativa, B2 fica em 21–22, ou seja, **empata com os locais com documentação exata (22–24)**. A vantagem “B2 25 vs local 22” é em boa parte efeito das retentativas. Isso é uma ressalva que deve constar no texto: a comparação principal deve citar a 1ª tentativa.
+
+### R3. Critério de reprodução exata
+Falhas com a API correta e argumentos diferentes (742 casos nos 199 grupos, ≈15% das falhas) contam como erro. O `f1_api` (superposição de API) mostra o outro lado: B1/B2 ≈0,79–0,82 na 1ª tentativa; E 0,57; E0 0,68. O ranking entre braços é o mesmo nas duas métricas.
+
+### R4. Desenvolvimento vs final
+Escolhas foram feitas no conjunto de 43 tarefas e confirmadas uma vez nas 31. Isso foi pré-registrado, mas as 31 são poucas: o ruído entre sementes chegou a 4 tarefas, o que é maior que várias diferenças discutidas (±2–3). Diferenças menores que ~4 tarefas não devem ser lidas como efeito.
+
+### R5. Sem execução
+O verificador é estático. Não detecta código equivalente com forma diferente (falso negativo) nem prova funcionamento do que acerta (embora, como a forma é idêntica ao alvo real, falso positivo funcional seja improvável).
+
+## Retratação
+Numa verificação intermediária, anunciei que o 14B sem adaptador cairia de 21 para 17 com um critério “head”. **Era erro meu**: o critério usava a ordem de `_fontes_candidatas` de forma incorreta. Com o critério corrigido, no máximo 1 tarefa muda. O alarme está retirado; nenhum resultado publicado muda.
+
+Também corrigi um erro de agrupamento (misturava os braços B1/B2/E0/E por tarefa e inventava “9 tentativas”); a tabela acima usa agrupamento por braço/adaptador/conjunto.
+
+## Efeito sobre as conclusões do TCC
+- Conclusões qualitativas mantidas: ajuste fino ajuda os pequenos (E0 14→18; 7B+LoRA ≈ 22), recuperação própria > BM25, local com documentação exata ≈ fronteira na 1ª tentativa, extensões negativas permanecem negativas.
+- Reformular com cautela: “B2 25 vs local 22” → informar também 1ª tentativa (21–22) e sem copiáveis (20 vs 16).
+- Sugestão de acréscimo (sem reescrita): parágrafo de limitações no capítulo de resultados com R1–R3 e a tabela de sensibilidade acima.

@@ -1,0 +1,148 @@
+---
+title: "Roteiro da reunião do TCC SAVE — ponto de controle de 05/11/2026"
+subtitle: "O que foi feito, o que alcançamos, o que falta e o que precisamos decidir hoje"
+lang: pt-BR
+---
+
+# 0. Como usar este roteiro
+
+- **Duração sugerida: 45 minutos** (35 de apresentação, 10 de decisões). Cada bloco tem tempo, objetivo e "frase-chave" para dizer em voz alta.
+- **Quem fala:** o bloco 1 a 5 (estudo e resultados) é seu; o bloco 6 (texto e citações) pode ser do Lucas; o bloco 8 (decisões) é conduzido por você.
+- **Hoje é o ponto de controle** do plano até 15/11: escopo A, congelamento do texto em **10/11**, entrega por volta de **15/11**.
+
+# 1. Abertura: a pergunta e o escopo (3 min)
+
+**O que dizer:** o TCC pergunta se **um modelo pequeno e local, especializado em uma versão de uma biblioteca** (PyTorch 2.0.0), consegue completar chamadas de API sem um modelo de fronteira (que é caro e leva o código para fora).
+**Escopo A acordado:** Etapa A (ambiente de avaliação + estudo de viabilidade) + um LoRA mínimo para responder "o modelo especializado ganha do de fronteira?". **Trabalhos futuros:** servidor de agentes, triagem, política de residência, os cinco especialistas, e o treinamento por reforço.
+**Frase-chave:** "Medimos, com regras fixadas antes, se a ideia original do SAVE funciona. O resultado principal é negativo, e o que ele ensinou é o que vale o trabalho."
+
+# 2. Como medimos (4 min)
+
+| Elemento | Detalhe |
+|---------------------|--------------------------------------------------|
+| Tarefas | **31 tarefas reais** do LibEvolutionEval (completar uma chamada de API do PyTorch 2.0.0, incluindo APIs novas e depreciadas); 43 tarefas de desenvolvimento (versão 1.10.0) para escolher |
+| Verificador | Correspondência estrutural por árvore sintática (AST), sem juiz de IA |
+| Método | **Cada experimento registrado antes de rodar** (19 planos, com o *hash* do *commit* como prova); escolhas no desenvolvimento; **uma execução final** nas 31 tarefas |
+| Estatística | Teste dos sinais pareado; ganhas e perdidas; relatamos também os resultados nulos |
+| Ressalvas declaradas | 31 tarefas, um domínio, execução determinística; **a semente de treino faz o resultado variar até 4 tarefas** (medido) |
+
+**Frase-chave:** "Com 31 tarefas, diferenças de 1 a 4 tarefas são ruído. Por isso o texto conta ganhas e perdidas e mostra tudo, inclusive o que não funcionou."
+
+# 3. O resultado principal: a ideia original perdeu (5 min)
+
+| Braço | O que é | Resolvidas (de 31) |
+|----------------|--------------------------------------|------------|
+| B2 | Claude **com** documentação | **25** |
+| B1 | Claude sem documentação | 23 |
+| E0 + LoRA | 7B local com documentação e ajuste fino | 18 |
+| E0 | 7B local com documentação | 14 |
+| **E** | **Ideia do SAVE: 7B ajustado, sem documentação** | **11** |
+
+![A ideia original perdeu para o modelo de fronteira](/tmp/fig1.png){width=85%}
+
+**O que dizer:** o modelo local especializado **sem** documentação resolveu 11 contra 25. Pelo critério fixado antes, o eixo do trabalho deixa de ser "fixar a versão no modelo" e passa a ser **o porte do modelo e a documentação em contexto (RAG)**. O resultado não muda com o posto do LoRA nem com o número de épocas.
+
+# 4. O que investigamos depois (10 min): 18 extensões
+
+**Mensagem central:** *o que mais move o resultado é a qualidade do modelo-base e a documentação **exata** no prompt; o treino pesa pouco.*
+
+| Achado | Números (de 31) |
+|--------------------------|----------------------------------------|
+| Ajuste fino ajuda os modelos fracos, pouco os fortes | 0,5B: 5 para 14; 1,5B: 9 para 19; 14B: 21 para 22 |
+| Modelos locais com **documentação exata** | **22 a 24** (7B base 22,4 em média nas 5 sementes; 14B 22) |
+| Documentação **recuperada** (BM25) em vez da exata | Soma dos 4 modelos cai de 82 para **63** |
+| **Recuperador próprio** (Qwen3-Embedding + LoRA, dados sintéticos com 98% de cobertura) | *recall*@3 **0,26 para 0,55**, reproduzido no desenvolvimento; soma **63 para 71** |
+| Contexto à direita completo na inferência (8.000 em vez de 1.500 caracteres) | soma 71 para 75 (semente 0); **mas** com 5 sementes a diferença **não se distingue** do ruído |
+| Qwen3.5-9B (modelo recente, sem treino) | **24 de 31** com a documentação exata, mas **18 de 43 no desenvolvimento** e **13 de 31** com a documentação recuperada |
+
+![A cadeia da recuperação: de 63 (BM25) a 75, contra 82 a 84 com a documentação exata](/tmp/fig3.png){width=85%}
+
+**O que dizer:** "O elo fraco é achar o documento certo. O recuperador próprio dobrou o *recall*, mas o desempenho real ainda fica abaixo do melhor caso (documento exato)."
+
+## O que **não** funcionou (e está no texto como resultado negativo)
+
+| Ideia | Resultado |
+|--------------------------------|-------------------------------------|
+| Categorizador "Sistema 1" que escolhe modelo barato ou caro | AUROC 0,78 na validação e **0,44** nas 31 (pior que o acaso) |
+| *Reranker*, rascunho do modelo como consulta, exemplos de uso | Soma 67, 72 e 69 contra 71 de referência |
+| Retreino com contexto longo; *imports* na consulta | Nenhuma regra de melhora atendida (jusante 62) |
+| Notas aprendidas das falhas (*skills*, inspirado no WikiSkill) | Nenhuma nota aceita pela validação |
+| Ajuste fino do 9B | Inviável (esgota a memória) |
+
+**Frase-chave:** "Testamos de forma sistemática e registramos tudo. A maioria das ideias ficou dentro do ruído, e isso também é um resultado."
+
+# 5. O achado metodológico que muda como lemos tudo (4 min)
+
+**Variação entre sementes de treino:** treinando de novo só com outra semente, o 1,5B vai de **15 a 19** tarefas; o 7B base é mais estável (22 a 23 na exata).
+
+| Modelo (5 sementes) | Cenário | Média (desvio) | Amplitude |
+|---------|---------------------------------|-----------|---------|
+| 1,5B | exata, direita 1.500 | 17,2 (2,0) | 4 |
+| 1,5B | recuperador, direita 8.000 | 14,6 (1,1) | 3 |
+| 7B base | exata, direita 1.500 | 22,4 (0,5) | 1 |
+| 7B base | recuperador, direita 8.000 | 19,2 (0,8) | 2 |
+
+**Consequências:** (1) diferenças de até 4 tarefas num único treino (como 71 contra 75) **não são distinguíveis**; (2) os números da semente 0 são **otimistas** no cenário real. **Frase-chave:** "Medimos o nosso próprio ruído em vez de supor. Isso fortalece o texto." (As sementes do 14B ficaram pendentes.)
+
+# 6. Estado do texto (6 min)
+
+| Item | Estado |
+|-----------------|-------------------------------------------------|
+| PDF | **138 páginas**, sem citação indefinida; branch `homolog` enviada |
+| Cap. 6a (resultados) | Subseções novas (recuperador próprio, categorizador, janela, contexto longo, modelos recentes, *skills*, sementes); **só acréscimos** |
+| Branch do Lucas | **Integrada** na `homolog` (≈50 commits: revisões do Elton nos cap. 1 a 9, bibliografia, *pipeline* `vref`); 2 conflitos resolvidos preservando os dois lados |
+| Revisão independente (agente) | Recalculou os números do cap. 6a: **nenhum erro numérico**; 5 ajustes de redação aplicados |
+| Verificação de citações (`vref`) | E1 e E6 sem falhas; E2/E3 ok (2 falhas só de ambiente: Gartner bloqueia robô; Barroso exige evidência em disco); citação nova (WikiSkill) **verificada e revisada** |
+| **Pendente** | O Lucas precisa rodar o **`vref tudo` completo** na máquina dele (tem as evidências) e atualizar o relatório; corrigir o defeito do `vref.py` com número "1.10.0" |
+
+**Pergunta para o Lucas:** "Dá para rodar o `vref` completo hoje sobre a `homolog` integrada?"
+
+# 7. O que está rodando e o risco da infraestrutura (4 min)
+
+- **Fila de experimentos** com proteções contra queda (serviço que retoma sozinho, *checkpoints*, relatório automático por tarefa). Em andamento: `distratores`, depois `recuperador-2`, `qwen35-fla` e, por último, `sementes-14b`.
+- **Problema:** a DGX **superaquece e desliga** (7 reinícios em 11 dias; os 3 últimos no treino do 14B). Implementamos uma **guarda térmica** com registro de temperatura; hoje você vai religar a máquina com ventilador.
+- **Impacto:** as tarefas que sobrarem viram **trabalho futuro** em **08/11 às 22:00** (prazo de congelamento dos experimentos). O texto já está coerente sem elas.
+
+# 8. Decisões para tomar hoje (8 min)
+
+| # | Decisão | Minha recomendação |
+|---|----------------------------------------|----------------------------------------------|
+| 1 | **Congelar os experimentos em 08/11 às 22:00** | Sim; o que não terminar vira trabalho futuro |
+| 2 | Sementes do 14B (três sementes) | Só se a DGX permitir; senão, declarar como limitação |
+| 3 | Trabalhos relacionados novos (WikiSkill, *survey* de *skills*, Harness², SQL com 1,5B) | Incluir **só** os que passarem pelo `vref`; os três últimos ainda não têm evidência registrada |
+| 4 | **Divisão da última semana** (revisão de texto, formatação ABNT, slides da defesa) | Atribuir donos hoje |
+| 5 | **Banca e ficha catalográfica** | Precisamos das datas e dos nomes |
+| 6 | Quem avisa o orientador e envia a página de acompanhamento | Atribuir hoje |
+
+# 9. Perguntas que podem aparecer (prepare as respostas)
+
+| Pergunta | Resposta curta |
+|------------------------|--------------------------------------------------|
+| "O resultado é negativo. O TCC vale?" | Sim: método pré-registrado, resultado claro (o modelo especializado sem documentação perde), e um mapa do que move o desempenho (modelo-base, documentação exata, recuperação) |
+| "Por que usar modelos antigos (Qwen2.5-Coder)?" | Mesma família em vários tamanhos isola o efeito do porte; formato de preenchimento nativo; decisão cedo. Medimos modelos novos como referência (Qwen3.5-9B, Mellum 2.1) |
+| "31 tarefas bastam?" | É uma limitação declarada; por isso ganhas e perdidas, teste pareado e a medição da variação entre sementes |
+| "O Qwen3.5-9B não é a resposta?" | 24 de 31 com a documentação exata, mas 18 de 43 no desenvolvimento e 13 de 31 com documentos recuperados: é indício, não conclusão |
+| "O que falta para o SAVE completo?" | Servidor de agentes, triagem, residência e os cinco especialistas: trabalhos futuros; e reforço com verificador |
+| "Os números estão corretos?" | Revisão independente recalculou o cap. 6a a partir da telemetria bruta (nenhum erro numérico); citações passam pelo `vref` |
+
+# 10. Linha do tempo até a entrega
+
+| Data | Marco |
+|------------|--------------------------------------------------|
+| 05/11 (hoje) | Ponto de controle; decisões acima |
+| 06 a 08/11 | Fila termina o que couber; **08/11 22:00: experimentos congelados** |
+| 09/11 | Relatório final do fechamento; `vref` completo rodado pelo Lucas |
+| **10/11** | **Congelamento do texto** |
+| 11 a 14/11 | Revisão final, ABNT, slides |
+| ~15/11 | Entrega |
+
+# 11. Pendências suas (não técnicas)
+
+Banca e ficha catalográfica; enviar a página ao orientador (a de 04/11 está atualizada); avisar o grupo (Gustavo, Lucas, Yuri, João Vitor) da integração do texto e do PR #1; **revogar a chave da API** no console.
+
+# 12. Onde estão as coisas
+
+- Relatório completo com tabelas e gráficos: `harness-save/docs/relatorios/RELATORIO-FINAL-fila-2026-11.pdf`.
+- Planos pré-registrados: `harness-save/docs/PLANO-*.md` (19); resultados e telemetria: `harness-save/resultados/`.
+- Texto: `LATEX-TCC-SAVE`, ramo `homolog` (`template_bes/`).
+- Verificação de citações: `LATEX-TCC-SAVE/verificacao/` (`README.md` e `rodada-merge-lucas-2026-11-04.md`).

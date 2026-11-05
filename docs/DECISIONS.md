@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 05/11/2026 11:05 — sementes-2 (5 sementes): amplitude até 4; janela 8.000 não se distingue de 1.500; semente 0 otimista no cenário real; DGX superaquece no treino do 14B: fila reordenada (14B por último), guarda térmica ligada
+**Por quê:** dados do termico.csv e dos resultados; 3 reinícios durante o treino do 14B
+**Refs:** docs/PLANO-fechamento-experimental-2026-11-04.md
+
 ## 04/11/2026 16:18 — Variação entre sementes de treino (1,5B e 7B base): amplitude de até 4 tarefas nas 31; diferenças de até 4 num único treino (71→75, 84 vs 82) não são distinguíveis; 7B base mais estável
 **Por quê:** regra pré-registrada (amplitude ≥3) atendida; números da semente 0 tendem a ser otimistas no cenário real
 **Refs:** docs/PLANO-variacao-entre-sementes-2026-11-04.md

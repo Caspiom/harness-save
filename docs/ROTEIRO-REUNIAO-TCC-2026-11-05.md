@@ -84,6 +84,13 @@ lang: pt-BR
 
 **Consequências:** (1) diferenças de até 4 tarefas num único treino (como 71 contra 75) **não são distinguíveis**; (2) os números da semente 0 são **otimistas** no cenário real. **Frase-chave:** "Medimos o nosso próprio ruído em vez de supor. Isso fortalece o texto." (As sementes do 14B ficaram pendentes.)
 
+# 5b. Auditoria do verificador (3 min)
+
+- **O verificador estrutural (AST) é reprodutível e não é frouxo:** reverificando as 199 execuções gravadas, 0 discordâncias; só 0,5% dos acertos vieram de fora da primeira instrução. **Não há erro de leitura dos *tokens***.
+- **Ressalvas nos níveis absolutos:** (1) o critério mede reprodução exata da chamada, não funcionamento (≈15% das falhas usam a API certa com outros argumentos); (2) 6 das 31 tarefas têm o alvo copiável do contexto; (3) B1/B2 têm até 3 tentativas, os locais uma só; (4) a variação entre sementes chega a 4 tarefas.
+- **Na 1ª tentativa, B2 = 21 a 22** (não 25), empatando com os locais com documentação exata (22 a 24). Sem as copiáveis: B2 20 a 21 contra 16 a 18 dos locais. A ordem entre braços não muda.
+- **Escopo:** testamos **um** especialista (PyTorch 2.0.0, família Qwen2.5-Coder). Especialistas de outras tecnologias e o modelo maior que orquestra/revisa são trabalho futuro (Etapa C). Ambos estão no texto (subseção da auditoria e seção "Escopo da prova de conceito").
+
 # 6. Estado do texto (6 min)
 
 | Item | Estado |
@@ -97,10 +104,9 @@ lang: pt-BR
 
 **Pergunta para o Lucas:** "Dá para rodar o `vref` completo hoje sobre a `homolog` integrada?"
 
-# 7. O que está rodando e o risco da infraestrutura (4 min)
+# 7. O que está rodando (3 min)
 
 - **Fila de experimentos** com proteções contra queda (serviço que retoma sozinho, *checkpoints*, relatório automático por tarefa). Em andamento: `distratores`, depois `recuperador-2`, `qwen35-fla` e, por último, `sementes-14b`.
-- **Problema:** a DGX **superaquece e desliga** (7 reinícios em 11 dias; os 3 últimos no treino do 14B). Implementamos uma **guarda térmica** com registro de temperatura; hoje você vai religar a máquina com ventilador.
 - **Impacto:** as tarefas que sobrarem viram **trabalho futuro** em **08/11 às 22:00** (prazo de congelamento dos experimentos). O texto já está coerente sem elas.
 
 # 8. Decisões para tomar hoje (8 min)

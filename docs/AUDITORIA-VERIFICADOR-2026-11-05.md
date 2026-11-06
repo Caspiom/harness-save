@@ -56,3 +56,7 @@ Também corrigi um erro de agrupamento (misturava os braços B1/B2/E0/E por tare
 - Conclusões qualitativas mantidas: ajuste fino ajuda os pequenos (E0 14→18; 7B+LoRA ≈ 22), recuperação própria > BM25, local com documentação exata ≈ fronteira na 1ª tentativa, extensões negativas permanecem negativas.
 - Reformular com cautela: “B2 25 vs local 22” → informar também 1ª tentativa (21–22) e sem copiáveis (20 vs 16).
 - Sugestão de acréscimo (sem reescrita): parágrafo de limitações no capítulo de resultados com R1–R3 e a tabela de sensibilidade acima.
+
+## Adendo: revisão manual das falhas de "mesma API" (05/11)
+
+Os 15 casos de 1ª tentativa com mesma API e argumentos diferentes (B2, 7B+LoRA, 14B+LoRA, Qwen3.5-9B) foram todos revistos (`resultados/auditoria_2026-11/amostra_falhas_mesma_api.md`). Resultado: 4 equivalentes (alias `torch.quantization`, `nopython=False` omitido por ser o padrão, `F.softmax`), 2 incertos e 9 erros reais. O critério exato é mais rigoroso que o ideal, mas não favorece o B2: com critério mais leve, os locais ganhariam até 2 tarefas e o B2 uma. Ressalvas: 15 casos, avaliador único (o assistente), sem execução; precisa de conferência humana.

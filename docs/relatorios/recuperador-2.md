@@ -1,0 +1,200 @@
+# Relatório da tarefa `recuperador-2`
+
+**Recuperador com negativos difíceis minerados (dev e final) + jusante**
+
+_Gerado automaticamente a partir dos arquivos de resultado; as regras são as do plano pré-registrado. A interpretação (hipóteses, ressalvas) é feita depois pelo assistente e registrada no plano._
+
+## Recuperador-2: negativos difíceis minerados pelo Qwen3-Embedding sem treino
+| Conjunto | recall@3 | recall@5 | MRR | referência V1@4 (recall@3) |
+|---|---|---|---|---|
+| dev | 0.558 | 0.581 | 0.431 | 0.488 |
+| final | 0.548 | 0.581 | 0.49 | 0.548 |
+
+- Regra de recuperação ('melhor': 31 >= 0,613 e dev >= 0,535): **não atende** (dev 0.558; 31: 0.548).
+
+## Execução e proteções contra queda
+- Início: 2026-11-06 16:20:24 · fim: 2026-11-07 03:37:26 · tentativas por queda: 6 (máx. 6)
+- Plano pré-registrado: `docs/PLANO-fechamento-experimental-2026-11-04.md` · log: `~/Projetos/TRM-Experimentos/fila/logs/recuperador-2.log`
+- Proteções: estado em `fila.json` (gravação atômica); tarefa retomável por etapa/*checkpoint*; serviço `tcc-fila` sobe sozinho após reinício; sem `qwen38-down` automático; *heartbeat* de 5 min.
+- Eventos:
+- 2026-11-06 02:47:59: iniciada (pid 946077)
+- 2026-11-06 02:50:02: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 02:50:19: iniciada (pid 955377)
+- 2026-11-06 02:57:25: processo morreu (queda/reinício); tentativa 1
+- 2026-11-06 02:57:25: iniciada (pid 981750)
+- 2026-11-06 03:00:29: terminou sem conclusão e sem erro (queda?); tentativa 2
+- 2026-11-06 03:00:29: iniciada (pid 989888)
+- 2026-11-06 03:10:03: processo morreu (queda/reinício); tentativa 3
+- 2026-11-06 03:10:03: iniciada (pid 1002217)
+- 2026-11-06 03:12:55: terminou sem conclusão e sem erro (queda?); tentativa 4
+- 2026-11-06 03:12:56: iniciada (pid 1010598)
+- 2026-11-06 03:15:28: terminou sem conclusão e sem erro (queda?); tentativa 5
+- 2026-11-06 03:15:29: iniciada (pid 1018468)
+- 2026-11-06 03:17:31: terminou sem conclusão e sem erro (queda?); tentativa 6
+- 2026-11-06 03:17:31: iniciada (pid 1026317)
+- 2026-11-06 12:54:21: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 12:54:38: iniciada (pid 3686080)
+- 2026-11-06 12:56:11: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 12:56:28: iniciada (pid 3693346)
+- 2026-11-06 12:58:30: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 12:58:47: iniciada (pid 3702280)
+- 2026-11-06 13:00:49: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:01:06: iniciada (pid 3711629)
+- 2026-11-06 13:03:10: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:03:27: iniciada (pid 3720663)
+- 2026-11-06 13:05:00: PAUSA TÉRMICA a 90.7 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:05:17: iniciada (pid 3727983)
+- 2026-11-06 13:07:19: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:07:38: iniciada (pid 3737029)
+- 2026-11-06 13:10:40: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:10:57: iniciada (pid 3750181)
+- 2026-11-06 13:12:30: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:12:47: iniciada (pid 3757436)
+- 2026-11-06 13:14:19: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:14:36: iniciada (pid 3764711)
+- 2026-11-06 13:18:39: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:18:56: iniciada (pid 3781716)
+- 2026-11-06 13:20:29: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:20:46: iniciada (pid 3789434)
+- 2026-11-06 13:25:48: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:26:05: iniciada (pid 3810143)
+- 2026-11-06 13:28:08: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:28:25: iniciada (pid 3819533)
+- 2026-11-06 13:29:57: PAUSA TÉRMICA a 90.9 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:30:14: iniciada (pid 3826385)
+- 2026-11-06 13:32:16: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:32:34: iniciada (pid 3835683)
+- 2026-11-06 13:36:06: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:36:23: iniciada (pid 3850148)
+- 2026-11-06 13:37:55: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:38:13: iniciada (pid 3857421)
+- 2026-11-06 13:39:45: PAUSA TÉRMICA a 90.7 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:40:02: iniciada (pid 3864645)
+- 2026-11-06 13:41:34: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:41:51: iniciada (pid 3871919)
+- 2026-11-06 13:43:54: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:44:42: iniciada (pid 3915695)
+- 2026-11-06 13:49:14: PAUSA TÉRMICA a 91.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:49:31: iniciada (pid 3948780)
+- 2026-11-06 13:51:33: PAUSA TÉRMICA a 90.6 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:51:51: iniciada (pid 3958038)
+- 2026-11-06 13:54:54: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:55:11: iniciada (pid 3970979)
+- 2026-11-06 13:56:43: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:57:00: iniciada (pid 3978269)
+- 2026-11-06 13:59:02: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 13:59:20: iniciada (pid 3987134)
+- 2026-11-06 14:00:52: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:01:09: iniciada (pid 3994418)
+- 2026-11-06 14:05:43: PAUSA TÉRMICA a 90.8 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:06:00: iniciada (pid 4013172)
+- 2026-11-06 14:08:02: PAUSA TÉRMICA a 90.7 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:08:19: iniciada (pid 4022114)
+- 2026-11-06 14:11:21: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:11:38: iniciada (pid 4034674)
+- 2026-11-06 14:14:11: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:14:28: iniciada (pid 4045751)
+- 2026-11-06 14:16:00: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:16:20: iniciada (pid 4053609)
+- 2026-11-06 14:17:52: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:18:09: iniciada (pid 4060392)
+- 2026-11-06 14:21:11: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:21:29: iniciada (pid 4074107)
+- 2026-11-06 14:23:01: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:23:18: iniciada (pid 4080978)
+- 2026-11-06 14:24:50: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:25:07: iniciada (pid 4088269)
+- 2026-11-06 14:26:39: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:26:57: iniciada (pid 4096046)
+- 2026-11-06 14:28:59: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:29:16: iniciada (pid 4105066)
+- 2026-11-06 14:30:48: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:31:05: iniciada (pid 4112813)
+- 2026-11-06 14:32:37: PAUSA TÉRMICA a 90.6 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:32:54: iniciada (pid 4120133)
+- 2026-11-06 14:34:57: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:35:14: iniciada (pid 4129136)
+- 2026-11-06 14:36:46: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:37:03: iniciada (pid 4136473)
+- 2026-11-06 14:41:06: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:41:23: iniciada (pid 4153179)
+- 2026-11-06 14:43:25: PAUSA TÉRMICA a 90.6 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:43:42: iniciada (pid 4162059)
+- 2026-11-06 14:46:45: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:47:02: iniciada (pid 30369)
+- 2026-11-06 14:50:04: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:50:22: iniciada (pid 43069)
+- 2026-11-06 14:52:24: PAUSA TÉRMICA a 90.7 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:52:41: iniciada (pid 52023)
+- 2026-11-06 14:54:13: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:54:30: iniciada (pid 59297)
+- 2026-11-06 14:56:02: PAUSA TÉRMICA a 90.8 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:56:20: iniciada (pid 66534)
+- 2026-11-06 14:58:22: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 14:58:39: iniciada (pid 75500)
+- 2026-11-06 15:00:11: PAUSA TÉRMICA a 90.1 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:00:28: iniciada (pid 82769)
+- 2026-11-06 15:02:01: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:02:18: iniciada (pid 90059)
+- 2026-11-06 15:04:20: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:04:38: iniciada (pid 98999)
+- 2026-11-06 15:07:40: PAUSA TÉRMICA a 90.9 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:07:57: iniciada (pid 111684)
+- 2026-11-06 15:10:29: PAUSA TÉRMICA a 90.6 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:10:47: iniciada (pid 122742)
+- 2026-11-06 15:13:49: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:14:06: iniciada (pid 136457)
+- 2026-11-06 15:15:38: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:15:55: iniciada (pid 143726)
+- 2026-11-06 15:17:58: PAUSA TÉRMICA a 90.7 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:18:16: iniciada (pid 153193)
+- 2026-11-06 15:19:48: PAUSA TÉRMICA a 90.6 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:20:05: iniciada (pid 160496)
+- 2026-11-06 15:21:38: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:21:55: iniciada (pid 168183)
+- 2026-11-06 15:23:27: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:23:44: iniciada (pid 175414)
+- 2026-11-06 15:25:47: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:26:04: iniciada (pid 184333)
+- 2026-11-06 15:27:36: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:27:53: iniciada (pid 192048)
+- 2026-11-06 15:29:56: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:30:13: iniciada (pid 200993)
+- 2026-11-06 15:31:45: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:32:02: iniciada (pid 208229)
+- 2026-11-06 15:34:04: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:34:22: iniciada (pid 217182)
+- 2026-11-06 15:35:54: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:36:11: iniciada (pid 224488)
+- 2026-11-06 15:37:44: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:38:01: iniciada (pid 231767)
+- 2026-11-06 15:40:03: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:40:20: iniciada (pid 240671)
+- 2026-11-06 15:42:22: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:42:40: iniciada (pid 249607)
+- 2026-11-06 15:44:12: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:45:00: iniciada (pid 305790)
+- 2026-11-06 15:49:33: PAUSA TÉRMICA a 90.8 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:49:50: iniciada (pid 325341)
+- 2026-11-06 15:54:22: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:54:39: iniciada (pid 343935)
+- 2026-11-06 15:56:12: PAUSA TÉRMICA a 90.5 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:56:29: iniciada (pid 351220)
+- 2026-11-06 15:59:31: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 15:59:48: iniciada (pid 363964)
+- 2026-11-06 16:02:50: PAUSA TÉRMICA a 90.6 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:03:08: iniciada (pid 376770)
+- 2026-11-06 16:04:40: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:04:57: iniciada (pid 383968)
+- 2026-11-06 16:06:29: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:06:46: iniciada (pid 391273)
+- 2026-11-06 16:08:18: PAUSA TÉRMICA a 90.3 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:08:36: iniciada (pid 398548)
+- 2026-11-06 16:10:38: PAUSA TÉRMICA a 90.2 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:10:55: iniciada (pid 407467)
+- 2026-11-06 16:12:57: PAUSA TÉRMICA a 90.4 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:13:15: iniciada (pid 416819)
+- 2026-11-06 16:14:47: PAUSA TÉRMICA a 90.0 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:15:04: iniciada (pid 424141)
+- 2026-11-06 16:20:07: PAUSA TÉRMICA a 90.7 °C (limite 90.0); retoma do checkpoint após resfriar
+- 2026-11-06 16:20:24: iniciada (pid 444899)

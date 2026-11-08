@@ -1,0 +1,20 @@
+Tarefa C2 (Etapa C do SAVE): pool de especialistas com carga e descarga, política de remoção pluggável e medição do tempo de troca.
+
+Repositório: ~/Projetos/harness-save (Python, use `uv run`). Leia antes: `save/backends/base.py` (contrato Backend), `save/backends/falso.py` (BackendFalso), `save/backends/transformers_.py` (TransformersBackend tem `carregar()` e `descarregar()`; carregar é chamado sozinho na 1ª geração) e `save/servidor/api.py` (servidor já existente; NÃO altere nada em `save/servidor/api.py`, `save/servidor/__main__.py`, `save/backends/` nem em `tests/test_servidor.py`).
+
+Crie `save/servidor/pool.py` (só biblioteca padrão, sem novas dependências) com:
+
+1. `Especialista` — dataclass congelada: `nome: str`, `tamanho_gb: float`, `fabrica: Callable[[], Backend]` (devolve um backend ainda não carregado).
+2. `EstadoResidente` — dataclass: `especialista: Especialista`, `backend`, `ultimo_uso: float`, `usos: int`, `custo_carga_ms: float` (tempo medido da última carga).
+3. `Politica` — `typing.Protocol` com `escolher_vitima(self, residentes: Mapping[str, EstadoResidente], necessario_gb: float) -> str` (devolve o nome de UM residente a remover). Implemente `LRU` (remove o de menor `ultimo_uso`; desempate pelo nome). Outras políticas virão depois.
+4. `Pool(especialistas: Sequence[Especialista], *, orcamento_gb: float, politica: Politica | None = None, relogio: Callable[[], float] = time.perf_counter, registrar: Callable[[dict], None] | None = None)`:
+   - `obter(nome) -> Backend`: se residente (hit), atualiza `ultimo_uso` e `usos` e devolve o backend; se não (miss), remove residentes pela política até caber (`memoria_usada_gb + tamanho <= orcamento_gb`), chama `fabrica()`, chama `carregar()` se o backend tiver esse método (use `hasattr`; o BackendFalso não tem), mede o tempo da carga com `relogio` e guarda em `custo_carga_ms`. Nome desconhecido -> `KeyError`. `tamanho_gb > orcamento_gb` -> `ValueError` (sem remover ninguém).
+   - `descarregar(nome)`: chama `backend.descarregar()`, mede o tempo, remove dos residentes; idempotente (nome não residente não faz nada).
+   - `descarregar_todos()`, propriedades `residentes` (lista de nomes, em ordem de carga) e `memoria_usada_gb`, e `estatisticas() -> dict` com `hits`, `misses`, `remocoes`, `ms_carga_total`, `ms_descarga_total`.
+   - Cada evento chama `registrar(dict)` se houver, com chaves: `evento` ("hit", "carga", "descarga"), `especialista`, `ms` (0 no hit), `motivo` (None, ou "remocao" quando a descarga foi causada por falta de memória, ou "manual"), `residentes` (lista de nomes depois do evento), `memoria_gb` (depois do evento), `ts` (valor de `relogio()` no início do evento).
+   - Thread-safe: um `threading.Lock` (reentrante se precisar) protege todas as operações.
+5. `medir_trocas(pool: Pool, sequencia: Sequence[str]) -> list[dict]` — percorre a sequência de nomes chamando `pool.obter` e devolve, para cada passo, `{"passo": i, "especialista": nome, "hit": bool, "ms": tempo total do passo (carga + remoções) medido com o relógio do pool}`.
+
+Crie `tests/test_pool.py` com backends falsos definidos no próprio teste (classe com `carregar`/`descarregar` que registram as chamadas e avançam um relógio injetado, sem dormir) cobrindo: hit e miss; ordem de remoção do LRU; remoção de mais de um residente quando o novo é grande; `ValueError` quando não cabe nem vazio (e ninguém é removido); `KeyError`; `descarregar` idempotente e que chama `descarregar` do backend; `descarregar_todos`; estatísticas e tempos (com relógio injetado); eventos recebidos por `registrar` (campos e `motivo`); `medir_trocas`; um teste com várias threads chamando `obter` sem estourar o orçamento nem duplicar carga do mesmo especialista (use um backend falso cuja carga seja instantânea).
+
+Critérios de aceite (rode você mesmo): `uv run pytest tests/test_pool.py -q` passa; `uv run pytest -q` continua passando (hoje são 164 testes); `uv run ruff check save/servidor tests/test_pool.py` sem erros. Docstrings e comentários em português, curtos, no estilo do repositório. Não carregue modelos reais nem use GPU. Não faça commit.

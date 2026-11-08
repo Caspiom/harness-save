@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 08/11/2026 06:38 — Etapa C iniciada (plano C1 a C7); passos C1 a C4 com orçamento de memória simulado; mais de 128 GB necessários para prosseguir testes com especialistas grandes residentes
+**Por quê:** pedido do usuário em 08/11; texto do TCC cita o limite de 128 GB, sem detalhes técnicos
+**Refs:** docs/PLANO-etapa-c-2026-11-08.md
+
+## 08/11/2026 06:02 — Experimentos congelados em 08/11/2026; relatório final de fechamento e acréscimos ao TCC feitos
+**Por quê:** fila concluída; todas as extensões finais negativas; sementes do 14B estáveis
+**Refs:** docs/RELATORIO-FINAL-fechamento-2026-11.md
+
 ## 07/11/2026 16:40 — sementes-14b segue com a guarda térmica até o prazo (08/11 22:00); sem tempo, 14B fica com uma semente como limitação
 **Por quê:** única tarefa pendente; 14B aquece a 90 °C em ~4 min e pausa/retoma do checkpoint
 **Refs:** docs/PLANO-fechamento-experimental-2026-11-04.md

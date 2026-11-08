@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 07/11/2026 16:40 — sementes-14b segue com a guarda térmica até o prazo (08/11 22:00); sem tempo, 14B fica com uma semente como limitação
+**Por quê:** única tarefa pendente; 14B aquece a 90 °C em ~4 min e pausa/retoma do checkpoint
+**Refs:** docs/PLANO-fechamento-experimental-2026-11-04.md
+
 ## 05/11/2026 11:05 — sementes-2 (5 sementes): amplitude até 4; janela 8.000 não se distingue de 1.500; semente 0 otimista no cenário real; DGX superaquece no treino do 14B: fila reordenada (14B por último), guarda térmica ligada
 **Por quê:** dados do termico.csv e dos resultados; 3 reinícios durante o treino do 14B
 **Refs:** docs/PLANO-fechamento-experimental-2026-11-04.md

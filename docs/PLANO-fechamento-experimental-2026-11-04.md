@@ -53,3 +53,7 @@ Variação de semente de até 4 tarefas (por isso as médias e as margens); 31 t
 ### Desvio de 06/11/2026: limite de memória no treino do recuperador-2 (rn-treino)
 
 Após a reinicialização da DGX, a etapa `rn-treino` (recuperador com negativos minerados, lote 16, 80 documentos por passo) usou 117 GB de memória de GPU e foi morta por falta de memória (rc=137) duas vezes, com reinício automático em laço. A pedido do usuário, o treino foi interrompido, limitado e relançado: `RECUP_CKPT=1` ativa *gradient checkpointing* (`save/recuperador/densa.py`, só quando a variável está ligada; mesma perda e mesmos gradientes, hiperparâmetros inalterados). Uso medido depois: cerca de 9,5 GB. A mudança é de execução, não de método; os números da etapa ficam comparáveis.
+
+### Fechamento de 08/11/2026
+
+Fila concluída (`sementes-2`, `distratores`, `recuperador-2`, `sementes-14b` prontas; `qwen35-lora` e `qwen35-fla` inviáveis). Resultados e leitura em `docs/RELATORIO-FINAL-fechamento-2026-11.md`. **Experimentos congelados.** Sementes do 14B: A 22, 22, 22; B 23, 23, 23; C 20, 20, 18 (estável). `recuperador-2`: recall@3 0,558 (dev) e 0,548 (31), jusante 65 contra 71; regra não atendida. `distratores`: sem melhora.

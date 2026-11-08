@@ -1,0 +1,195 @@
+{
+ "servidor_ok": 22,
+ "referencia_ok": 22,
+ "n": 31,
+ "tarefas_diferentes": [],
+ "sobrecarga_http_ms_mediana": 18,
+ "por_tarefa": {
+  "libevo-torch-01": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 3907,
+   "ms_total": 4463
+  },
+  "libevo-torch-02": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 522,
+   "ms_total": 539
+  },
+  "libevo-torch-03": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 2259,
+   "ms_total": 2278
+  },
+  "libevo-torch-04": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 965,
+   "ms_total": 985
+  },
+  "libevo-torch-05": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 531,
+   "ms_total": 540
+  },
+  "libevo-torch-06": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1238,
+   "ms_total": 1254
+  },
+  "libevo-torch-07": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 401,
+   "ms_total": 417
+  },
+  "libevo-torch-08": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 782,
+   "ms_total": 800
+  },
+  "libevo-torch-09": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 2618,
+   "ms_total": 2646
+  },
+  "libevo-torch-10": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 875,
+   "ms_total": 892
+  },
+  "libevo-torch-11": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 3105,
+   "ms_total": 3132
+  },
+  "libevo-torch-12": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 628,
+   "ms_total": 644
+  },
+  "libevo-torch-13": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 3137,
+   "ms_total": 3165
+  },
+  "libevo-torch-14": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 588,
+   "ms_total": 604
+  },
+  "libevo-torch-15": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 1397,
+   "ms_total": 1418
+  },
+  "libevo-torch-16": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1107,
+   "ms_total": 1128
+  },
+  "libevo-torch-17": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1035,
+   "ms_total": 1053
+  },
+  "libevo-torch-18": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 1162,
+   "ms_total": 1181
+  },
+  "libevo-torch-19": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 839,
+   "ms_total": 856
+  },
+  "libevo-torch-20": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 621,
+   "ms_total": 637
+  },
+  "libevo-torch-21": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1195,
+   "ms_total": 1211
+  },
+  "libevo-torch-22": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1278,
+   "ms_total": 1296
+  },
+  "libevo-torch-23": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1904,
+   "ms_total": 1917
+  },
+  "libevo-torch-24": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 839,
+   "ms_total": 858
+  },
+  "libevo-torch-25": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1452,
+   "ms_total": 1476
+  },
+  "libevo-torch-26": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 1384,
+   "ms_total": 1406
+  },
+  "libevo-torch-27": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 655,
+   "ms_total": 672
+  },
+  "libevo-torch-28": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 2503,
+   "ms_total": 2512
+  },
+  "libevo-torch-29": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 704,
+   "ms_total": 720
+  },
+  "libevo-torch-30": {
+   "ok": true,
+   "ref": true,
+   "ms_backend": 721,
+   "ms_total": 738
+  },
+  "libevo-torch-31": {
+   "ok": false,
+   "ref": false,
+   "ms_backend": 2367,
+   "ms_total": 2398
+  }
+ }
+}

@@ -35,3 +35,7 @@ Uma única carga de modelo por vez na GPU, sempre via `modellease run <nome> --p
 ## 6. Texto do TCC
 
 Só acréscimos: o capítulo 7 já descreve a etapa de sistema como plano; à medida que C1 a C4 produzirem número, entram subseções novas de resultados. O limite de 128 GB de memória unificada entra como condição para prosseguir os testes (já registrado nas conclusões).
+
+## 7. Registro de execução
+
+- **C1 (08/11/2026): concluído.** Servidor implementado pelo ossagent (`save/servidor/`, 8 testes, suíte com 164 testes passando, `ruff` limpo; verificação independente repetida com `uv run`). Reprodução com o modelo real (`scripts/c1_reproduzir.py`): 7B base + adaptador final, formato FIM, 31 tarefas pelo servidor HTTP: **22/31, idêntico à referência do harness, nenhuma tarefa diferente**. Sobrecarga HTTP mediana de **18 ms** por requisição (contra 0,7 a 2,5 s de geração). Resultado em `resultados/etapa_c_2026-11/c1_reproducao.json`.

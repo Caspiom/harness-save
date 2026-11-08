@@ -1,0 +1,259 @@
+{
+ "tamanhos_gb": {
+  "1_5b-dev": 3.1,
+  "1_5b-final": 3.09,
+  "7b-base-dev": 15.28,
+  "7b-base-final": 15.28,
+  "14b-dev": 29.69,
+  "14b-final": 29.69
+ },
+ "parte1": [
+  {
+   "modelo": "1_5b",
+   "versao": "dev",
+   "rep": 1,
+   "ms_carga": 16626,
+   "ms_descarga": 157,
+   "gb_gpu": 3.12,
+   "ms_geracao_16tok": 1136
+  },
+  {
+   "modelo": "1_5b",
+   "versao": "dev",
+   "rep": 2,
+   "ms_carga": 15602,
+   "ms_descarga": 155,
+   "gb_gpu": 3.09,
+   "ms_geracao_16tok": 328
+  },
+  {
+   "modelo": "1_5b",
+   "versao": "dev",
+   "rep": 3,
+   "ms_carga": 16134,
+   "ms_descarga": 174,
+   "gb_gpu": 3.09,
+   "ms_geracao_16tok": 331
+  },
+  {
+   "modelo": "1_5b",
+   "versao": "final",
+   "rep": 1,
+   "ms_carga": 16817,
+   "ms_descarga": 177,
+   "gb_gpu": 3.09,
+   "ms_geracao_16tok": 329
+  },
+  {
+   "modelo": "1_5b",
+   "versao": "final",
+   "rep": 2,
+   "ms_carga": 16759,
+   "ms_descarga": 156,
+   "gb_gpu": 3.09,
+   "ms_geracao_16tok": 332
+  },
+  {
+   "modelo": "1_5b",
+   "versao": "final",
+   "rep": 3,
+   "ms_carga": 15435,
+   "ms_descarga": 155,
+   "gb_gpu": 3.09,
+   "ms_geracao_16tok": 329
+  },
+  {
+   "modelo": "7b-base",
+   "versao": "dev",
+   "rep": 1,
+   "ms_carga": 85630,
+   "ms_descarga": 316,
+   "gb_gpu": 15.28,
+   "ms_geracao_16tok": 1300
+  },
+  {
+   "modelo": "7b-base",
+   "versao": "dev",
+   "rep": 2,
+   "ms_carga": 86183,
+   "ms_descarga": 297,
+   "gb_gpu": 15.28,
+   "ms_geracao_16tok": 1280
+  },
+  {
+   "modelo": "7b-base",
+   "versao": "dev",
+   "rep": 3,
+   "ms_carga": 81218,
+   "ms_descarga": 310,
+   "gb_gpu": 15.28,
+   "ms_geracao_16tok": 1283
+  },
+  {
+   "modelo": "7b-base",
+   "versao": "final",
+   "rep": 1,
+   "ms_carga": 87795,
+   "ms_descarga": 312,
+   "gb_gpu": 15.28,
+   "ms_geracao_16tok": 1292
+  },
+  {
+   "modelo": "7b-base",
+   "versao": "final",
+   "rep": 2,
+   "ms_carga": 88351,
+   "ms_descarga": 309,
+   "gb_gpu": 15.28,
+   "ms_geracao_16tok": 1285
+  },
+  {
+   "modelo": "7b-base",
+   "versao": "final",
+   "rep": 3,
+   "ms_carga": 81745,
+   "ms_descarga": 313,
+   "gb_gpu": 15.28,
+   "ms_geracao_16tok": 1283
+  },
+  {
+   "modelo": "14b",
+   "versao": "dev",
+   "rep": 1,
+   "ms_carga": 141823,
+   "ms_descarga": 491,
+   "gb_gpu": 29.69,
+   "ms_geracao_16tok": 2129
+  },
+  {
+   "modelo": "14b",
+   "versao": "dev",
+   "rep": 2,
+   "ms_carga": 163334,
+   "ms_descarga": 753,
+   "gb_gpu": 29.69,
+   "ms_geracao_16tok": 4637
+  },
+  {
+   "modelo": "14b",
+   "versao": "dev",
+   "rep": 3,
+   "ms_carga": 173349,
+   "ms_descarga": 731,
+   "gb_gpu": 29.69,
+   "ms_geracao_16tok": 4633
+  },
+  {
+   "modelo": "14b",
+   "versao": "final",
+   "rep": 1,
+   "ms_carga": 171906,
+   "ms_descarga": 798,
+   "gb_gpu": 29.69,
+   "ms_geracao_16tok": 4635
+  },
+  {
+   "modelo": "14b",
+   "versao": "final",
+   "rep": 2,
+   "ms_carga": 163932,
+   "ms_descarga": 743,
+   "gb_gpu": 29.69,
+   "ms_geracao_16tok": 4625
+  },
+  {
+   "modelo": "14b",
+   "versao": "final",
+   "rep": 3,
+   "ms_carga": 177971,
+   "ms_descarga": 741,
+   "gb_gpu": 29.69,
+   "ms_geracao_16tok": 4645
+  }
+ ],
+ "parte2": {
+  "orcamento_gb": 33.28,
+  "sequencia": [
+   "7b-base-final",
+   "7b-base-dev",
+   "7b-base-final",
+   "1_5b-final",
+   "14b-final",
+   "7b-base-final",
+   "14b-dev",
+   "1_5b-dev",
+   "14b-final",
+   "7b-base-dev"
+  ],
+  "passos": [
+   {
+    "passo": 0,
+    "especialista": "7b-base-final",
+    "hit": false,
+    "ms": 93613.43989000306
+   },
+   {
+    "passo": 1,
+    "especialista": "7b-base-dev",
+    "hit": false,
+    "ms": 84355.43093501474
+   },
+   {
+    "passo": 2,
+    "especialista": "7b-base-final",
+    "hit": true,
+    "ms": 0.010288000339642167
+   },
+   {
+    "passo": 3,
+    "especialista": "1_5b-final",
+    "hit": false,
+    "ms": 16319.877700996585
+   },
+   {
+    "passo": 4,
+    "especialista": "14b-final",
+    "hit": false,
+    "ms": 150299.6873969969
+   },
+   {
+    "passo": 5,
+    "especialista": "7b-base-final",
+    "hit": false,
+    "ms": 87580.9266900178
+   },
+   {
+    "passo": 6,
+    "especialista": "14b-dev",
+    "hit": false,
+    "ms": 162262.47533000424
+   },
+   {
+    "passo": 7,
+    "especialista": "1_5b-dev",
+    "hit": false,
+    "ms": 13896.313014993211
+   },
+   {
+    "passo": 8,
+    "especialista": "14b-final",
+    "hit": false,
+    "ms": 155128.12676699832
+   },
+   {
+    "passo": 9,
+    "especialista": "7b-base-dev",
+    "hit": false,
+    "ms": 82604.03759600013
+   }
+  ],
+  "estatisticas": {
+   "hits": 1,
+   "misses": 9,
+   "remocoes": 8,
+   "ms_carga_total": 840814.7024939826,
+   "ms_descarga_total": 5244.71264204476
+  },
+  "eventos": 19
+ }
+}

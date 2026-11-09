@@ -2,6 +2,14 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 09/11/2026 00:13 — C6 concluído: conversador+A2A (subconjunto) 25/31, 58% local, sobrecarga 5,6 ms + 295 ms de confiança; primeira execução com dev de 50 descartada
+**Por quê:** regra pré-registrada atendida; desvio de dev documentado
+**Refs:** resultados/etapa_c_2026-11/c6_conversador.json
+
+## 08/11/2026 23:52 — C5: triagem por autopontuação do 7B atende a regra (27/31, 48% local, -38% tokens do B2); cautela: 31 reutilizadas, AUROC dev 0,73
+**Por quê:** pré-registrado; sinal da própria resposta local, diferente do categorizador por modelo
+**Refs:** resultados/etapa_c_2026-11/c5_triagem.json
+
 ## 08/11/2026 23:48 — C3/C4: memória pesa mais que a política; residência completa (M=1) corta a latência de 8 a 10 vezes; LFU/qualidade/custo sem melhora sobre LRU
 **Por quê:** simulação com tempos medidos no C2, regra pré-registrada
 **Refs:** resultados/etapa_c_2026-11/c3_c4_resultados.json

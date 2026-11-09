@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 09/11/2026 01:57 — Etapa C fechada: relatório final e revisão de coerência do TCC (status parcial, resumo e abstract)
+**Por quê:** C1 a C7 concluídos
+**Refs:** docs/RELATORIO-FINAL-etapa-c-2026-11.md
+
 ## 09/11/2026 00:13 — C6 concluído: conversador+A2A (subconjunto) 25/31, 58% local, sobrecarga 5,6 ms + 295 ms de confiança; primeira execução com dev de 50 descartada
 **Por quê:** regra pré-registrada atendida; desvio de dev documentado
 **Refs:** resultados/etapa_c_2026-11/c6_conversador.json

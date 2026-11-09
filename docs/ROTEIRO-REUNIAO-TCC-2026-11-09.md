@@ -38,7 +38,7 @@ lang: pt-BR
 | E0 | 7B local com documentação | 14 |
 | **E** | **Ideia do SAVE: 7B ajustado, sem documentação** | **11** |
 
-![A ideia original perdeu para o modelo de fronteira](/tmp/fig1.png){width=85%}
+![A ideia original perdeu para o modelo de fronteira](/home/mavigo/Projetos/TRM-Experimentos/docs/resumo-grafico/fig1.png){width=85%}
 
 **O que dizer:** o modelo local especializado **sem** documentação resolveu 11 contra 25. Pelo critério fixado antes, o eixo do trabalho deixa de ser "fixar a versão no modelo" e passa a ser **o porte do modelo e a documentação em contexto (RAG)**. O resultado não muda com o posto do LoRA nem com o número de épocas.
 
@@ -55,7 +55,7 @@ lang: pt-BR
 | Contexto à direita completo na inferência (8.000 em vez de 1.500 caracteres) | soma 71 para 75 (semente 0); **mas** com 5 sementes a diferença **não se distingue** do ruído |
 | Qwen3.5-9B (modelo recente, sem treino) | **24 de 31** com a documentação exata, mas **18 de 43 no desenvolvimento** e **13 de 31** com a documentação recuperada |
 
-![A cadeia da recuperação: de 63 (BM25) a 75, contra 82 a 84 com a documentação exata](/tmp/fig3.png){width=85%}
+![A cadeia da recuperação: de 63 (BM25) a 75, contra 82 a 84 com a documentação exata](/home/mavigo/Projetos/TRM-Experimentos/docs/resumo-grafico/fig3.png){width=85%}
 
 **O que dizer:** "O elo fraco é achar o documento certo. O recuperador próprio dobrou o *recall*, mas o desempenho real ainda fica abaixo do melhor caso (documento exato)."
 

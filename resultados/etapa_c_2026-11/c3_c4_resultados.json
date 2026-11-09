@@ -1,0 +1,554 @@
+{
+ "total_gb": 96.14,
+ "resumo": {
+  "W1|0.31|LRU": {
+   "falhas_pct": 43.62,
+   "carga_s": 36.317,
+   "ep": 0.337,
+   "latencia_s": 37.306
+  },
+  "W1|0.31|LFU": {
+   "falhas_pct": 43.42,
+   "carga_s": 36.285,
+   "ep": 0.339,
+   "latencia_s": 37.274
+  },
+  "W1|0.31|qualidade": {
+   "falhas_pct": 44.14,
+   "carga_s": 36.404,
+   "ep": 0.335,
+   "latencia_s": 37.393
+  },
+  "W1|0.31|custo": {
+   "falhas_pct": 44.83,
+   "carga_s": 36.515,
+   "ep": 0.335,
+   "latencia_s": 37.504
+  },
+  "W1|0.31|oraculo": {
+   "falhas_pct": 42.8,
+   "carga_s": 36.183,
+   "ep": 0.338,
+   "latencia_s": 37.172
+  },
+  "W1|0.35|LRU": {
+   "falhas_pct": 39.3,
+   "carga_s": 33.021,
+   "ep": 0.293,
+   "latencia_s": 34.01
+  },
+  "W1|0.35|LFU": {
+   "falhas_pct": 34.76,
+   "carga_s": 33.648,
+   "ep": 0.297,
+   "latencia_s": 34.637
+  },
+  "W1|0.35|qualidade": {
+   "falhas_pct": 46.4,
+   "carga_s": 34.633,
+   "ep": 0.278,
+   "latencia_s": 35.622
+  },
+  "W1|0.35|custo": {
+   "falhas_pct": 46.83,
+   "carga_s": 34.647,
+   "ep": 0.281,
+   "latencia_s": 35.636
+  },
+  "W1|0.35|oraculo": {
+   "falhas_pct": 34.35,
+   "carga_s": 31.97,
+   "ep": 0.292,
+   "latencia_s": 32.959
+  },
+  "W1|0.4|LRU": {
+   "falhas_pct": 36.86,
+   "carga_s": 31.784,
+   "ep": 0.312,
+   "latencia_s": 32.774
+  },
+  "W1|0.4|LFU": {
+   "falhas_pct": 24.59,
+   "carga_s": 29.773,
+   "ep": 0.301,
+   "latencia_s": 30.762
+  },
+  "W1|0.4|qualidade": {
+   "falhas_pct": 41.98,
+   "carga_s": 32.624,
+   "ep": 0.321,
+   "latencia_s": 33.613
+  },
+  "W1|0.4|custo": {
+   "falhas_pct": 42.09,
+   "carga_s": 32.641,
+   "ep": 0.321,
+   "latencia_s": 33.63
+  },
+  "W1|0.4|oraculo": {
+   "falhas_pct": 32.49,
+   "carga_s": 31.069,
+   "ep": 0.309,
+   "latencia_s": 32.058
+  },
+  "W1|0.5|LRU": {
+   "falhas_pct": 19.79,
+   "carga_s": 16.982,
+   "ep": 0.28,
+   "latencia_s": 17.971
+  },
+  "W1|0.5|LFU": {
+   "falhas_pct": 24.46,
+   "carga_s": 25.807,
+   "ep": 0.751,
+   "latencia_s": 26.796
+  },
+  "W1|0.5|qualidade": {
+   "falhas_pct": 28.41,
+   "carga_s": 21.127,
+   "ep": 0.319,
+   "latencia_s": 22.116
+  },
+  "W1|0.5|custo": {
+   "falhas_pct": 29.81,
+   "carga_s": 22.158,
+   "ep": 0.316,
+   "latencia_s": 23.147
+  },
+  "W1|0.5|oraculo": {
+   "falhas_pct": 15.54,
+   "carga_s": 14.55,
+   "ep": 0.252,
+   "latencia_s": 15.539
+  },
+  "W1|0.6|LRU": {
+   "falhas_pct": 18.07,
+   "carga_s": 16.036,
+   "ep": 0.285,
+   "latencia_s": 17.025
+  },
+  "W1|0.6|LFU": {
+   "falhas_pct": 15.41,
+   "carga_s": 19.876,
+   "ep": 0.26,
+   "latencia_s": 20.865
+  },
+  "W1|0.6|qualidade": {
+   "falhas_pct": 27.68,
+   "carga_s": 20.984,
+   "ep": 0.315,
+   "latencia_s": 21.973
+  },
+  "W1|0.6|custo": {
+   "falhas_pct": 29.41,
+   "carga_s": 22.006,
+   "ep": 0.305,
+   "latencia_s": 22.995
+  },
+  "W1|0.6|oraculo": {
+   "falhas_pct": 12.79,
+   "carga_s": 13.404,
+   "ep": 0.254,
+   "latencia_s": 14.393
+  },
+  "W1|0.7|LRU": {
+   "falhas_pct": 7.94,
+   "carga_s": 9.531,
+   "ep": 0.26,
+   "latencia_s": 10.52
+  },
+  "W1|0.7|LFU": {
+   "falhas_pct": 4.96,
+   "carga_s": 7.916,
+   "ep": 0.194,
+   "latencia_s": 8.905
+  },
+  "W1|0.7|qualidade": {
+   "falhas_pct": 16.89,
+   "carga_s": 12.673,
+   "ep": 0.347,
+   "latencia_s": 13.662
+  },
+  "W1|0.7|custo": {
+   "falhas_pct": 18.14,
+   "carga_s": 13.332,
+   "ep": 1.065,
+   "latencia_s": 14.321
+  },
+  "W1|0.7|oraculo": {
+   "falhas_pct": 7.04,
+   "carga_s": 8.468,
+   "ep": 0.207,
+   "latencia_s": 9.457
+  },
+  "W1|0.8|LRU": {
+   "falhas_pct": 7.92,
+   "carga_s": 9.514,
+   "ep": 0.259,
+   "latencia_s": 10.503
+  },
+  "W1|0.8|LFU": {
+   "falhas_pct": 4.96,
+   "carga_s": 7.912,
+   "ep": 0.194,
+   "latencia_s": 8.901
+  },
+  "W1|0.8|qualidade": {
+   "falhas_pct": 20.24,
+   "carga_s": 16.421,
+   "ep": 0.388,
+   "latencia_s": 17.41
+  },
+  "W1|0.8|custo": {
+   "falhas_pct": 19.71,
+   "carga_s": 15.114,
+   "ep": 0.873,
+   "latencia_s": 16.103
+  },
+  "W1|0.8|oraculo": {
+   "falhas_pct": 6.87,
+   "carga_s": 8.237,
+   "ep": 0.192,
+   "latencia_s": 9.226
+  },
+  "W1|0.9|LRU": {
+   "falhas_pct": 7.19,
+   "carga_s": 8.689,
+   "ep": 0.222,
+   "latencia_s": 9.679
+  },
+  "W1|0.9|LFU": {
+   "falhas_pct": 7.04,
+   "carga_s": 9.911,
+   "ep": 0.618,
+   "latencia_s": 10.9
+  },
+  "W1|0.9|qualidade": {
+   "falhas_pct": 19.98,
+   "carga_s": 14.499,
+   "ep": 0.325,
+   "latencia_s": 15.488
+  },
+  "W1|0.9|custo": {
+   "falhas_pct": 17.46,
+   "carga_s": 13.232,
+   "ep": 0.631,
+   "latencia_s": 14.221
+  },
+  "W1|0.9|oraculo": {
+   "falhas_pct": 4.5,
+   "carga_s": 5.461,
+   "ep": 0.11,
+   "latencia_s": 6.45
+  },
+  "W1|1.0|LRU": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.256
+  },
+  "W1|1.0|LFU": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.256
+  },
+  "W1|1.0|qualidade": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.256
+  },
+  "W1|1.0|custo": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.256
+  },
+  "W1|1.0|oraculo": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.256
+  },
+  "W2|0.31|LRU": {
+   "falhas_pct": 60.83,
+   "carga_s": 57.715,
+   "ep": 0.354,
+   "latencia_s": 59.092
+  },
+  "W2|0.31|LFU": {
+   "falhas_pct": 60.85,
+   "carga_s": 57.718,
+   "ep": 0.355,
+   "latencia_s": 59.096
+  },
+  "W2|0.31|qualidade": {
+   "falhas_pct": 60.98,
+   "carga_s": 57.739,
+   "ep": 0.354,
+   "latencia_s": 59.117
+  },
+  "W2|0.31|custo": {
+   "falhas_pct": 61.12,
+   "carga_s": 57.763,
+   "ep": 0.354,
+   "latencia_s": 59.14
+  },
+  "W2|0.31|oraculo": {
+   "falhas_pct": 60.71,
+   "carga_s": 57.696,
+   "ep": 0.355,
+   "latencia_s": 59.073
+  },
+  "W2|0.35|LRU": {
+   "falhas_pct": 52.25,
+   "carga_s": 49.719,
+   "ep": 0.336,
+   "latencia_s": 51.097
+  },
+  "W2|0.35|LFU": {
+   "falhas_pct": 49.66,
+   "carga_s": 52.632,
+   "ep": 0.26,
+   "latencia_s": 54.009
+  },
+  "W2|0.35|qualidade": {
+   "falhas_pct": 57.02,
+   "carga_s": 50.487,
+   "ep": 0.32,
+   "latencia_s": 51.865
+  },
+  "W2|0.35|custo": {
+   "falhas_pct": 57.14,
+   "carga_s": 50.441,
+   "ep": 0.332,
+   "latencia_s": 51.819
+  },
+  "W2|0.35|oraculo": {
+   "falhas_pct": 49.01,
+   "carga_s": 49.06,
+   "ep": 0.33,
+   "latencia_s": 50.437
+  },
+  "W2|0.4|LRU": {
+   "falhas_pct": 51.73,
+   "carga_s": 49.393,
+   "ep": 0.325,
+   "latencia_s": 50.77
+  },
+  "W2|0.4|LFU": {
+   "falhas_pct": 38.05,
+   "carga_s": 47.15,
+   "ep": 0.316,
+   "latencia_s": 48.528
+  },
+  "W2|0.4|qualidade": {
+   "falhas_pct": 56.29,
+   "carga_s": 50.141,
+   "ep": 0.324,
+   "latencia_s": 51.518
+  },
+  "W2|0.4|custo": {
+   "falhas_pct": 56.41,
+   "carga_s": 50.161,
+   "ep": 0.325,
+   "latencia_s": 51.538
+  },
+  "W2|0.4|oraculo": {
+   "falhas_pct": 48.55,
+   "carga_s": 48.872,
+   "ep": 0.327,
+   "latencia_s": 50.25
+  },
+  "W2|0.5|LRU": {
+   "falhas_pct": 23.12,
+   "carga_s": 21.142,
+   "ep": 0.337,
+   "latencia_s": 22.519
+  },
+  "W2|0.5|LFU": {
+   "falhas_pct": 36.46,
+   "carga_s": 39.451,
+   "ep": 0.928,
+   "latencia_s": 40.828
+  },
+  "W2|0.5|qualidade": {
+   "falhas_pct": 34.06,
+   "carga_s": 29.284,
+   "ep": 0.494,
+   "latencia_s": 30.661
+  },
+  "W2|0.5|custo": {
+   "falhas_pct": 36.17,
+   "carga_s": 30.883,
+   "ep": 0.667,
+   "latencia_s": 32.26
+  },
+  "W2|0.5|oraculo": {
+   "falhas_pct": 19.91,
+   "carga_s": 18.942,
+   "ep": 0.332,
+   "latencia_s": 20.319
+  },
+  "W2|0.6|LRU": {
+   "falhas_pct": 21.76,
+   "carga_s": 20.301,
+   "ep": 0.327,
+   "latencia_s": 21.678
+  },
+  "W2|0.6|LFU": {
+   "falhas_pct": 23.47,
+   "carga_s": 30.419,
+   "ep": 0.427,
+   "latencia_s": 31.796
+  },
+  "W2|0.6|qualidade": {
+   "falhas_pct": 33.7,
+   "carga_s": 29.205,
+   "ep": 0.491,
+   "latencia_s": 30.582
+  },
+  "W2|0.6|custo": {
+   "falhas_pct": 35.86,
+   "carga_s": 30.83,
+   "ep": 0.671,
+   "latencia_s": 32.207
+  },
+  "W2|0.6|oraculo": {
+   "falhas_pct": 18.12,
+   "carga_s": 18.377,
+   "ep": 0.332,
+   "latencia_s": 19.754
+  },
+  "W2|0.7|LRU": {
+   "falhas_pct": 14.39,
+   "carga_s": 15.414,
+   "ep": 0.346,
+   "latencia_s": 16.792
+  },
+  "W2|0.7|LFU": {
+   "falhas_pct": 12.56,
+   "carga_s": 16.729,
+   "ep": 1.426,
+   "latencia_s": 18.106
+  },
+  "W2|0.7|qualidade": {
+   "falhas_pct": 23.64,
+   "carga_s": 19.471,
+   "ep": 0.418,
+   "latencia_s": 20.849
+  },
+  "W2|0.7|custo": {
+   "falhas_pct": 32.57,
+   "carga_s": 26.519,
+   "ep": 1.0,
+   "latencia_s": 27.896
+  },
+  "W2|0.7|oraculo": {
+   "falhas_pct": 12.5,
+   "carga_s": 13.264,
+   "ep": 0.28,
+   "latencia_s": 14.641
+  },
+  "W2|0.8|LRU": {
+   "falhas_pct": 14.25,
+   "carga_s": 15.247,
+   "ep": 0.338,
+   "latencia_s": 16.624
+  },
+  "W2|0.8|LFU": {
+   "falhas_pct": 19.32,
+   "carga_s": 20.329,
+   "ep": 1.679,
+   "latencia_s": 21.706
+  },
+  "W2|0.8|qualidade": {
+   "falhas_pct": 31.31,
+   "carga_s": 27.855,
+   "ep": 0.51,
+   "latencia_s": 29.232
+  },
+  "W2|0.8|custo": {
+   "falhas_pct": 32.74,
+   "carga_s": 27.056,
+   "ep": 0.937,
+   "latencia_s": 28.434
+  },
+  "W2|0.8|oraculo": {
+   "falhas_pct": 11.59,
+   "carga_s": 12.028,
+   "ep": 0.233,
+   "latencia_s": 13.405
+  },
+  "W2|0.9|LRU": {
+   "falhas_pct": 11.92,
+   "carga_s": 12.688,
+   "ep": 0.251,
+   "latencia_s": 14.065
+  },
+  "W2|0.9|LFU": {
+   "falhas_pct": 15.34,
+   "carga_s": 19.109,
+   "ep": 1.091,
+   "latencia_s": 20.487
+  },
+  "W2|0.9|qualidade": {
+   "falhas_pct": 27.66,
+   "carga_s": 22.496,
+   "ep": 0.434,
+   "latencia_s": 23.873
+  },
+  "W2|0.9|custo": {
+   "falhas_pct": 25.13,
+   "carga_s": 19.02,
+   "ep": 1.664,
+   "latencia_s": 20.398
+  },
+  "W2|0.9|oraculo": {
+   "falhas_pct": 6.91,
+   "carga_s": 6.781,
+   "ep": 0.105,
+   "latencia_s": 8.158
+  },
+  "W2|1.0|LRU": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.644
+  },
+  "W2|1.0|LFU": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.644
+  },
+  "W2|1.0|qualidade": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.644
+  },
+  "W2|1.0|custo": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.644
+  },
+  "W2|1.0|oraculo": {
+   "falhas_pct": 0.3,
+   "carga_s": 0.267,
+   "ep": 0.0,
+   "latencia_s": 1.644
+  }
+ },
+ "veredito_c4": {
+  "LFU": "sem melhora",
+  "qualidade": "sem melhora",
+  "custo": "sem melhora"
+ },
+ "joelho_lru": {
+  "W1": 0.7,
+  "W2": 1.0
+ }
+}

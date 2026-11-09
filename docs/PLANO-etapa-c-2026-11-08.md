@@ -73,3 +73,12 @@ Execução: `scripts/c3_c4_simular.py`; dados em `resultados/etapa_c_2026-11/c3_
 **Regra.** A triagem **funciona** se, nas 31, o sistema resolve **pelo menos 24** (B2 menos uma tarefa, o ruído) **e** atende localmente **pelo menos 30%** dos pedidos. Caso contrário, "não funciona". Também se relata a curva completa (cobertura e acertos contra τ) como exploratória, e AUROC de cada sinal para prever o acerto local.
 
 **Ameaças.** O 7B desse conjunto de saídas é o de formato FIM com adaptador T1/C2 (19 das 31), mais fraco que o 7B base atual (22); 31 tarefas; B2 com uma rodada; uma carga real teria distribuição diferente (mais tarefas fáceis).
+
+## 11. Resultado de C5 (08/11/2026)
+
+Execução: `scripts/c5_triagem.py`; dados em `resultados/etapa_c_2026-11/c5_triagem.json`. Referências nas 31 tarefas: B2 sozinho 25 (1ª tentativa: 21), 7B local sozinho 19, oráculo de triagem 27 (cobertura local de 61,3%).
+
+- **S1 (autopontuação do 7B):** AUROC 0,73 no dev e 0,95 nas 31. τ do dev (precisão ≥ 90%) = −0,0083 (dev: 11 de 12 aceitas corretas, cobertura de 27,9%). **Nas 31: 15 de 31 pedidos (48,4%) atendidos localmente, todos os 15 corretos; o sistema resolve 27 de 31**, igual ao oráculo de triagem e acima do B2 sozinho (25), gastando **62,4% dos *tokens* de entrada do B2** (redução de 37,6%). Com o B2 na 1ª tentativa (21 sozinho), o sistema resolve 24. **Regra atendida: "a triagem funciona".**
+- **S2 (concordância entre os quatro modelos):** AUROC 0,80 (dev) e 0,80 (31); τ = 1 (todos concordam); 14 atendidas localmente (45,2%), 12 corretas, **25 de 31** (igual ao B2), 59,2% dos *tokens*. Também atende a regra, com sinal mais fraco.
+- **Leitura:** diferente do categorizador por modelo (AUROC 0,44), a confiança da própria resposta local serve como triagem: metade dos pedidos fica local sem perda contra o B2 sozinho e com cerca de 38% menos *tokens* enviados ao modelo de fronteira. O ganho de 2 tarefas sobre o B2 (27 contra 25) está dentro do ruído; o resultado robusto é "sem perda, com menos custo".
+- **Ressalvas:** (1) as 31 tarefas já foram usadas em muitos planos, e a pontuação delas já era conhecida do plano do roteador; só o τ foi escolhido no dev, como pré-registrado; (2) o sinal separa muito melhor nas 31 (AUROC 0,95) que no dev (0,73), então a cobertura de 48% nas 31 pode ser otimista (no dev seria 28%); (3) o 7B desse conjunto (19 de 31) é mais fraco que o 7B base atual (22); (4) B2 com uma única rodada e qualquer tentativa; (5) a carga real pode ter distribuição de dificuldade diferente.

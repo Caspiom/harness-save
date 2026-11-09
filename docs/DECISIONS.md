@@ -2,6 +2,10 @@
 
 *Gerado por `decisionlog`. Mais recente no topo.*
 
+## 08/11/2026 23:48 — C3/C4: memória pesa mais que a política; residência completa (M=1) corta a latência de 8 a 10 vezes; LFU/qualidade/custo sem melhora sobre LRU
+**Por quê:** simulação com tempos medidos no C2, regra pré-registrada
+**Refs:** resultados/etapa_c_2026-11/c3_c4_resultados.json
+
 ## 08/11/2026 06:38 — Etapa C iniciada (plano C1 a C7); passos C1 a C4 com orçamento de memória simulado; mais de 128 GB necessários para prosseguir testes com especialistas grandes residentes
 **Por quê:** pedido do usuário em 08/11; texto do TCC cita o limite de 128 GB, sem detalhes técnicos
 **Refs:** docs/PLANO-etapa-c-2026-11-08.md

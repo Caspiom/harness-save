@@ -8,7 +8,7 @@ Script: `scripts/auditoria_verificador.py`. Saídas: `resultados/auditoria_2026-
 
 1. **O verificador não é frouxo e é reprodutível.** Reverificando todas as respostas gravadas: 0 discordâncias em 199 grupos. Só 15 de 3.267 acertos (0,5%) vieram de uma subexpressão fora da primeira instrução gerada.
 2. **Não há erro material de leitura de tokens.** A extração do código (primeiro bloco cercado, senão o texto todo) perde o alvo em 0 de 8.069 respostas. Em modelos base sem EOS no FIM, a resposta é truncada em 128 tokens; isso só pode subestimar (limite inferior), nunca inflar.
-3. **O AST cimenta comparações dentro do mesmo protocolo, não os níveis absolutos.** Ele mede *reprodução exata da chamada-alvo* (mesmo nome, argumentos e ordem), não correção funcional. Cerca de 15% das falhas (960 de 3.334 falhas de 1ª tentativa, ≈29%, recontagem de 09/11) usam a API certa com argumentos diferentes e talvez funcionassem. Nada foi executado.
+3. **O AST cimenta comparações dentro do mesmo protocolo, não os níveis absolutos.** Ele mede *reprodução exata da chamada-alvo* (mesmo nome, argumentos e ordem), não correção funcional. Cerca de 29% das falhas de 1ª tentativa (960 de 3.334, recontagem de 09/11) usam a API certa com argumentos diferentes e talvez funcionassem. Nada foi executado.
 4. **Há ressalvas reais**, listadas abaixo. Elas mudam como se lê a tabela principal, não as conclusões qualitativas.
 
 ## Ressalvas reais

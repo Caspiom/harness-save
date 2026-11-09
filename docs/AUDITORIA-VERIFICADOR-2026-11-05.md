@@ -8,7 +8,7 @@ Script: `scripts/auditoria_verificador.py`. Saídas: `resultados/auditoria_2026-
 
 1. **O verificador não é frouxo e é reprodutível.** Reverificando todas as respostas gravadas: 0 discordâncias em 199 grupos. Só 15 de 3.267 acertos (0,5%) vieram de uma subexpressão fora da primeira instrução gerada.
 2. **Não há erro material de leitura de tokens.** A extração do código (primeiro bloco cercado, senão o texto todo) perde o alvo em 0 de 8.069 respostas. Em modelos base sem EOS no FIM, a resposta é truncada em 128 tokens; isso só pode subestimar (limite inferior), nunca inflar.
-3. **O AST cimenta comparações dentro do mesmo protocolo, não os níveis absolutos.** Ele mede *reprodução exata da chamada-alvo* (mesmo nome, argumentos e ordem), não correção funcional. Cerca de 15% das falhas (742 casos) usam a API certa com argumentos diferentes e talvez funcionassem. Nada foi executado.
+3. **O AST cimenta comparações dentro do mesmo protocolo, não os níveis absolutos.** Ele mede *reprodução exata da chamada-alvo* (mesmo nome, argumentos e ordem), não correção funcional. Cerca de 15% das falhas (960 de 3.334 falhas de 1ª tentativa, ≈29%, recontagem de 09/11) usam a API certa com argumentos diferentes e talvez funcionassem. Nada foi executado.
 4. **Há ressalvas reais**, listadas abaixo. Elas mudam como se lê a tabela principal, não as conclusões qualitativas.
 
 ## Ressalvas reais
@@ -39,7 +39,7 @@ B1/B2 recebem feedback “Isso falhou: correspondencia_falhou” e tentam de nov
 Na 1ª tentativa, B2 fica em 21–22, ou seja, **empata com os locais com documentação exata (22–24)**. A vantagem “B2 25 vs local 22” é em boa parte efeito das retentativas. Isso é uma ressalva que deve constar no texto: a comparação principal deve citar a 1ª tentativa.
 
 ### R3. Critério de reprodução exata
-Falhas com a API correta e argumentos diferentes (742 casos nos 199 grupos, ≈15% das falhas) contam como erro. O `f1_api` (superposição de API) mostra o outro lado: B1/B2 ≈0,79–0,82 na 1ª tentativa; E 0,57; E0 0,68. O ranking entre braços é o mesmo nas duas métricas.
+Falhas de 1ª tentativa com a API correta e argumentos diferentes (960 de 3.334 nos 199 grupos com texto, ≈29%; recontagem de 09/11, que substitui o valor anterior de 742 casos, não reproduzível) contam como erro. O `f1_api` (superposição de API) mostra o outro lado: B1/B2 ≈0,79–0,82 na 1ª tentativa; E 0,57; E0 0,68. O ranking entre braços é o mesmo nas duas métricas.
 
 ### R4. Desenvolvimento vs final
 Escolhas foram feitas no conjunto de 43 tarefas e confirmadas uma vez nas 31. Isso foi pré-registrado, mas as 31 são poucas: o ruído entre sementes chegou a 4 tarefas, o que é maior que várias diferenças discutidas (±2–3). Diferenças menores que ~4 tarefas não devem ser lidas como efeito.

@@ -87,7 +87,7 @@ lang: pt-BR
 # 5b. Auditoria do verificador (3 min)
 
 - **O verificador estrutural (AST) é reprodutível e não é frouxo:** reverificando as 199 execuções gravadas, 0 discordâncias; só 0,5% dos acertos vieram de fora da primeira instrução. **Não há erro de leitura dos *tokens***.
-- **Ressalvas nos níveis absolutos:** (1) o critério mede reprodução exata da chamada, não funcionamento (≈15% das falhas usam a API certa com outros argumentos); (2) 6 das 31 tarefas têm o alvo copiável do contexto; (3) B1/B2 têm até 3 tentativas, os locais uma só; (4) a variação entre sementes chega a 4 tarefas.
+- **Ressalvas nos níveis absolutos:** (1) o critério mede reprodução exata da chamada, não funcionamento (≈29% das falhas de 1ª tentativa usam a API certa com outros argumentos); (2) 6 das 31 tarefas têm o alvo copiável do contexto; (3) B1/B2 têm até 3 tentativas, os locais uma só; (4) a variação entre sementes chega a 4 tarefas.
 - **Na 1ª tentativa, B2 = 21 a 22** (não 25), empatando com os locais com documentação exata (22 a 24). Sem as copiáveis: B2 20 a 21 contra 16 a 18 dos locais. A ordem entre braços não muda.
 - **Escopo:** testamos **um** especialista (PyTorch 2.0.0, família Qwen2.5-Coder). Especialistas de outras tecnologias e o modelo maior que orquestra/revisa são trabalho futuro (Etapa C). Ambos estão no texto (subseção da auditoria e seção "Escopo da prova de conceito").
 

@@ -92,3 +92,15 @@ Execução: `scripts/c5_triagem.py`; dados em `resultados/etapa_c_2026-11/c5_tri
 **Regra.** C6 está **pronto** se (a) o protocolo é conforme ao subconjunto declarado (testes: cartão, `message/send`, erros JSON-RPC −32700, −32600, −32601 e −32602), (b) o sistema resolve **pelo menos 24 de 31** e atende **pelo menos 30%** localmente (mesma regra do C5), e (c) a sobrecarga é relatada com valores. Não há limiar de aprovação para a sobrecarga.
 
 **Ameaças.** Especialista único (7B base, 22 de 31 sozinho); fronteira por reprodução do registro; τ do dev com adaptador diferente do adaptador final; só um domínio; subconjunto do A2A, não a especificação completa.
+
+## 13. Resultado de C6 (09/11/2026)
+
+Execução: `scripts/c6_conversador.py` (7B base real, A2A real por HTTP, fronteira reproduzida do registro do B2); dados em `resultados/etapa_c_2026-11/c6_conversador.json`. Testes: `tests/test_a2a_conversador.py` (13 testes; suíte com 189 passando).
+
+- **Protocolo:** subconjunto A2A (cartão do agente e `message/send`) conforme os testes (cartão, resposta, erros JSON-RPC −32700, −32600, −32601, −32602 e −32603).
+- **Calibração (dev de 43 tarefas, adaptador dev):** 23 de 43 resolvidas; **τ = −0,0103** (12 de 43 aceitas).
+- **Nas 31 tarefas:** **25 de 31 resolvidas** pelo sistema (B2 sozinho 25; 7B base sozinho 22); **18 pedidos (58,1%) atendidos localmente, 16 corretos**; 13 escalados por confiança baixa; nenhuma escalada por revisão, por especialista ausente ou por erro de A2A. **Regra atendida** (≥ 24 e ≥ 30% local).
+- **Sobrecarga de orquestração (medianas por pedido):** **5,6 ms** de A2A, JSON-RPC e decisão fora do especialista; **295 ms** para pontuar a confiança (cerca de 26% da geração do especialista, 1.114 ms); **4,9 KB** enviados e **383 B** recebidos. O conversador não gasta *tokens* de LLM. Somando, a orquestração acrescenta cerca de 0,3 s por pedido atendido localmente, quase todo da pontuação de confiança, contra 5 a 10 s de uma falta de residência (C3).
+- **Leitura:** o custo do protocolo é desprezível; o custo real da triagem é o passe extra para pontuar a resposta. A revisão determinística (`ast.parse`) não reprovou nada: o especialista local já devolve Python válido, de modo que a revisão é uma salvaguarda e não um filtro nesta amostra.
+- **Desvio registrado:** a primeira execução calibrou o τ com 50 tarefas de desenvolvimento (faltou aplicar a exclusão de APIs, `excluir_api=_excluido`) e deu τ = −0,0005 (5 aceitas), 27 de 31 e 11 atendidas localmente (35,5%), todas corretas; foi descartada por violar o protocolo (dev de 43) e mantida em `c6_conversador_primeira_execucao_dev50.json` por transparência. A segunda execução, com o dev correto, é a que vale.
+- **Ressalvas:** especialista único (7B base); fronteira por reprodução do registro (sem chamada nova); 31 tarefas já reutilizadas; 2 das 18 respostas aceitas estavam erradas, de modo que a triagem não é infalível; a sobrecarga vale para uma máquina e um especialista; subconjunto do A2A, não a especificação completa.

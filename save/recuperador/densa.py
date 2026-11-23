@@ -74,7 +74,9 @@ class Codificador:
         if lora and os.environ.get("RECUP_CKPT") == "1":
             # Recomputa as ativações na volta: mesma perda e mesmos gradientes, bem menos memória
             # (sem isso o treino com 80 documentos por passo passou de 117 GB e foi morto por OOM).
-            self.modelo.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            self.modelo.gradient_checkpointing_enable(
+                gradient_checkpointing_kwargs={"use_reentrant": False}
+            )
             self.modelo.enable_input_require_grads()
         if lora:
             from peft import LoraConfig, get_peft_model

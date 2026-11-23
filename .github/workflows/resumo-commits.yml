@@ -1,0 +1,53 @@
+name: Resumo semanal de commits
+
+on:
+  # A cada 7 dias: segunda-feira, 11:00 UTC (08:00 em Brasilia).
+  schedule:
+    - cron: "0 11 * * 1"
+  # Disparo manual pela aba Actions.
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Quantos dias de commits incluir"
+        default: "7"
+        required: true
+      destinatarios:
+        description: "Destinatarios (separados por virgula). Vazio = secret EMAIL_TO"
+        required: false
+      dry_run:
+        description: "So imprimir o resumo no log, sem enviar email"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  resumo:
+    # O agendamento pode ser desligado criando a variavel RESUMO_AGENDADO=false
+    # (Settings > Secrets and variables > Actions > Variables).
+    if: github.event_name == 'workflow_dispatch' || vars.RESUMO_AGENDADO != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Gerar resumo e enviar email
+        env:
+          DIAS: ${{ inputs.dias || vars.RESUMO_DIAS || '7' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          IA_MODELO: ${{ vars.IA_MODELO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ inputs.destinatarios || secrets.EMAIL_TO }}
+        run: python .github/scripts/resumo_commits.py

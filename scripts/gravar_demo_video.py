@@ -54,11 +54,18 @@ def main() -> None:
             app.save_screenshot(str(saida / "q01_help.svg"))
             for i, tid in enumerate(SEQUENCIA, start=1):
                 texto = f"Completar a chamada de API da tarefa {tid}"
+                # digitação progressiva: uma captura a cada 6 caracteres, para animar no vídeo
+                for k in range(0, len(texto), 6):
+                    pilot.app.query_one("Input").value = texto[: k + 6] if k + 6 < len(texto) else texto
+                    await pilot.pause(0.05)
+                    app.save_screenshot(str(saida / f"q{i + 1:02d}d{k // 6:02d}.svg"))
                 pilot.app.query_one("Input").value = texto
                 await pilot.pause(0.2)
                 app.save_screenshot(str(saida / f"q{i + 1:02d}a_digitado.svg"))
                 antes = len(app.resultados)
                 await pilot.press("enter")
+                await pilot.pause(0.15)
+                app.save_screenshot(str(saida / f"q{i + 1:02d}p_processando.svg"))
                 for _ in range(600):
                     await pilot.pause(0.2)
                     if len(app.resultados) > antes:
